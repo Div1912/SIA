@@ -1,200 +1,148 @@
-import { useEffect, useMemo, useRef } from 'react'
-import type { ForecastFile } from '../data/types'
-import { NAME } from '../name'
-import { difference, fitting, whyNot, type Plan as PlanOf, type Row } from '../plan/session'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Creator, ForecastFile } from '../data/types'
+import { difference, whyNot, type Plan as PlanOf, type Row } from '../plan/session'
+import { Disagreement } from '../shell/Agents'
+import { Track } from '../ui/Track'
 import type { Talk } from '../useTalk'
 import { say as name } from '../words/codes'
 import { rupees, views } from '../words/money'
-import { assumed, clash, couldBeWrong, gaveUp, headline, kinds, leftOut, list, reason } from '../words/say'
-import { Box } from './Box'
+import { assumed, couldBeWrong, gaveUp, headline, kinds, list, reason } from '../words/say'
 import { WhyNotPanel } from './WhyNot'
 
-export function Plan({ talk, file, plan }: { talk: Talk; file: ForecastFile; plan: PlanOf }) {
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile; plan: PlanOf; out: Creator[] }) {
   const { choices, turns, why, before } = talk
-  const fits = useMemo(() => fitting(choices.goal!, file).list, [choices.goal, file])
-  const out = useMemo(() => leftOut(choices, plan, fits), [choices, plan, fits])
   const famous = useMemo(() => (out[0] ? whyNot(out[0].code, choices, file, plan) : null), [out, choices, file, plan])
   const asked = useMemo(() => (why ? whyNot(why, choices, file, plan) : null), [why, choices, file, plan])
   const change = before ? difference(before, plan) : null
-  const last = turns.at(-1)
+  const moved = !!change && change.left.length + change.joined.length + change.videos.length > 0 && !choices.approved
+  const [all, setAll] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if (why) panel.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    if (why) panel.current?.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' })
   }, [why, turns.length])
   // A pressed button that disappears must not drop the keyboard at the top of the page.
-  const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (turns.length && document.activeElement === document.body) title.current?.focus({ preventScroll: true })
   }, [turns.length])
-  const press = (label: string, a: Parameters<Talk['press']>[1]) => () => talk.press(label, a)
-  const q = choices.asked
-  const answers: [string, Parameters<Talk['press']>[1]][] =
-    q?.about === 'yes' ? [['Yes', q.then], ['No', [{ do: 'no' }]]]
-    : q?.about === 'videos' ? [['One video', [{ do: 'set_quote', code: q.code, total: q.total, videos: 1 }]], [`All ${q.plan}`, [{ do: 'set_quote', code: q.code, total: q.total, videos: q.plan }]]]
-    : q?.about === 'lakh' ? [['Yes, lakh', [{ do: 'set_quote', code: q.code, total: Math.round(q.number * 1e5), videos: null }]]]
-    : []
 
   return (
-    <div className="mx-auto max-w-6xl px-3 pb-64 pt-4 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:pb-16 lg:pt-8 print:block print:pb-0">
-      <main className="min-w-0">
-        <div className="flex items-baseline justify-between gap-4">
-          <p className="font-head text-lg text-red">{NAME}</p>
-          <button type="button" className="link no-print text-[15px]" onClick={talk.restart}>Start again</button>
-        </div>
-        {file.mode === 'sample' && <p className="mt-2 border border-line bg-sheet px-3 py-2 text-sm">Sample forecasts with invented creators. Not real results.</p>}
+    <main className="mx-auto max-w-[900px] px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
+      {file.mode === 'sample' && <p className="mb-3 flex items-center gap-2 text-[13px] text-soft"><i className="size-2 shrink-0 rounded-full bg-warn" aria-hidden />Sample numbers, invented creators. Not real results.</p>}
+      <h1 ref={title} tabIndex={-1} className="display text-[34px] sm:text-[52px]">
+        {headline(plan).split(/(?<=\.) /).map((s, i) => <span key={s} className={`roll !block text-balance ${i ? 'quiet' : ''}`} style={{ animationDelay: `${i * 90}ms` }}>{s}</span>)}
+      </h1>
+      <p className="mt-2.5 max-w-[64ch] text-[15.5px] text-soft">
+        Likely between {views(plan.low)} and {views(plan.high)} views. {plan.left >= 500 ? `${rupees(plan.left)} of ${rupees(plan.budget)} left${plan.left > plan.budget * 0.1 ? ', because nobody else here adds enough views' : ''}.` : 'The full budget is used.'}
+      </p>
+      {choices.approved && <p className="arrive mt-4 font-semibold text-good">Approved. This plan is fixed.</p>}
 
-        <h1 ref={title} tabIndex={-1} className="mt-4 outline-none max-w-[24ch] font-head text-[26px] leading-[1.18] sm:text-[34px]">{headline(plan)}</h1>
-        <p className="mt-2 text-soft">
-          Likely between {views(plan.low)} and {views(plan.high)} views. {plan.left >= 500 ? `${rupees(plan.left)} of ${rupees(plan.budget)} left${plan.left > plan.budget * 0.1 ? ', because nobody else here adds enough views' : ''}.` : 'The full budget is used.'}
-        </p>
+      {moved && (
+        <section aria-label="What changed" className="card arrive mt-6 px-4 py-3.5 sm:px-5" key={turns.length}>
+          <h2 className="sr-only">What changed</h2>
+          <dl className="grid gap-x-8 gap-y-1.5 sm:grid-cols-2 [&_dt]:mr-1.5 [&_dt]:inline [&_dt]:text-soft [&_dd]:inline">
+            {change.left.length > 0 && <div><dt>Out</dt><dd>{list(change.left.map(name))}</dd></div>}
+            {change.joined.length > 0 && <div><dt>In</dt><dd>{list(change.joined.map(name))}</dd></div>}
+            {change.videos.length > 0 && <div><dt>Videos</dt><dd>{list(change.videos.map((v) => `${name(v.code)} ${v.before} to ${v.after}`))}</dd></div>}
+            <div><dt>Views</dt><dd>{views(before!.views) === views(plan.views) ? 'about the same' : `${views(before!.views)} to ${views(plan.views)}`}</dd></div>
+          </dl>
+        </section>
+      )}
 
-        {!choices.approved && <button type="button" className="btn no-print mt-3 sm:hidden" onClick={press('Approve', [{ do: 'approve' }])}>Approve this plan</button>}
+      <div ref={panel} className="scroll-mt-4">{asked && <WhyNotPanel w={asked} talk={talk} file={file} />}</div>
+      <Disagreement plan={plan} />
 
-        {plan.clash && (
-          <section aria-label="Where the agents disagreed" className="mt-5 max-w-[68ch] border-l-4 border-warn pl-4">
-            <h2 className="font-semibold text-warn">Where the agents disagreed</h2>
-            <dl className="mt-1 space-y-1">
-              {clash(plan.clash).map((x) => <div key={x.who}><dt className="inline font-semibold">{x.who}: </dt><dd className="inline">{x.said}</dd></div>)}
-            </dl>
-          </section>
-        )}
-
-        {change && change.left.length + change.joined.length + change.videos.length > 0 && !choices.approved && (
-          <section aria-label="What changed" className="arrive mt-5 border-y border-line py-3">
-            <p>
-              {change.left.length > 0 && <><b>Out:</b> {list(change.left.map(name))}. </>}
-              {change.joined.length > 0 && <><b>In:</b> {list(change.joined.map(name))}. </>}
-              {change.videos.length > 0 && <><b>Videos:</b> {list(change.videos.map((v) => `${name(v.code)} ${v.before} to ${v.after}`))}. </>}
-              <b>Views:</b> {views(before!.views) === views(plan.views) ? 'about the same' : `${views(before!.views)} to ${views(plan.views)}`}.
-            </p>
-            <button type="button" className="link text-[15px]" onClick={() => talk.press('Undo', [{ do: 'undo' }])}>Undo</button>
-          </section>
-        )}
-
-        <div ref={panel} className="scroll-mt-4">{asked && <WhyNotPanel w={asked} talk={talk} file={file} />}</div>
-
-        <section aria-label="Who to back" className="ledger mt-6">
-          <ul className="divide-y divide-line !px-0">
-            {plan.rows.map((r) => <Line key={r.creator.code} r={r} file={file} talk={talk} />)}
+      <section id="creators" aria-label="Who to back" className="mt-3 scroll-mt-4">
+        <ul className="space-y-3">{plan.rows.map((r, i) => <Line key={r.creator.code} i={i} r={r} file={file} talk={talk} />)}</ul>
+      </section>
+      {plan.waiting.length > 0 && (
+        <section aria-label="Quotes that are too high" className="card mt-4 px-4 py-3.5 sm:px-5">
+          <h2 className="font-semibold">Out at the price they quoted</h2>
+          <ul className="mt-1 space-y-1">
+            {plan.waiting.map((w) => (
+              <li key={w.creator.code}>
+                {name(w.creator.code)} asked {rupees(w.quote.total / w.quote.videos)} a video. <Verdict v={w.verdict} /> {w.limit.shown ? `Back in at ${rupees(w.limit.shown)}.` : 'No price fits this plan.'}
+              </li>
+            ))}
           </ul>
         </section>
-        {plan.waiting.length > 0 && (
-          <section aria-label="Quotes that are too high" className="mt-4">
-            <h2 className="font-semibold">Out at the price they quoted</h2>
-            <ul className="mt-1 space-y-1">
-              {plan.waiting.map((w) => (
-                <li key={w.creator.code}>
-                  {name(w.creator.code)} asked {rupees(w.quote.total / w.quote.videos)} a video. <b>{w.verdict === 'bargain' ? 'Bargain' : 'Leave'}.</b>{' '}
-                  {w.limit.shown ? `Back in at ${rupees(w.limit.shown)}.` : 'No price fits this plan.'}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <p className="mt-2 text-sm text-soft">Starting prices are simulated until you type a real quote. Each limit holds while the others stay at the price shown. Without GST or ad rights.</p>
+      )}
+      <p className="mt-3 text-[13.5px] text-soft">Starting prices are simulated until you type a real quote. Each limit holds while the others stay at the price shown. Without GST or ad rights.</p>
 
-        <div className="mt-7 grid gap-6 sm:grid-cols-2">
-          <Part title="What I assumed">{assumed(choices, file).map((t) => <p key={t}>{t}</p>)}</Part>
-          <Part title="What we gave up">
-            <p>{gaveUp(famous, plan.budget)}</p>
-            {out.length > 0 && !choices.approved && (
-              <p className="no-print mt-1 flex flex-wrap items-center gap-x-4">
-                {out.slice(0, 3).map((c) => (
-                  <button key={c.code} type="button" className="link text-[15px]" onClick={() => talk.press(`Why not ${name(c.code)}?`, [{ do: 'why_not', code: c.code }])}>
-                    Why not {name(c.code)}?
-                  </button>
-                ))}
-              </p>
-            )}
-          </Part>
-          <Part title="What could prove this wrong"><p>{couldBeWrong(plan)}</p></Part>
-          <div className="self-end">
-            {choices.approved ? (
-              <div className="arrive">
-                <p className="font-semibold text-good">Approved. This plan is fixed.</p>
-                <div className="no-print mt-2 flex gap-3">
-                  <button type="button" className="btn" onClick={() => window.print()}>Print or save</button>
-                  <button type="button" className="btn" onClick={() => talk.press('Undo', [{ do: 'undo' }])}>Open it again</button>
-                </div>
-              </div>
-            ) : (
-              <button type="button" className="btn btn-main no-print w-full sm:w-auto" onClick={() => talk.press('Approve', [{ do: 'approve' }])}>Approve this plan</button>
-            )}
+      <div className="mt-6 grid items-start gap-3 md:grid-cols-3">
+        <Part title="What I assumed">{assumed(choices, file).map((t) => <p key={t}>{t}</p>)}</Part>
+        <Part title="What we gave up"><p>{gaveUp(famous, plan.budget)}</p></Part>
+        <Part title="What could prove this wrong"><p>{couldBeWrong(plan)}</p></Part>
+      </div>
+      {out.length > 0 && !choices.approved && (
+        <section id="left-out" aria-label="Left out" className="no-print card mt-3 scroll-mt-4 p-4 sm:p-5">
+          <h2 className="font-semibold">{out.length} more fit this launch. Ask why not.</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(all ? out : out.slice(0, 6)).map((c) => (
+              <button key={c.code} type="button" className="btn-glass px-3.5! text-[14px]" aria-label={`Why not ${name(c.code)}?`} onClick={() => talk.press(`Why not ${name(c.code)}?`, [{ do: 'why_not', code: c.code }])}>{name(c.code)} <span className="font-normal text-soft">{views(c.followers)}</span></button>
+            ))}
+            {out.length > 6 && <button type="button" className="btn-ghost" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${out.length}`}</button>}
           </div>
-        </div>
-      </main>
-
-      <aside aria-label="Change the plan" className="no-print fixed inset-x-0 bottom-0 z-10 border-t border-line bg-page px-3 pb-3 pt-2 lg:sticky lg:top-8 lg:self-start lg:border-0 lg:p-0">
-        <div className="hidden max-h-[46dvh] space-y-4 overflow-y-auto pb-4 lg:block">
-          {turns.slice(0, -1).map((t, i) => <Said key={i} t={t} old />)}
-        </div>
-        {last && <div role="status" className="max-h-[22dvh] overflow-y-auto pb-3 lg:max-h-none" key={turns.length}><Said t={last} /></div>}
-        {answers.length > 0 && !choices.approved && (
-          <div className="flex gap-2 pb-3">
-            {answers.map(([label, a]) => <button key={label} type="button" className="btn" onClick={press(label, a)}>{label}</button>)}
-          </div>
-        )}
-        <Box label="Change the plan in your own words" hint={choices.approved ? 'Say undo to change it' : plan.budget > 600_000 ? 'Cut the budget to ₹6,00,000' : 'Drop the most expensive one'} button="Send" rows={1} small onSend={talk.send} />
-      </aside>
-    </div>
+          <p className="mt-2.5 text-[13px] text-soft">The number beside each is followers, most followed first.</p>
+        </section>
+      )}
+    </main>
   )
 }
 
-function Said({ t, old }: { t: { you: string; us: string }; old?: boolean }) {
-  return (
-    <div className={old ? 'text-soft' : 'arrive'}>
-      <p className="truncate text-sm text-soft">You: {t.you}</p>
-      <p>{t.us}</p>
-    </div>
-  )
-}
+const Part = ({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) => (
+  <section id={id} className="card scroll-mt-4 p-4 sm:p-5">
+    <h2 className="font-semibold">{title}</h2>
+    <div className="mt-1.5 space-y-2 text-[14.5px] text-soft">{children}</div>
+  </section>
+)
 
-function Part({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <h2 className="font-semibold">{title}</h2>
-      <div className="mt-1 max-w-[52ch] space-y-1 text-soft">{children}</div>
-    </section>
-  )
-}
+const TONE = { pay: 'bg-good/10 text-good', bargain: 'bg-warn/10 text-warn', leave: 'bg-elevated text-ink' }
+const Verdict = ({ v }: { v: keyof typeof TONE }) => <b className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${TONE[v]}`}>{{ pay: 'Pay', bargain: 'Bargain', leave: 'Leave' }[v]}</b>
 
-function Line({ r, file, talk }: { r: Row; file: ForecastFile; talk: Talk }) {
+function Line({ r, i, file, talk }: { r: Row; i: number; file: ForecastFile; talk: Talk }) {
   const c = r.creator
-  const what = `${r.videos} ${kinds(r.forecast.kind, r.videos)}`
   return (
-    <li className="py-4 pl-[34px] pr-4 sm:pl-[48px] sm:pr-6">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1.5fr)_1fr_1fr_1fr]">
-        <div className="col-span-2 sm:col-span-1">
-          <h3 className="text-lg font-semibold leading-tight">
+    <li className="card rise px-4 py-3.5 sm:px-5" style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }}>
+      <div className="grid gap-x-8 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,0.9fr)]">
+        <div>
+          <h3 className="flex flex-wrap items-center gap-2 text-[18px] font-semibold leading-6 tracking-tight">
             {name(c.code)}
-            {c.rising.is && c.rising.proven && <span className="ml-2 align-middle text-sm font-medium text-good">Rising</span>}
+            {c.rising.is && c.rising.proven && <span className="rounded-full bg-good/10 px-2 text-[12.5px] font-medium tracking-normal text-good">Rising</span>}
+            {r.verdict && <Verdict v={r.verdict} />}
           </h3>
-          <p className="text-[15px] text-soft">{what}, {views(c.followers)} followers</p>
+          <p className="text-[14px] leading-5">{r.videos} {kinds(r.forecast.kind, r.videos)}{r.videos > 1 ? `, ${rupees(r.cost)} in all` : ''}</p>
+          <p className="text-[13px] leading-5 text-soft">{views(c.followers)} followers</p>
         </div>
-        <Figure label="Pay up to" strong note={r.limit.shown < r.price ? 'their price is over this' : r.videos > 1 ? 'for each video' : 'for the video'}>{r.limit.shown ? rupees(r.limit.shown) : 'No price'}</Figure>
-        <Figure label={r.quoted ? 'They asked' : 'Starting price'} note={[r.videos > 1 ? `${rupees(r.cost)} in all` : '', r.quoted ? '' : 'our estimate'].filter(Boolean).join(', ')}>{rupees(r.price)}</Figure>
-        <div className="col-span-2 sm:col-span-1">
-          <Figure label="Likely views, each" note={`usually ${views(c.usualViews)}`}>{views(r.forecast.low)} to {views(r.forecast.high)}</Figure>
+        <div>
+          <div className="flex items-end justify-between gap-3">
+            <p className="text-[13px] leading-5 text-soft">Pay up to<b key={r.limit.shown} className="roll !block text-[22px] font-semibold leading-6 tracking-tight text-blue">{r.limit.shown ? rupees(r.limit.shown) : 'no price'}{r.videos > 1 && r.limit.shown ? <span className="ml-1.5 text-[13px] font-normal tracking-normal text-soft">a video</span> : null}</b></p>
+            <p className="text-right text-[13px] leading-5 text-soft">{r.quoted ? 'They asked' : 'Starts at'}<b className="block text-[15px] font-medium leading-6 text-ink">{rupees(r.price)}</b></p>
+          </div>
+          <Track price={r.price} limit={r.limit.shown} verdict={r.verdict} asked={r.quoted} />
+        </div>
+        <div className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2">
+          <p className="text-[13px] leading-5 text-soft">Likely views{r.videos > 1 ? ', each' : ''}</p>
+          <p className="text-[16px] font-medium leading-6">{views(r.forecast.low)} to {views(r.forecast.high)}</p>
+          <p className="text-[13px] leading-5 text-soft">usually {views(c.usualViews)}</p>
         </div>
       </div>
-      <p className="mt-2 max-w-[70ch] text-[15px]">{reason(r, file)}</p>
-      {r.kept && <p className="mt-1 text-[15px] font-medium">Kept by you.{r.keptCost >= 1000 ? ` This costs about ${views(r.keptCost)} views.` : ''}</p>}
-      {!talk.choices.approved && (
-        <div className="no-print -mb-2 flex gap-5">
-          {!r.kept && <button type="button" className="link text-[15px]" onClick={() => talk.press(`Keep ${name(c.code)}`, [{ do: 'lock', code: c.code }])}>Keep<span className="sr-only"> {name(c.code)}</span></button>}
-          <button type="button" className="link text-[15px]" onClick={() => talk.press(`Drop ${name(c.code)}`, [{ do: 'remove', code: c.code }])}>Drop<span className="sr-only"> {name(c.code)}</span></button>
+      <div className="mt-1.5 flex justify-between gap-x-3 max-sm:flex-col sm:items-center">
+        <div className="min-w-0 flex-1 text-[14px] leading-snug text-soft">
+          {r.limit.shown < r.price && <p className="font-medium text-ink">Their price is over my limit.</p>}
+          <p>{reason(r, file)}</p>
+          {r.kept && <p className="mt-0.5 font-medium text-ink">Kept by you.{r.keptCost >= 1000 ? ` This costs about ${views(r.keptCost)} views.` : ''}</p>}
         </div>
-      )}
+        {!talk.choices.approved && (
+          <div className="no-print -mr-2 flex shrink-0 max-sm:self-end">
+            {!r.kept && <button type="button" className="btn-ghost min-h-9! px-2.5! py-1! text-[14px]" onClick={() => talk.press(`Keep ${name(c.code)}`, [{ do: 'lock', code: c.code }])}>Keep<span className="sr-only"> {name(c.code)}</span></button>}
+            <button type="button" className="btn-ghost min-h-9! px-2.5! py-1! text-[14px]" onClick={() => talk.press(`Drop ${name(c.code)}`, [{ do: 'remove', code: c.code }])}>Drop<span className="sr-only"> {name(c.code)}</span></button>
+          </div>
+        )}
+      </div>
     </li>
   )
 }
 
-export function Figure({ label, note, strong, children }: { label: string; note?: string; strong?: boolean; children: React.ReactNode }) {
-  return (
-    <div>
-      <p className="text-sm text-soft">{label}</p>
-      <p className={strong ? 'text-xl font-semibold leading-tight text-red' : 'text-[17px] leading-snug'}>{children}</p>
-      {note && <p className="text-sm text-soft">{note}</p>}
-    </div>
-  )
-}

@@ -80,8 +80,8 @@ export function clash(c: Clash): { who: string; said: string }[] {
     ? `${n} ${c.kept ? `stays at ${count(now)}` : 'stays out'}. Nothing else in the plan changed.`
     : `${c.kept ? `${n} goes from ${count(was)} to ${count(now)}` : `${n} is out`}. That took ${rupees(c.moved)} off them${c.to.length ? `, and ${list(c.to.slice(0, 2).map((x) => `${name(x.code)} gained ${rupees(x.rupees)}`))}` : ''}.`
   return [
-    { who: 'Forecaster', said: `${cap(c.topic.name)} ${c.topic.proven ? 'is growing' : 'looks to be growing'}, so back ${n} more.` },
-    { who: 'Auditor', said: `Careful. ${cap(c.creator.audit.note)}.` },
+    { who: 'Trend Scout', said: `${cap(c.topic.name)} ${c.topic.proven ? 'is growing' : 'looks to be growing'}, so back ${n} more.` },
+    { who: 'Campaign Auditor', said: `Careful. ${cap(c.creator.audit.note)}.` },
     { who: 'Planner', said: `${settled} Check those videos before you pay.` },
   ]
 }

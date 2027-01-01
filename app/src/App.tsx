@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { load } from './data/load'
-import type { ForecastFile } from './data/types'
-import { Ask } from './screens/Ask'
-import { Plan } from './screens/Plan'
-import { useTalk } from './useTalk'
+import { Shell } from './shell/Shell'
+import { useTheme } from './useTheme'
 
 export function App() {
   const [got] = useState(load)
+  const theme = useTheme()
   if ('bad' in got)
     return (
       <main className="mx-auto max-w-xl px-4 py-16">
@@ -14,11 +13,5 @@ export function App() {
         <ul className="mt-4 list-disc pl-5 text-soft">{got.bad.slice(0, 5).map((b) => <li key={b}>{b}</li>)}</ul>
       </main>
     )
-  return <Main file={got.file} />
-}
-
-function Main({ file }: { file: ForecastFile }) {
-  const talk = useTalk(file)
-  if (talk.result.kind === 'plan') return <Plan talk={talk} file={file} plan={talk.result.plan} />
-  return <Ask talk={talk} file={file} />
+  return <Shell file={got.file} theme={theme} />
 }
