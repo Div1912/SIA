@@ -1,0 +1,20 @@
+{
+  "written": "2027-01-02, before any training",
+  "budget": 1000000,
+  "price": { "rupees_for_3_lakh_views": 100000, "powers": [1.0, 0.75], "spread": 0.35, "lowest": 3000, "highest": 800000 },
+  "share": 0.35, "creators": [4, 8], "videos_each": 3,
+  "leave_at": 1.5,
+  "most_rows_per_creator": { "train": 150, "test": 40, "why": "one channel has 55,281 videos. Nobody may count for more than this many" },
+  "hide_sizes": 0,
+  "too_many_videos_in_28_days": 120,
+  "groups": {
+    "skincare": ["skincare"], "makeup": ["makeup", "nails", "hair"], "fashion": ["fashion"], "student": ["student", "language"],
+    "fitness": ["fitness", "running", "diet"], "food": ["food", "baking"], "coffee": ["coffee", "tea"],
+    "tech": ["phones", "laptops", "pc", "audio", "camera", "software", "coding"],
+    "gaming": ["gaming", "fortnite", "minecraft", "roblox", "gta", "pubg", "sims", "pokemon"],
+    "money": ["money", "business", "career"], "travel": ["travel", "camping"], "home": ["home", "cleaning", "garden", "diy", "woodwork"],
+    "pets": ["pets"], "parenting": ["parenting", "toys"], "cars": ["cars", "bikes", "cycling"], "books": ["books", "art"],
+    "fairness": ["fairness"], "betting": ["betting"]
+  },
+  "goals": [["skincare", "makeup"], ["skincare", "student"], ["makeup"], ["fashion"], ["student"], ["fitness"], ["food"], ["tech"], ["gaming"], ["money"], ["travel"], ["home"], ["pets"], ["parenting"], ["cars"], ["books"]]
+}
