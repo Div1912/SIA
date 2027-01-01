@@ -4,9 +4,10 @@
 
 Reads straight from the .gz files and writes only inside --out. Two kinds of table come out:
   share/    codes and numbers only. No names, titles, links or video ids.
-  private/  titles, tags and the key from code to channel. Never leaves this computer and never goes into Git.
+            Each file stays under 25 MB. The codes are random, and views are rounded to three figures.
+  private/  titles, tags, the secret behind the codes, and the key from code to channel. Never leaves this computer and never goes into Git.
 """
-import argparse, csv, gzip, hashlib, io, json, os, random, sys, time
+import argparse, csv, gzip, hashlib, hmac, io, json, os, random, secrets, sys, time
 from collections import Counter
 from datetime import date, timedelta
 
@@ -18,7 +19,11 @@ SPLIT = json.load(open(os.path.join(HERE, '..', 'splits.json'), encoding='utf-8'
 IN = SPLIT['who_is_in']
 SINCE, UNTIL = SPLIT['history_from'], IN['counted_until']
 RECENT = (date.fromisoformat(UNTIL) - timedelta(days=180)).isoformat()
-MOST_VIDEOS = 300  # the latest ones. Who is in was settled on all of them
+ROWS_A_PART = 1_200_000
+# Very active creators must still have a past before the test. So: everything from this day on, and at least the
+# latest 300 known before the test. Who is in is settled on all videos.
+KEEP_ALL_FROM, KEEP_LATEST = '2018-10-01', 300
+WEEKS_FROM = '2018-07-01'
 csv.field_size_limit(10 ** 9)
 
 
@@ -27,6 +32,31 @@ def whole(x):
         return max(0, int(float(x)))
     except (TypeError, ValueError, OverflowError):
         return None
+
+
+def three(x):
+    """184,267 becomes 184,000. Exact counts would point at a video."""
+    if x is None or x < 1000:
+        return '' if x is None else x
+    p = 10 ** (len(str(x)) - 3)
+    return round(x / p) * p
+
+
+def our_secret(folder):
+    """Made once on this computer. Without it nobody can turn a code back into a channel, even with the public files."""
+    path = os.path.join(folder, 'secret.txt')
+    if not os.path.exists(path):
+        with open(path, 'w') as f:
+            f.write(secrets.token_hex(32))
+    return bytes.fromhex(open(path).read().strip())
+
+
+def keep(rows):
+    rows = sorted(rows)
+    late = [r for r in rows if r[0] >= KEEP_ALL_FROM]
+    before = [r for r in rows if r[0] < KEEP_ALL_FROM]
+    known = sum(r[0] <= UNTIL for r in late)
+    return before[len(before) - min(len(before), max(0, KEEP_LATEST - known)):] + late
 
 
 def say(*a):
@@ -92,7 +122,10 @@ def main():
     report['channels_possible'] = len(channels)
     say(len(channels), 'channels could be creators')
 
-    vf, vw = writer(share, 'videos.csv.gz', ['code', 'date', 'read_days_later', 'seconds', 'views', 'likes', 'dislikes', 'kind', 'topics', 'title_chars', 'caps_share', 'number_in_title'])
+    head = ['code', 'date', 'read_days_later', 'seconds', 'views', 'likes', 'kind', 'topics']
+    part = {'n': 1, 'rows': 0}
+    part['f'], part['w'] = writer(share, 'videos_1.csv.gz', head)
+    key = our_secret(private)
     tf, tw = writer(private, 'titles.csv.gz', ['code', 'date', 'video', 'title', 'tags'])
     creators, seen, codes = {}, set(), set()
     n = {'lines': 0, 'videos_kept': 0, 'bad_lines': 0, 'channels_met': 0, 'videos_twice': 0, 'no_views': 0}
@@ -102,17 +135,21 @@ def main():
         if reason:
             out[reason] += 1
             return
-        # The code comes from the channel id, so two runs agree. A clash takes the next number.
-        k = int(hashlib.sha256(f"{SPLIT['seed']}:{ch}".encode()).hexdigest(), 16) % 900_000 + 100_000
+        # Keyed with our secret, so two runs agree here and nobody else can repeat it. A clash takes the next number.
+        k = int(hmac.new(key, ch.encode(), hashlib.sha256).hexdigest(), 16) % 900_000 + 100_000
         while k in codes:
             k += 1
         codes.add(k)
         code = f'C{k}'
-        mix, india, rows = Counter(), 0, sorted(rows)[-MOST_VIDEOS:]
-        for day, vid, secs, v, li, di, read, title, tags in rows:
+        mix, india, rows = Counter(), 0, keep(rows)
+        if part['rows'] + len(rows) > ROWS_A_PART:  # one creator never spans two files
+            part['f'].close()
+            part.update(n=part['n'] + 1, rows=0)
+            part['f'], part['w'] = writer(share, f"videos_{part['n']}.csv.gz", head)
+        part['rows'] += len(rows)
+        for day, vid, secs, v, li, read, title, tags in rows:
             tops, kind = topics_of(title, tags[:400]), kind_of(title)
-            letters = [c for c in title if c.isalpha()]
-            vw.writerow([code, day, read, secs, v, li, di, kind, '|'.join(tops), len(title), round(sum(c.isupper() for c in letters) / max(1, len(letters)), 2), int(any(c.isdigit() for c in title))])
+            part['w'].writerow([code, day, read, secs, three(v), three(li), kind, '|'.join(tops)])
             tw.writerow([code, day, vid, title, tags[:400]])
             if day <= UNTIL:
                 mix.update(tops[:1])
@@ -171,10 +208,10 @@ def main():
         except (ValueError, KeyError, TypeError):
             read = ''
         blank = lambda x: '' if x is None else x
-        rows.append((day, str(vid), blank(whole(d.get('duration'))), v, blank(whole(d.get('like_count'))), blank(whole(d.get('dislike_count'))), read, str(d.get('title') or '').replace('\n', ' '), str(d.get('tags') or '').replace('\n', ' ')))
+        rows.append((day, str(vid), blank(whole(d.get('duration'))), v, whole(d.get('like_count')), read, str(d.get('title') or '').replace('\n', ' '), str(d.get('tags') or '').replace('\n', ' ')))
     # The last channel was cut off by the partial download, so it is left out on purpose.
     report['last_channel_left_out'] = bool(candidate and rows)
-    vf.close()
+    part['f'].close()
     tf.close()
     n['bad_lines_share'] = round(n['bad_lines'] / max(1, n['lines']), 5)
     report.update(n, channels_left_out=dict(out), creators=len(creators))
@@ -184,11 +221,11 @@ def main():
     weeks, last = Counter(), {}
     for r in table(one('df_timeseries_en')):
         c = creators.get(r['channel'])
-        if not c or r['datetime'][:10] < SINCE:
+        if not c or r['datetime'][:10] < WEEKS_FROM:
             continue
         day = r['datetime'][:10]
         nums = [whole(r['subs']), whole(r['views']), whole(r['videos'])]
-        ww.writerow([c[0], day] + ['' if x is None else x for x in nums])
+        ww.writerow([c[0], day] + [three(x) for x in nums[:2]] + ['' if nums[2] is None else nums[2]])
         weeks[c[0]] += 1
         if day <= UNTIL and nums[0] is not None and day >= last.get(c[0], ('', 0))[0]:
             last[c[0]] = (day, nums[0])
@@ -197,16 +234,19 @@ def main():
 
     cf, cw = writer(share, 'creators.csv.gz', ['code', 'category', 'joined', 'followers', 'followers_on', 'videos', 'known_videos', 'weeks', 'india_share', 'topics'])
     kf, kw = writer(private, 'key.csv.gz', ['code', 'channel', 'name'])
-    main_topic, fit, checks = Counter(), [], []
-    for ch, (code, all_n, known, india, mix) in creators.items():
+    main_topic, thirty, fit, checks = Counter(), Counter(), [], []
+    # By code, so the order says nothing about the order in the public files.
+    for ch, (code, all_n, known, india, mix) in sorted(creators.items(), key=lambda x: x[1][0]):
         cat, joined, _, vids, nm = channels[ch]
-        part = {k: round(v / known, 2) for k, v in mix.most_common(6) if v / known >= 0.05}
+        share_of = {k: round(v / known, 2) for k, v in mix.most_common(6) if v / known >= 0.05}
         day, f = last.get(code, ('', ''))
-        cw.writerow([code, cat, joined, f, day, all_n, known, weeks[code], india, '|'.join(f'{k}:{v}' for k, v in part.items())])
+        cw.writerow([code, cat, joined[:4], three(f) if f != '' else '', day, all_n, known, weeks[code], india, '|'.join(f'{k}:{v}' for k, v in share_of.items())])
         kw.writerow([code, ch, nm])
-        if part:
-            main_topic[max(part, key=part.get)] += 1
-        if part.get('skincare', 0) + part.get('makeup', 0) >= 0.3 or (part.get('student', 0) >= 0.3):
+        if share_of:
+            main_topic[max(share_of, key=share_of.get)] += 1
+        for k, v in share_of.items():
+            thirty[k] += v >= 0.3
+        if share_of.get('skincare', 0) + share_of.get('makeup', 0) >= 0.3 or share_of.get('student', 0) >= 0.3:
             fit.append(code)
         checks.append((code, ch, vids))
     cf.close()
@@ -221,7 +261,8 @@ def main():
     sf.close()
     report.update(
         weekly_rows=sum(weeks.values()), creators_with_26_weeks=sum(v >= 26 for v in weeks.values()),
-        creators_by_main_topic=dict(main_topic.most_common()), fit_sunscreen_for_students=len(fit),
+        creators_by_main_topic=dict(main_topic.most_common()), creators_with_a_topic_in_30_percent=dict(thirty.most_common()),
+        creators_over_300_videos=sum(c[1] > 300 for c in creators.values()), most_videos_from_one=max((c[1] for c in creators.values()), default=0), fit_sunscreen_for_students=len(fit),
         india_share_over_20=sum(c[3] >= 0.2 for c in creators.values()), minutes=round((time.time() - started) / 60, 1),
         sizes_mb={f'{d}/{x}': round(os.path.getsize(os.path.join(o.out, d, x)) / 1e6, 1) for d in ('share', 'private') for x in sorted(os.listdir(os.path.join(o.out, d)))},
     )
