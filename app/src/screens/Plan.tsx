@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { ForecastFile } from '../data/types'
 import { NAME } from '../name'
 import { difference, fitting, whyNot, type Plan as PlanOf, type Row } from '../plan/session'
@@ -7,14 +7,20 @@ import { say as name } from '../words/codes'
 import { rupees, views } from '../words/money'
 import { assumed, clash, couldBeWrong, gaveUp, headline, kinds, leftOut, list, reason } from '../words/say'
 import { Box } from './Box'
+import { WhyNotPanel } from './WhyNot'
 
 export function Plan({ talk, file, plan }: { talk: Talk; file: ForecastFile; plan: PlanOf }) {
-  const { choices, turns, before } = talk
+  const { choices, turns, why, before } = talk
   const fits = useMemo(() => fitting(choices.goal!, file).list, [choices.goal, file])
   const out = useMemo(() => leftOut(choices, plan, fits), [choices, plan, fits])
   const famous = useMemo(() => (out[0] ? whyNot(out[0].code, choices, file, plan) : null), [out, choices, file, plan])
+  const asked = useMemo(() => (why ? whyNot(why, choices, file, plan) : null), [why, choices, file, plan])
   const change = before ? difference(before, plan) : null
   const last = turns.at(-1)
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (why) panel.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [why, turns.length])
 
   return (
     <div className="mx-auto max-w-6xl px-3 pb-64 pt-4 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:pb-16 lg:pt-8 print:block print:pb-0">
@@ -49,6 +55,7 @@ export function Plan({ talk, file, plan }: { talk: Talk; file: ForecastFile; pla
           </section>
         )}
 
+        <div ref={panel} className="scroll-mt-4">{asked && <WhyNotPanel w={asked} talk={talk} file={file} />}</div>
 
         <section aria-label="Who to back" className="ledger mt-6">
           <ul className="divide-y divide-line !px-0">
