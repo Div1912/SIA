@@ -29,6 +29,7 @@ npm run dev
 | `app/src/words` | Reads money, creators and requests. Writes the sentences |
 | `app/src/data` | Loads and checks the forecast file |
 | `forecasts` | The forecast file. The app knows nothing else about the model |
+| `model` | The test dates, fixed before training, and the step that cleans the YouTube data |
 | `scripts` | Makes the sample file |
 
 ## Credits
