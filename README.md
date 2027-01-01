@@ -22,7 +22,9 @@ npm run dev
 
 | Folder | What it holds |
 | --- | --- |
-| `app/src/screens` | The screens |
+| `app/src/screens` | The first page, Ask, the plan, and Why not |
+| `app/src/shell` | The frame round them: menu, ask box, agents |
+| `app/src/ui` | Small parts they share, like the price line |
 | `app/src/plan` | The planner, the "Pay up to" limit, and what changes when you push back |
 | `app/src/words` | Reads money, creators and requests. Writes the sentences |
 | `app/src/data` | Loads and checks the forecast file |
@@ -33,4 +35,5 @@ npm run dev
 
 * Built by Div and Ujjwal. The before and after comparison is ported from Ujjwal's repo, `ukcreations/Spend_IT_Right`.
 * Built with AI coding tools.
-* Typefaces: Anek Latin and Tiro Devanagari Hindi, SIL Open Font License.
+* The look starts from an earlier app by Div and contributors, redrawn for this one.
+* Typefaces: Inter, Newsreader and JetBrains Mono, SIL Open Font License. Icons: Lucide, ISC licence.
