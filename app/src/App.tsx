@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { load } from './data/load'
 import type { ForecastFile } from './data/types'
 import { Ask } from './screens/Ask'
+import { Plan } from './screens/Plan'
 import { useTalk } from './useTalk'
 
 export function App() {
@@ -18,5 +19,6 @@ export function App() {
 
 function Main({ file }: { file: ForecastFile }) {
   const talk = useTalk(file)
+  if (talk.result.kind === 'plan') return <Plan talk={talk} file={file} plan={talk.result.plan} />
   return <Ask talk={talk} file={file} />
 }
