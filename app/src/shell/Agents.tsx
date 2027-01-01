@@ -40,7 +40,7 @@ export function Disagreement({ plan }: { plan: Plan }) {
   return (
     <details className="card rise group mt-5 overflow-hidden">
       <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-3 px-3.5 py-2 sm:px-4 [&::-webkit-details-marker]:hidden">
-        <span className="flex -space-x-1.5">{said.map((x) => <span key={x.who} className="rounded-lg bg-surface"><Face who={x.who} /></span>)}</span>
+        <span className="flex -space-x-1.5 max-sm:hidden">{said.map((x) => <span key={x.who} className="rounded-lg bg-surface"><Face who={x.who} /></span>)}</span>
         <span className="min-w-0 flex-1 text-[14.5px] leading-snug"><b className="font-semibold">The agents disagreed on {name(plan.clash.creator.code)}.</b> <span className="text-soft max-sm:hidden">Two views, one decision.</span></span>
         <span className="flex items-center gap-1 text-[14px] font-medium text-violet"><span className="group-open:hidden">See why</span><span className="hidden group-open:inline">Close</span><ChevronDown size={16} className="transition-transform group-open:rotate-180" aria-hidden /></span>
       </summary>
@@ -81,7 +81,7 @@ export function AgentPanel({ file, plan, choices, onClose }: { file: ForecastFil
             <h3>
               <button type="button" aria-expanded={open === a.who} className="flex w-full items-center gap-3 p-3.5 text-left" onClick={() => setOpen(open === a.who ? null : a.who)}>
                 <Face who={a.who} />
-                <span className="min-w-0 flex-1"><span className="block font-semibold leading-tight">{a.who}</span><span className="block text-[13.5px] text-soft">{a.did}</span></span>
+                <span className="min-w-0 flex-1"><span className="block font-semibold leading-tight">{a.who}</span><span className="block text-[13.5px] text-soft">{a.did.charAt(0).toUpperCase() + a.did.slice(1)}</span></span>
                 <ChevronDown size={16} className={`shrink-0 text-soft transition-transform ${open === a.who ? 'rotate-180' : ''}`} />
               </button>
             </h3>

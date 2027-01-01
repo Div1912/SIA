@@ -16,6 +16,8 @@ npm install
 npm run dev
 ```
 
+The language model is optional. Put `GROQ_API_KEY=...` in `app/.env.local` to use it. Without it, plain rules read the messages and everything still works.
+
 `npm test` runs the checks. `npm run build` makes the site in `app/dist`.
 
 ## What is where
@@ -30,7 +32,9 @@ npm run dev
 | `app/src/data` | Loads and checks the forecast file |
 | `forecasts` | The forecast file. The app knows nothing else about the model |
 | `model` | The test dates, fixed before training, and the step that cleans the YouTube data |
-| `scripts` | Makes the sample file |
+| `scripts` | Makes the sample files |
+| `api` | The one server function. It holds the language model's key |
+| `results` | The test results the app shows. Written by the test script, never by hand |
 
 ## Credits
 

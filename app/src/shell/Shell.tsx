@@ -36,7 +36,7 @@ export function Shell({ file, theme }: { file: ForecastFile; theme: ReturnType<t
   return (
     <div className="prints relative flex h-dvh overflow-clip">
       <Wave />
-      <Sidebar talk={talk} file={file} theme={theme} shut={shut} drawer={drawer} leftOut={out.length} onShut={() => setShut(true)} onClose={() => setDrawer(false)} onAgents={() => setAgents(true)} />
+      <Sidebar talk={talk} file={file} theme={theme} shut={shut} drawer={drawer} leftOut={out.length} onShut={() => setShut(true)} onClose={() => setDrawer(false)} />
       <div className="prints relative z-10 flex min-w-0 flex-1 flex-col">
         <header className={`no-print flex h-14 shrink-0 items-center gap-2 border-b px-2 sm:px-4 ${plan ? 'border-line' : 'border-transparent'}`}>
           <button type="button" className={`btn-icon ${shut ? '' : 'lg:hidden'}`} aria-label="Show the menu" onClick={() => { setShut(false); setDrawer(true) }}><PanelLeft size={18} /></button>
@@ -47,8 +47,8 @@ export function Shell({ file, theme }: { file: ForecastFile; theme: ReturnType<t
                 {talk.canUndo && <button type="button" className="btn-ghost max-sm:px-2.5" onClick={() => talk.press('Undo', [{ do: 'undo' }])}><Undo2 size={16} /><span className="max-sm:sr-only">Undo</span></button>}
                 <button ref={opener} type="button" className="btn-glass max-sm:px-3" aria-expanded={agents} onClick={() => setAgents(!agents)}><Sparkles size={15} /><span className="max-sm:sr-only">Agents</span> <span className="rounded-md bg-elevated px-1.5 font-note text-xs">3</span></button>
                 {talk.choices.approved
-                  ? <button type="button" className="btn-primary" onClick={() => print()}><Printer size={15} /> Print</button>
-                  : <button type="button" className="btn-primary" onClick={() => talk.press('Approve', [{ do: 'approve' }])}><span>Approve<span className="max-sm:sr-only"> plan</span></span></button>}
+                  ? <button type="button" className="btn-glass" onClick={() => print()}><Printer size={15} /> Print</button>
+                  : <button type="button" className={talk.why ? 'btn-glass' : 'btn-primary'} onClick={() => talk.press('Approve', [{ do: 'approve' }])}><span>Approve<span className="max-sm:sr-only"> plan</span></span></button>}
               </>
             )}
           </div>

@@ -23,7 +23,12 @@ export function Dock({ talk, plan }: { talk: Talk; plan: Plan }) {
         {last && (
           <div className="mb-2.5">
             {all && turns.length > 1 && <div className="mb-2 max-h-[38dvh] space-y-3 overflow-y-auto pr-1">{turns.slice(0, -1).map((t, i) => <Said key={i} t={t} />)}</div>}
-            <div role="status" key={turns.length} className="arrive max-h-[26dvh] overflow-y-auto"><Said quiet={turns.length === 1} t={last} /></div>
+            {talk.waiting ? <Waiting said={talk.waiting} /> : (
+              <div role="status" key={turns.length} className="arrive max-h-[26dvh] overflow-y-auto">
+                <Said quiet={turns.length === 1} hidden={!!talk.question} t={talk.nothingToAsk ? { ...last, us: `${last.us} I have no question for you, because no answer I could ask for would change it.` } : last} />
+              </div>
+            )}
+            {!talk.waiting && <OneQuestion talk={talk} className="mt-3 max-sm:hidden" />}
             {(answers.length > 0 || turns.length > 1) && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {!choices.approved && answers.map(([label, a]) => <button key={label} type="button" className="btn-glass" onClick={() => talk.press(label, a)}>{label}</button>)}
@@ -33,18 +38,46 @@ export function Dock({ talk, plan }: { talk: Talk; plan: Plan }) {
           </div>
         )}
         <Box hint={hint} focus={false} onSend={(t) => { setAll(false); talk.send(t) }} />
-        <p className="mt-2 text-center font-note text-[11.5px] text-soft max-sm:hidden">Enter to send · Shift + Enter for a new line</p>
       </div>
     </div>
   )
 }
 
-export const Said = ({ t, quiet }: { t: Turn; quiet?: boolean }) => (
-  <div className="space-y-1.5">
-    <p className={`ml-auto w-fit max-w-[85%] truncate max-sm:sr-only rounded-2xl bg-ink/[0.07] px-3.5 py-1.5 text-[14px]${quiet ? ' sr-only' : ''}`}><span className="sr-only">You said: </span>{t.you}</p>
-    <p className="max-w-[68ch] leading-relaxed">{t.us}</p>
+const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+/** The one question. Under the headline on a phone, above the ask box on a computer. */
+export function OneQuestion({ talk, className }: { talk: Talk; className: string }) {
+  const q = talk.question
+  if (!q) return null
+  return (
+    <section aria-label="One question" className={`arrive flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl border border-violet/20 bg-violet/[0.07] px-4 py-3 ${className}`}>
+      <p className="min-w-0 flex-1 basis-72 text-[15px] leading-snug sm:basis-[440px]"><b className="font-semibold">{q.ask}</b><span className="mt-0.5 block text-[13px] text-soft">{q.change.replace(/^No, (.)/, (_, c: string) => c.toUpperCase())}: {q.effect.charAt(0).toLowerCase() + q.effect.slice(1)}</span></p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn-glass" onClick={() => talk.press(Cap(q.keep), [{ do: 'no' }])}>{Cap(q.keep)}</button>
+        <button type="button" className="btn-glass" onClick={() => talk.press(q.change, q.then)}>{q.change}</button>
+      </div>
+    </section>
+  )
+}
+
+/** Shown only while the language model is really reading. */
+export const Waiting = ({ said }: { said: string }) => (
+  <div role="status" className="arrive space-y-2">
+    <p className="ml-auto w-fit max-w-[85%] truncate rounded-2xl bg-ink/[0.07] px-3.5 py-1.5 text-[14px]">{said}</p>
+    <p className="flex items-center gap-2.5 text-soft"><span className="dots flex gap-1" aria-hidden><i /><i /><i /></span>Reading that</p>
   </div>
 )
+
+const PILL: Record<string, string> = { 'Pay it': 'bg-good/10 text-good', Bargain: 'bg-warn/10 text-warn', 'Leave it': 'bg-ink/10 text-ink' }
+/** hidden: the first plan speaks for itself when a question follows it on a computer. */
+export const Said = ({ t, quiet, hidden }: { t: Turn; quiet?: boolean; hidden?: boolean }) => {
+  const verdict = /^(Pay it|Bargain|Leave it)\. /.exec(t.us)?.[1]
+  return (
+  <div className={`space-y-1.5 ${hidden ? 'sm:sr-only' : ''}`}>
+    <p className={`ml-auto w-fit max-w-[85%] truncate max-sm:sr-only rounded-2xl bg-ink/[0.07] px-3.5 py-1.5 text-[14px]${quiet ? ' sr-only' : ''}`}><span className="sr-only">You said: </span>{t.you}</p>
+    <p className="max-w-[72ch] leading-relaxed">{verdict && <b className={`mr-2 inline-block rounded-full px-3 text-[14px] font-semibold ${PILL[verdict]}`}>{verdict.replace(' it', '')}</b>}{verdict ? t.us.slice(verdict.length + 2) : t.us}</p>
+  </div>
+  )
+}
 
 /** The pill box, with the light running round it. Enter sends, Shift and Enter makes a new line. */
 export function Box({ hint, onSend, focus, big }: { hint: string; onSend: (t: string) => void; focus: boolean; big?: boolean }) {

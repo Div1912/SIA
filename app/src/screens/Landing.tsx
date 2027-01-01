@@ -22,7 +22,7 @@ const Start = ({ big }: { big?: boolean }) => (
 )
 const Frame = ({ id, tone = '', children }: { id?: string; tone?: string; children: React.ReactNode }) => (
   <section id={id} className="scene scroll-mt-4 px-2.5 pb-2.5 sm:px-4 sm:pb-4">
-    <div className={`grain relative overflow-hidden rounded-[28px] sm:rounded-[36px] ${tone}`}><div className="relative z-10 mx-auto max-w-[1280px] px-5 py-16 sm:px-10 sm:py-24">{children}</div></div>
+    <div className={`grain relative overflow-hidden rounded-[28px] sm:rounded-[36px] ${tone}`}><div className="relative z-10 mx-auto max-w-[1400px] px-5 py-16 sm:px-10 sm:py-24">{children}</div></div>
   </section>
 )
 const Two = ({ a, b }: { a: string; b: string }) => <h2 className="display text-[38px] sm:text-[56px] xl:text-[68px]"><span className="block text-balance">{a}</span><span className="quiet block text-balance">{b}</span></h2>
@@ -62,7 +62,7 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
             <Wave still />
             <div className="relative z-10 mx-auto grid w-full max-w-[1400px] items-center gap-12 px-5 pb-14 pt-28 sm:px-10 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
               <div className="rise">
-                <p className="inline-flex items-center gap-2.5 rounded-full border border-rim bg-clear px-4 py-1.5 text-[13.5px]"><Scale size={15} className="text-blue" aria-hidden /> For brand managers who get “1.2L final”</p>
+                <p className="inline-flex items-center gap-2.5 rounded-full border border-rim bg-clear px-4 py-1.5 text-[13.5px]"><Scale size={15} className="text-blue" aria-hidden /> For when they say “1.2L final”</p>
                 <h1 className="display mt-7 text-balance text-[46px] sm:text-[72px] lg:text-[60px] xl:text-[84px]">Know the most to pay.<br /><span className="quiet block text-balance">Before you say yes.</span></h1>
                 <p className="mt-7 max-w-[46ch] text-[18px] leading-relaxed text-soft sm:text-[20px]">Say what you’re launching and your budget. SIA picks the creators, puts a limit on every price, and changes the whole plan when you push back.</p>
                 <div className="mt-9 flex flex-wrap items-center gap-6">
@@ -87,8 +87,8 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
                 <p className="display text-balance text-[28px] sm:text-[36px]">Back {plan.rows.length} creators for {rupees(plan.spent)}.<br /><span className="quiet">Expect about {`${views(plan.views)} views.`.replaceAll(' ', '\u00a0')}</span></p>
                 <ul className="mt-5 divide-y divide-line">
                   {plan.rows.slice(0, 4).map((r) => (
-                    <li key={r.creator.code} className="grid grid-cols-[auto_1fr_auto] items-center gap-4 py-2.5 text-[14.5px]">
-                      <b className="w-[88px] font-semibold">{name(r.creator.code)}</b><Track price={r.price} limit={r.limit.shown} verdict={null} asked={false} /><b className="w-[84px] text-right font-semibold text-blue">{rupees(r.limit.shown)}</b>
+                    <li key={r.creator.code} className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2.5 text-[14.5px] sm:grid-cols-[88px_1fr_84px]">
+                      <b className="font-semibold">{name(r.creator.code)}</b><div className="max-sm:order-3 max-sm:col-span-2"><Track price={r.price} limit={r.limit.shown} verdict={null} asked={false} /></div><b className="text-right font-semibold text-blue">{rupees(r.limit.shown)}</b>
                     </li>
                   ))}
                 </ul>
@@ -112,9 +112,12 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
             <Agent icon={ShieldCheck} tone="text-warn" who="Campaign Auditor" does="Whose numbers need a second look."><div className="flex h-[74px] items-end gap-2" aria-hidden>{[26, 30, 24, 28, 32, 27, 70, 74].map((h, i) => <i key={i} className={`flex-1 rounded-t-md ${i > 5 ? 'bg-warn' : 'bg-white/20'}`} style={{ height: h }} />)}</div></Agent>
           </div>
           {plan.clash && (
-            <ol className="card mt-4 grid gap-5 p-6 md:grid-cols-3 md:gap-8">
+            <div className="card mt-4 p-6">
+            <h3 className="text-[18px] font-semibold tracking-tight">What they said about {name(plan.clash.creator.code)}</h3>
+            <ol className="mt-4 grid gap-5 md:grid-cols-3 md:gap-8">
               {clash(plan.clash).map((x) => <li key={x.who}><b className="font-semibold">{x.who}</b><p className="mt-1 leading-relaxed text-soft">{x.said}</p></li>)}
             </ol>
+            </div>
           )}
         </Frame>
 
@@ -134,7 +137,7 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
       <footer className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-7 pb-8 pt-4 text-[14px] text-soft sm:px-10">
         <Logo />
         <p>{file.mode === 'sample' ? 'Sample forecasts with invented creators. Not real results.' : 'Real YouTube posts, names hidden. Prices simulated.'}</p>
-        <p>Built by Div and Ujjwal for EnCode 2027</p>
+        <p><a href="#tested" className="underline decoration-ink/30 underline-offset-4 hover:text-ink">How we tested</a><span className="mx-3" aria-hidden>·</span>Built by Div and Ujjwal for EnCode 2027</p>
       </footer>
     </div>
   )
