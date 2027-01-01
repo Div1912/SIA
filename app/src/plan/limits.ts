@@ -9,6 +9,8 @@ export interface Limit {
   shown: number
   /** True when there is no plan without her. */
   needed: boolean
+  /** True when money was plentiful and the going price set the limit instead of the plan. */
+  capped?: boolean
 }
 
 /** ₹500 under ₹20,000, ₹1,000 under ₹1 lakh, ₹5,000 above. Always down. */
@@ -34,7 +36,7 @@ export function limit(code: string, videos: number, cands: Candidate[], rules: R
   let ways: [number, number][] = [[0, 0]]
   for (const c of locked) {
     const next: [number, number][] = []
-    for (const [s, x] of ways) for (let n = c.only ?? 1; n <= (c.only ?? c.max); n++) next.push([s + Math.ceil((n * c.price) / step), x + n * c.value])
+    for (const [s, x] of ways) for (let n = c.only ?? 1; n <= (c.only ?? c.max); n++) if (n * c.price <= cap + 1e-6 || c.over) next.push([s + Math.ceil((n * c.price) / step), x + n * c.value])
     ways = next
   }
   const bestFor = (left: number, seats: number) => {
@@ -69,4 +71,13 @@ export const LEAVE_AT = 1.5
 export function verdict(perVideo: number, shown: number): Verdict {
   if (shown > 0 && perVideo <= shown) return 'pay'
   return shown > 0 && perVideo <= shown * LEAVE_AT ? 'bargain' : 'leave'
+}
+
+/** Never more than twice what others here charge for the same views, or 2.5 times her own starting price, however much money is left. */
+export const CEILING = 2
+export const OVER_START = 2.5
+
+export function capAt(l: Limit, going: number, start: number): Limit {
+  const top = Math.max(start, Math.min(going * CEILING, start * OVER_START))
+  return l.exact <= top ? l : { ...l, exact: top, shown: roundDown(top), capped: true }
 }

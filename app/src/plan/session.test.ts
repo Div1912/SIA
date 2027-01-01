@@ -132,5 +132,5 @@ test('a quote with no number of videos is asked about only when it matters', () 
   const many = p.rows.find((r) => r.videos > 1)!
   const price = Math.round(many.limit.shown * 1.4)
   expect(act(sun, [{ do: 'set_quote', code: many.creator.code, total: price, videos: null }], file).notes[0]?.say).toBe('ask_videos')
-  expect(act(sun, [{ do: 'set_quote', code: many.creator.code, total: 1000, videos: null }], file).notes[0]?.say).toBe('quote')
+  expect(act(sun, [{ do: 'set_quote', code: many.creator.code, total: 1000, videos: null, each: true }], file).notes[0]?.say).toBe('quote')
 })

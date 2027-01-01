@@ -1,5 +1,6 @@
 // Sentences. Templates with numbers from the plan. Nothing here makes up a number.
 import type { Creator, Forecast, ForecastFile } from '../data/types'
+import { RULES } from '../plan/solve'
 import { difference, type Choices, type Clash, type Note, type Plan, type Row, type WhyNot } from '../plan/session'
 import { say as name } from './codes'
 import { rupees, views } from './money'
@@ -13,8 +14,8 @@ const times = (x: number) => String(Number(x.toFixed(1)))
 /** What the forecast rests on, in the manager's words. */
 export function basis(f: Forecast): string {
   if (f.videos < 8) return `A guess from ${f.videos} ${kinds(f.kind)}.`
-  if (f.kind !== 'any' && f.liftOnUsual >= 1.05) return `Their ${kinds(f.kind)} get ${times(f.liftOnUsual)} times their usual views. ${f.videos} of them behind this.`
-  if (f.kind !== 'any' && f.liftOnUsual <= 0.95) return `Their ${kinds(f.kind)} get fewer views than usual, but still fit best. ${f.videos} behind this.`
+  if (f.kind !== 'any' && f.liftOnUsual >= 1.05) return `Their ${kinds(f.kind)} get ${times(f.liftOnUsual)} times their usual views. Based on ${f.videos} of them.`
+  if (f.kind !== 'any' && f.liftOnUsual <= 0.95) return `Their ${kinds(f.kind)} get fewer views than usual, but still fit best. Based on ${f.videos} of them.`
   return `Steady views across ${f.videos} earlier ${kinds(f.kind)}.`
 }
 
@@ -45,15 +46,22 @@ export function assumed(ch: Choices, file: ForecastFile): string[] {
   return out
 }
 
+/** Why someone has no place in this budget: our own 35% rule, or simply the money. */
+export function noRoom(c: Creator, price: number, budget: number): string {
+  const share = Math.round((100 * price) / budget)
+  return price > RULES.share * budget ? `One video from ${name(c.code)} starts at ${rupees(price)}. That is ${share}% of the budget, and I stop at 35% so one weak video cannot sink the launch` : `${name(c.code)} starts at ${rupees(price)} a video, and that leaves too little for three others`
+}
+
 /** Creators who fit and are not in the plan, most followed first. */
 export function leftOut(ch: Choices, p: Plan, fits: Creator[]): Creator[] {
   return fits.filter((c) => !p.rows.some((r) => r.creator.code === c.code) && !ch.removed.includes(c.code)).sort((a, b) => b.followers - a.followers)
 }
 
-export function gaveUp(w: WhyNot | null): string {
-  if (!w?.hers) return 'Nobody with more followers fits this goal.'
+export function gaveUp(w: WhyNot | null, budget: number): string {
+  if (!w) return 'Nobody. Everyone who fits this goal is in.'
+  if (!w.hers) return `${name(w.creator.code)}, with ${views(w.creator.followers)} followers. ${noRoom(w.creator, w.price ?? w.creator.startPrice, budget)}.`
   const lost = (w.planViews ?? 0) - w.hers.planViews
-  return `${name(w.creator.code)}, the most followed person left out, with ${views(w.creator.followers)} followers. Adding them costs ${rupees(w.hers.cost)} and the plan loses about ${views(lost)} views.`
+  return `${name(w.creator.code)}, the most followed person left out, with ${views(w.creator.followers)} followers. Adding them costs ${rupees(w.hers.cost)} and ${lost >= 500 ? `the plan loses about ${views(lost)} views` : 'changes the views very little'}.`
 }
 
 export function couldBeWrong(p: Plan): string {
@@ -63,12 +71,19 @@ export function couldBeWrong(p: Plan): string {
   return `${name(top.creator.code)} brings ${share}% of the views. If ${top.videos === 1 ? 'that video lands' : `${top.videos === 2 ? 'both' : `all ${top.videos}`} videos land`} at the low end, expect about ${views(p.views - fall)} instead.`
 }
 
-export function clash(c: Clash): string {
-  const grows = c.topic.proven ? 'is growing' : 'looks to be growing'
-  const start = `${cap(c.topic.name)} ${grows}, which favours ${name(c.creator.code)}. But ${c.creator.audit.note}.`
-  const then = c.kept ? 'I kept them to one video' : 'I left them out'
-  const money = c.moved ? ` and moved ${rupees(c.moved)}${c.to.length ? ` to ${list(c.to.slice(0, 2).map(name))}` : ' elsewhere'}` : '. It changed nothing else in the plan'
-  return `${start} ${then}${money}. Check those videos before you pay.`
+/** Who said what, and how it was settled. Three short lines. */
+export function clash(c: Clash): { who: string; said: string }[] {
+  const n = name(c.creator.code)
+  const [was, now] = c.videos
+  const count = (v: number) => (v === 1 ? 'one video' : `${v} videos`)
+  const settled = !c.moved
+    ? `${n} ${c.kept ? `stays at ${count(now)}` : 'stays out'}. Nothing else in the plan changed.`
+    : `${c.kept ? `${n} goes from ${count(was)} to ${count(now)}` : `${n} is out`}. That took ${rupees(c.moved)} off them${c.to.length ? `, and ${list(c.to.slice(0, 2).map((x) => `${name(x.code)} gained ${rupees(x.rupees)}`))}` : ''}.`
+  return [
+    { who: 'Forecaster', said: `${cap(c.topic.name)} ${c.topic.proven ? 'is growing' : 'looks to be growing'}, so back ${n} more.` },
+    { who: 'Auditor', said: `Careful. ${cap(c.creator.audit.note)}.` },
+    { who: 'Planner', said: `${settled} Check those videos before you pay.` },
+  ]
 }
 
 export function whyNotText(w: WhyNot, file: ForecastFile, ch: Choices): string {
@@ -77,11 +92,12 @@ export function whyNotText(w: WhyNot, file: ForecastFile, ch: Choices): string {
   if (w.reason === 'in') return `${n} is already in the plan.`
   if (w.reason === 'avoid') return `${n} posts about ${list(ch.goal!.avoid.filter((t) => (w.creator.topics[t] ?? 0) >= 0.1).map((t) => topicName(file, t)))}, which I am avoiding for this launch.`
   if (w.reason === 'topic') return `${n} does not post about ${list(ch.goal!.topics.map((t) => topicName(file, t)), 'or')}. I have nothing to base a forecast on.`
-  if (!w.hers) return `I cannot fit ${n} in this budget with the others you kept.`
+  if (!w.hers) return `${noRoom(w.creator, w.price ?? w.creator.startPrice, ch.budget!)}.${(w.price ?? w.creator.startPrice) > RULES.share * ch.budget! ? ` You can still say "add ${n}".` : ''}`
   const lost = (w.planViews ?? 0) - w.hers.planViews
-  if (w.reason === 'removed') return `You took ${n} out. Bringing them back ${lost >= 0 ? `loses about ${views(lost)}` : `adds about ${views(-lost)}`} views.`
+  if (w.reason === 'removed') return `You took ${n} out. Bringing them back ${Math.abs(lost) < 500 ? 'changes the views very little' : lost > 0 ? `loses about ${views(lost)} views` : `adds about ${views(-lost)} views`}.`
+  if (w.reason === 'big') return `You asked for ${ch.small ? 'small' : 'bigger'} creators only, and ${n} has ${views(w.creator.followers)} followers. ${lost < 0 ? `They would add about ${views(-lost)} views.` : `They would not help: the plan loses about ${views(lost)} views.`}`
   if (w.reason === 'fit') return `Only ${share} of ${n}'s recent videos suit this launch. ${lost > 0 ? `Adding them also loses about ${views(lost)} views.` : 'On views alone they would do well, so it is your call.'}`
-  return `${n} would bring about ${views(w.hers.views)} views for ${rupees(w.hers.cost)}. The same money does more elsewhere: with ${n} in, the whole plan loses about ${views(lost)} views.`
+  return `${n} would bring about ${views(w.hers.views)} views for ${rupees(w.hers.cost)}. The same money does more elsewhere: with ${n} in, the whole plan ${lost >= 500 ? `loses about ${views(lost)} views` : 'gets about the same views'}.`
 }
 
 export function check(c: Creator): string {
@@ -97,9 +113,19 @@ export function reply(notes: Note[], ch: Choices, before: Plan | null, now: Plan
   for (const n of notes) {
     switch (n.say) {
       case 'goal': if (now) add('Here is a first plan. Change anything in your own words.'); break
-      case 'budget': if (now && before) add(`Budget is now ${rupees(ch.budget!)}.`); break
+      case 'budget': if (now) add(before ? `Budget is now ${rupees(ch.budget!)}.` : 'Here is a first plan. Change anything in your own words.'); break
+      case 'budget_same': if (now) add(`The budget is already ${rupees(ch.budget!)}.`); break
+      case 'small_on': add('Only creators under 1 lakh followers now.'); break
+      case 'small_off': add('Creators of any size are allowed again.'); break
+      case 'gst': add(`${rupees(n.rupees)} with 18% GST leaves ${rupees(ch.budget!)} for the creators.`); break
+      case 'count': add(n.most < RULES.min ? 'I do not go under 4 creators, so one weak video cannot sink the launch. At most 4 now.' : `At most ${ch.most} creators now.`); break
+      case 'only_big': add(n.from ? `Only creators with at least ${views(n.from)} followers now.` : 'Creators of any size are allowed again.'); break
+      case 'no_small': add('I have no other small creator who fits this launch and budget.'); break
+      case 'no': add('Left as it was.'); break
+      case 'ask_share': add(`${n.videos > 1 ? `${n.videos} videos from ${name(n.code)}` : `${name(n.code)} alone`} would take ${n.share}% of the budget. I stop at 35%, so one weak video cannot sink the launch. Put them in anyway?`); break
+      case 'explain': break // Answered from the plan's numbers, in explain.ts.
       case 'removed': add(`${name(n.code)} is out, and stays out.`); break
-      case 'locked': add(`${name(n.code)} stays.`); break
+      case 'locked': add(`${name(n.code)} stays${n.videos ? `, with ${n.videos === 1 ? 'one video' : `${n.videos} videos`}` : ''}.`); break
       case 'added': add(`${name(n.code)} is in.`); break
       case 'unlocked': add(`${name(n.code)} is no longer fixed.`); break
       case 'swap': add(`${name(n.in)} is in for ${name(n.out)}.`); break
@@ -126,10 +152,14 @@ export function reply(notes: Note[], ch: Choices, before: Plan | null, now: Plan
         const each = n.videos > 1 ? ` a video` : ''
         if (r?.kept && r.verdict !== 'pay') add(`${name(n.code)} is over my limit of ${rupees(r.limit.shown)}${each}, but you kept them, so they stay.`)
         else if (r) add(`Pay it. ${name(n.code)} is good up to ${rupees(r.limit.shown)}${each} in this plan.`)
-        else if (w) add(w.limit.shown ? `${w.verdict === 'bargain' ? 'Bargain' : 'Leave it'}. ${name(n.code)} is worth having only up to ${rupees(w.limit.shown)}${each}. At this price the money does more elsewhere.` : `No price fits ${name(n.code)} in this plan.`)
+        else if (w) {
+          const top = rupees(w.limit.shown)
+          const why = w.limit.capped ? 'That is far above the going price for their views.' : 'At their price the money does more elsewhere.'
+          add(!w.limit.shown ? `No price fits ${name(n.code)} in this plan.` : w.verdict === 'bargain' ? `Bargain. ${name(n.code)} is good only up to ${top}${each}, so counter with that. ${why} They are out until they agree. To take them anyway, say keep ${name(n.code)}.` : `Leave it. ${name(n.code)} is good only up to ${top}${each}. ${why}`)
+        }
         break
       }
-      case 'quote_videos': add(`I would book ${name(n.code)} for ${n.allowed === 1 ? 'one video only' : `up to ${n.allowed} videos`}. What do they ask for ${n.allowed === 1 ? 'one' : 'that'}?`); break
+      case 'quote_videos': add(`I would book ${name(n.code)} for ${n.allowed === 1 ? 'one video only' : `up to ${n.allowed} videos`}${n.allowed === 1 ? ', because their numbers need a check first' : ''}.`); break
       case 'ask_quote': add(`Is ${n.number} for ${name(n.code)} in lakh?`); break
       case 'ask_videos': add(`Is ${rupees(n.total)} for one video or all ${n.plan}? It changes my answer.`); break
       case 'rest': add('I will choose the rest.'); break
@@ -142,7 +172,7 @@ export function reply(notes: Note[], ch: Choices, before: Plan | null, now: Plan
           who: 'Which creator? Say their number, like Creator 12.',
           budget: 'What should the new budget be?',
           zero: 'A price of ₹0 cannot be right. What did they ask for?',
-        }[n.why] ?? 'I did not get that. You can change the budget, ask why not someone, swap, keep or drop a creator, or type a quote.')
+        }[n.why] ?? `I did not get that one, so I changed nothing. Try "${now ? `drop ${name(now.rows[0]!.creator.code)}` : 'a budget like 8 lakh'}", "show me someone famous" or "what is the riskiest part".`)
         break
     }
   }

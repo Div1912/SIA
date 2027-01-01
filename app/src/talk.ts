@@ -1,0 +1,119 @@
+// One message in, one reply and maybe a new plan out. Pure, so whole conversations can be tested.
+import type { ForecastFile } from './data/types'
+import { verdict } from './plan/limits'
+import { RULES } from './plan/solve'
+import { act, outcome, START, whyNot, type Choices, type Outcome, type Plan } from './plan/session'
+import { explain } from './words/explain'
+import { rupees, views } from './words/money'
+import { read, type Action } from './words/read'
+import { list, noRoom, reply, topicName, whyNotText } from './words/say'
+import { say as name } from './words/codes'
+
+export interface Turn { you: string; us: string }
+export interface State { past: Choices[]; now: Choices; turns: Turn[]; why: string | null }
+export const EMPTY: State = { past: [], now: START, turns: [], why: null }
+
+export const planIn = (o: Outcome | null) => (o?.kind === 'plan' ? o.plan : null)
+
+export function understand(text: string, s: State, file: ForecastFile): Action[] {
+  const p = planIn(outcome(s.now, file))
+  return read(text, {
+    known: (t) => file.topics.some((x) => x.id === t),
+    hasPlan: !!p,
+    plan: p ? [...p.rows].sort((a, b) => b.cost - a.cost).map((r) => r.creator.code) : [],
+    last: s.now.last,
+    removed: s.now.removed,
+    asked: s.now.asked,
+    exists: (code) => file.creators.some((c) => c.code === code),
+  })
+}
+
+export function step(old: State, you: string, actions: Action[], file: ForecastFile): State {
+  const was = planIn(outcome(old.now, file))
+  const turn = (us: string): Turn[] => [...old.turns, { you, us }].slice(-30)
+
+  if (actions.some((a) => a.do === 'undo')) {
+    const back = old.past.at(-1)
+    if (!back || (was && !planIn(outcome(back, file)))) {
+      return { ...old, turns: turn(was ? 'This is the first plan, so there is nothing to go back to. Tell me what feels wrong, or press Start again.' : 'There is nothing to undo.') }
+    }
+    return { past: old.past.slice(0, -1), now: { ...back, asked: null }, why: null, turns: turn('Undone. This is the plan from before.') }
+  }
+
+  // A later message may bring only the budget, or only the goal.
+  const useful = actions.filter((a) => !(a.do === 'set_goal' && !a.goal.topics.length && old.now.goal?.topics.length))
+  let { next, notes } = act(old.now, useful, file)
+  const after = outcome(next, file)
+  const now = planIn(after)
+  const plain = (c: Choices) => JSON.stringify({ ...c, last: null, asked: null })
+  const changed = plain(next) !== plain(old.now)
+
+  // A change that leaves no plan is not made. The manager keeps what they had and hears why.
+  if (was && after.kind === 'none' && !useful.some((a) => a.do === 'set_goal')) {
+    return { ...old, now: { ...old.now, asked: null, last: next.last }, turns: turn(`${blocked(next, was, file) ?? missing(after, next, file, true)} I left the plan as it was.`) }
+  }
+
+  if (after.kind === 'none' && after.why === 'budget') next = { ...next, asked: { about: 'budget' } }
+
+  const out = [reply(notes, next, was, now, file)]
+  const asks = notes.some((n) => ['ask_quote', 'ask_videos', 'ask_share'].includes(n.say))
+  if (after.kind === 'none' && !asks) out.push(missing(after, next, file))
+  const earlier = old.past.length ? planIn(outcome(old.past.at(-1)!, file)) : null
+  for (const n of notes) {
+    if (n.say !== 'explain' || !now) continue
+    const a = explain(n.what, n.code, next, now, changed ? was : earlier, file)
+    out.push(a.text)
+    if (a.yes && !asks) next = { ...next, asked: { about: 'yes', then: a.yes } }
+  }
+
+  const whys = notes.flatMap((n) => (n.say === 'why_not' && 'code' in n && n.code ? [n.code] : []))
+  const open = now ? whys.at(-1) ?? null : null
+  if (open) {
+    for (const code of whys.slice(0, -1)) {
+      const w = whyNot(code, next, file, now!)
+      if (w?.hers && w.planViews) out.push(`${name(code)} would cost ${rupees(w.hers.cost)}, with about ${Math.round((100 * w.hers.planViews) / w.planViews)}% of this plan's views.`)
+    }
+    const w = whyNot(open, next, file, now!)
+    out.push(w?.hers ? `Both sides for ${name(open)} are on the page, in numbers.` : w ? whyNotText(w, file, next) : '')
+  }
+  return {
+    past: changed ? [...old.past, old.now].slice(-40) : old.past,
+    now: next,
+    why: open ?? (changed ? null : old.why),
+    turns: turn(out.filter(Boolean).join(' ')),
+  }
+}
+
+/** When one creator is what stands in the way, say so and name the number. */
+function blocked(c: Choices, was: Plan, file: ForecastFile): string | null {
+  const code = Object.keys(c.quotes).at(-1)
+  const q = code ? c.quotes[code]! : null
+  const row = was.rows.find((r) => r.creator.code === code)
+  if (q && row && was.budget === c.budget) {
+    const price = q.total / q.videos
+    const v = verdict(price, row.limit.shown)
+    if (v !== 'pay') return `${v === 'bargain' ? 'Bargain' : 'Leave it'}. ${name(code!)} is good only up to ${rupees(row.limit.shown)}${q.videos > 1 ? ' a video' : ''}. At ${rupees(price)} there is no plan of 4 creators in this budget.`
+  }
+  const big = Object.keys(c.locked).map((k) => file.creators.find((x) => x.code === k)!).find((x) => x.startPrice > RULES.share * c.budget! && !c.over.includes(x.code))
+  return big ? `You kept ${name(big.code)}. ${noRoom(big, big.startPrice, c.budget!)}. Drop them first, or choose a bigger budget.` : null
+}
+
+/** What is stopping a plan, in one sentence, with the way out. */
+function missing(o: Extract<Outcome, { kind: 'none' }>, c: Choices, file: ForecastFile, kept = false): string {
+  const some = list(file.topics.filter((t) => !['fairness', 'betting'].includes(t.id)).slice(0, 7).map((t) => t.name), 'or')
+  switch (o.why) {
+    case 'goal': return 'What are you launching, and who is it for?'
+    case 'data':
+      if (kept) return `Only ${o.found ?? 0} ${o.found === 1 ? 'creator' : 'creators'} would be left, and a plan needs at least 4.`
+      return c.goal?.topics.length
+        ? `I have only ${o.found ?? 0} ${o.found === 1 ? 'creator' : 'creators'} who post mostly about ${list(c.goal.topics.map((t) => topicName(file, t)), 'or')}, and a plan needs at least 4. I would rather say so than guess. Is there a wider goal, or something to stop avoiding?`
+        : `I have no creators for that, or I did not catch the product. I can plan for things like ${some}. What is the product?`
+    case 'budget': {
+      const at = (budget: number) => planIn(outcome({ ...c, budget }, file))
+      const [a, b] = [at(400_000), at(1_000_000)]
+      return `What is the budget?${a && b ? ` For a feel, ₹4,00,000 gets about ${views(a.views)} views and ₹10,00,000 about ${views(b.views)}.` : ''}`
+    }
+    case 'small': return o.need ? `That budget is too small for a plan of at least 4 creators. The smallest that works is ${rupees(o.need)}.` : 'No plan fits these choices. Undo the last one, or raise the budget.'
+    case 'rules': return `${o.say} Drop one of them, or raise the budget.`
+  }
+}

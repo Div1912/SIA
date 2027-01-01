@@ -13,6 +13,8 @@ export interface Candidate {
   only?: number
   /** The manager insisted. She is in, whatever the sum says. */
   locked?: boolean
+  /** The manager confirmed going past the share limit for her. */
+  over?: boolean
 }
 
 export interface Rules {
@@ -132,6 +134,7 @@ export function solve(cands: Candidate[], rules: Rules): Result {
     }
     const c = locked[i]!
     for (let n = c.only ?? 1; n <= (c.only ?? c.max); n++) {
+      if (n * c.price > cap + 1e-6 && !c.over) continue
       tryLocked(i + 1, spent + Math.ceil((n * c.price) / step), value + n * c.value, [...picks, { code: c.code, videos: n, cost: n * c.price }])
     }
   }

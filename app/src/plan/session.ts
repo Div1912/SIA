@@ -1,9 +1,9 @@
 // What the manager has decided so far, and the plan that follows from it.
 // Pure functions: the same decisions always give the same plan.
 import type { Creator, Forecast, ForecastFile, Topic } from '../data/types'
-import type { Goal } from '../words/goal'
-import type { Action, Asked } from '../words/read'
-import { limit, verdict, type Limit, type Verdict } from './limits'
+import { join, type Goal } from '../words/goal'
+import type { Action, Asked, Explain } from '../words/read'
+import { capAt, limit, verdict, type Limit, type Verdict } from './limits'
 import { RULES, smallest, solve, type Candidate, type Rules } from './solve'
 
 export interface Quote { total: number; videos: number }
@@ -12,15 +12,23 @@ export interface Choices {
   budget: number | null
   quotes: Record<string, Quote>
   removed: string[]
-  locked: string[]
-  added: string[]
+  /** Creators the manager insists on, with the videos they had then. 0 means we choose. */
+  locked: Record<string, number>
+  /** Kept creators the manager allowed past the share limit. */
+  over: string[]
+  /** Only creators under this many followers, when the manager asked for small ones. */
+  small: number | null
+  /** Only creators with at least this many followers. */
+  big: number | null
+  /** The most creators the manager wants. */
+  most: number | null
   approved: boolean
   /** The creator last spoken about. */
   last: string | null
   /** A short question we asked and have not had answered. */
   asked: Asked | null
 }
-export const START: Choices = { goal: null, budget: null, quotes: {}, removed: [], locked: [], added: [], approved: false, last: null, asked: null }
+export const START: Choices = { goal: null, budget: null, quotes: {}, removed: [], locked: {}, over: [], small: null, big: null, most: null, approved: false, last: null, asked: null }
 
 export interface Row {
   creator: Creator
@@ -43,9 +51,11 @@ export interface Clash {
   creator: Creator
   topic: Topic
   kept: boolean
-  /** Money and creators that moved because of the Auditor's rule. Empty when nothing did. */
+  /** Videos she would have without the Auditor's rule, and the rupees that took off her. */
+  videos: [number, number]
   moved: number
-  to: string[]
+  /** Who truly gained from it, and how much. */
+  to: { code: string; rupees: number }[]
 }
 export interface Plan {
   rows: Row[]
@@ -60,9 +70,11 @@ export interface Plan {
   clash: Clash | null
   waiting: Waiting[]
 }
-export type Outcome = { kind: 'plan'; plan: Plan } | { kind: 'none'; why: 'goal' | 'budget' | 'data' | 'small' | 'rules'; need?: number | null; say?: string }
+export type Outcome = { kind: 'plan'; plan: Plan } | { kind: 'none'; why: 'goal' | 'budget' | 'data' | 'small' | 'rules'; need?: number | null; say?: string; found?: number }
 
 const GROWING = 0.1
+/** What counts as a small creator when the manager asks for one. */
+export const SMALL = 100_000
 const topicOf = (f: ForecastFile, id: string) => f.topics.find((t) => t.id === id)!
 
 /** The forecast the plan uses for her: the strongest on the goal's topics. Near ties go to the growing topic. */
@@ -87,22 +99,67 @@ export function fitting(goal: Goal, file: ForecastFile, always: string[] = []): 
   return tight.length >= 12 ? { list: tight, loose: false } : { list: at(1 / 3), loose: true }
 }
 
-interface Board { list: Creator[]; cands: Candidate[]; rules: Rules; loose: boolean }
+interface Board {
+  list: Creator[]
+  cands: Candidate[]
+  rules: Rules
+  loose: boolean
+  /** The limit for any creator and number of videos on this board. */
+  limitOf: (code: string, videos: number) => Limit
+  /** Quotes that are too high, so she is out. */
+  tooHigh: Map<string, Limit>
+}
 
 function board(ch: Choices, file: ForecastFile, free?: string): Board {
-  const { list, loose } = fitting(ch.goal!, file, [...ch.added, ...ch.locked, ...Object.keys(ch.quotes)])
-  const cands = list.filter((c) => !ch.removed.includes(c.code)).map((c): Candidate => {
+  const { list: all, loose } = fitting(ch.goal!, file, [...Object.keys(ch.locked), ...Object.keys(ch.quotes)])
+  const list = all.filter((c) => ((!ch.small || c.followers < ch.small) && (!ch.big || c.followers >= ch.big)) || c.code in ch.locked || c.code in ch.quotes)
+  const rules: Rules = { ...RULES, budget: ch.budget!, most: ch.most ?? RULES.most }
+  const valueOf = new Map(list.map((c) => [c.code, viewsOf(forecastFor(c, ch.goal!, file)!, c, file)]))
+  const rates = all.map((c) => c.startPrice / Math.max(1, viewsOf(forecastFor(c, ch.goal!, file)!, c, file))).sort((a, b) => a - b)
+  const rate = rates[rates.length >> 1] ?? 0
+  const start = new Map(list.map((c) => [c.code, c.startPrice]))
+
+  const plain = list.filter((c) => !ch.removed.includes(c.code)).map((c): Candidate => {
     const q = ch.quotes[c.code]
+    const keep = ch.locked[c.code]
+    const max = c.audit.state === 'clear' || c.code === free ? 3 : 1
     return {
       code: c.code,
-      value: viewsOf(forecastFor(c, ch.goal!, file)!, c, file),
+      value: valueOf.get(c.code)!,
       price: q ? q.total / q.videos : c.startPrice,
-      max: c.audit.state === 'clear' || c.code === free ? 3 : 1,
-      ...(q ? { only: q.videos } : {}),
-      ...(ch.locked.includes(c.code) ? { locked: true } : {}),
+      max: keep ? Math.min(keep, max) : max,
+      ...(q ? { only: q.videos } : keep && keep <= max ? { only: keep } : {}),
+      ...(keep !== undefined ? { locked: true } : {}),
+      ...(ch.over.includes(c.code) ? { over: true } : {}),
     }
   })
-  return { list, cands, rules: { ...RULES, budget: ch.budget! }, loose }
+  const limitOn = (cands: Candidate[], code: string, videos: number): Limit => {
+    const from = start.get(code) ?? 0
+    const l = capAt(limit(code, videos, cands.map((c) => (c.code === code ? { ...c, max: 3, locked: false } : c)), rules), rate * (valueOf.get(code) ?? 0), from)
+    // Rounding down may not put the limit under a starting price that fits.
+    return l.exact >= from - 1e-6 && l.shown < from ? { ...l, shown: from } : l
+  }
+
+  // A quote is settled by the number on screen: at or under it she is in, over it she is out.
+  // Quotes settle in the order they came, so a price never changes its own limit or an earlier answer.
+  const tooHigh = new Map<string, Limit>()
+  const agreed = new Map<string, Limit>()
+  const settled = () =>
+    plain.filter((c) => !tooHigh.has(c.code)).map((c) => (agreed.has(c.code) ? { ...c, locked: true } : ch.quotes[c.code] && !c.locked ? { ...c, price: start.get(c.code)!, only: undefined } : c))
+  for (const code of Object.keys(ch.quotes)) {
+    const c = plain.find((x) => x.code === code)
+    if (!c || c.locked) continue
+    const l = limitOn(settled(), code, c.only!)
+    if (c.price > l.shown || c.only! > c.max) tooHigh.set(code, l)
+    else agreed.set(code, l)
+  }
+  let cands = settled()
+  // Kept videos give way before the whole plan does, for example after a budget cut.
+  if (!solve(cands, rules).ok) {
+    const looser = cands.map((c) => (ch.locked[c.code] && !ch.quotes[c.code] ? { ...c, only: undefined } : c))
+    cands = looser
+  }
+  return { list, cands, rules, loose, tooHigh, limitOf: (code, videos) => agreed.get(code) ?? limitOn(cands, code, videos) }
 }
 
 /** Low and high for the whole plan, from 2,000 draws with a fixed seed. */
@@ -127,34 +184,33 @@ export function outcome(ch: Choices, file: ForecastFile): Outcome {
   if (!ch.goal.topics.length) return { kind: 'none', why: 'data' }
   if (!ch.budget) return { kind: 'none', why: 'budget' }
   const b = board(ch, file)
-  if (b.cands.length < RULES.min) return { kind: 'none', why: 'data' }
+  if (b.cands.length < RULES.min) return { kind: 'none', why: 'data', found: b.cands.length }
   const r = solve(b.cands, b.rules)
   if (!r.ok) return r.why === 'small' ? { kind: 'none', why: 'small', need: smallest(b.cands, b.rules) } : { kind: 'none', why: 'rules', say: r.why }
 
   const lockCost = (code: string) => {
-    const open = solve(b.cands.map((c) => (c.code === code ? { ...c, locked: false } : c)), b.rules)
-    return open.ok ? Math.max(0, (open.value - r.value) * file.haircut) : 0
+    const { [code]: _, ...rest } = ch.locked
+    const open = board({ ...ch, locked: rest }, file)
+    const s = solve(open.cands, open.rules)
+    return s.ok ? Math.max(0, (s.value - r.value) * file.haircut) : 0
   }
   const rows = r.picks.map((p): Row => {
     const creator = b.list.find((c) => c.code === p.code)!
     const q = ch.quotes[p.code]
-    const l = limit(p.code, p.videos, b.cands, b.rules)
+    const kept = p.code in ch.locked
+    const l = b.limitOf(p.code, p.videos)
     const price = p.cost / p.videos
-    // Before any quote, rounding down may not put the limit under her own starting price.
-    const shown = !q && l.exact >= price ? Math.max(l.shown, price) : l.shown
     return {
       creator, forecast: forecastFor(creator, ch.goal!, file)!, videos: p.videos, price, cost: p.cost,
-      quoted: !!q, kept: ch.locked.includes(p.code), limit: { ...l, shown }, verdict: q ? verdict(price, shown) : null,
+      quoted: !!q, kept, limit: l, verdict: q ? verdict(price, l.shown) : null,
       views: b.cands.find((c) => c.code === p.code)!.value * p.videos * file.haircut,
-      keptCost: ch.locked.includes(p.code) ? lockCost(p.code) : 0,
+      keptCost: kept ? lockCost(p.code) : 0,
     }
   })
   const [low, high] = spread(rows.map((x) => ({ forecast: x.forecast, videos: x.videos, trust: x.creator.trustFactor })), file.haircut)
-  const waiting = Object.entries(ch.quotes).filter(([code]) => !ch.removed.includes(code) && !rows.some((x) => x.creator.code === code)).map(([code, quote]): Waiting => {
-    const l = limit(code, quote.videos, b.cands, b.rules)
-    // She is out, so the screen never says Pay beside her.
-    const v = verdict(quote.total / quote.videos, l.shown)
-    return { creator: file.creators.find((c) => c.code === code)!, quote, limit: l, verdict: v === 'pay' ? 'bargain' : v }
+  const waiting = [...b.tooHigh].map(([code, l]): Waiting => {
+    const quote = ch.quotes[code]!
+    return { creator: file.creators.find((c) => c.code === code)!, quote, limit: l, verdict: verdict(quote.total / quote.videos, l.shown) }
   })
   return {
     kind: 'plan',
@@ -172,10 +228,13 @@ function clashes(ch: Choices, file: ForecastFile, b: Board, rows: Row[]): Clash 
     if (topic.growth < GROWING) continue
     const open = solve(board(ch, file, c.code).cands, b.rules)
     if (!open.ok) continue
-    const was = new Map(open.picks.map((p) => [p.code, p.cost]))
-    const moved = Math.max(0, (was.get(c.code) ?? 0) - (now.get(c.code) ?? 0))
-    const to = rows.filter((r) => r.creator.code !== c.code && r.cost > (was.get(r.creator.code) ?? 0)).map((r) => r.creator.code)
-    if (moved || now.has(c.code)) found.push({ creator: c, topic, kept: now.has(c.code), moved, to })
+    const was = new Map(open.picks.map((p) => [p.code, p]))
+    const moved = Math.max(0, (was.get(c.code)?.cost ?? 0) - (now.get(c.code) ?? 0))
+    const to = rows
+      .map((r) => ({ code: r.creator.code, rupees: r.cost - (was.get(r.creator.code)?.cost ?? 0) }))
+      .filter((x) => x.code !== c.code && x.rupees > 0)
+      .sort((x, y) => y.rupees - x.rupees)
+    if (moved || now.has(c.code)) found.push({ creator: c, topic, kept: now.has(c.code), videos: [was.get(c.code)?.videos ?? 0, rows.find((r) => r.creator.code === c.code)?.videos ?? 0], moved, to })
   }
   return found.sort((x, y) => y.moved - x.moved)[0] ?? null
 }
@@ -184,7 +243,8 @@ function clashes(ch: Choices, file: ForecastFile, b: Board, rows: Row[]): Clash 
 
 export interface WhyNot {
   creator: Creator
-  reason: 'in' | 'topic' | 'avoid' | 'fit' | 'cost' | 'removed'
+  reason: 'in' | 'topic' | 'avoid' | 'fit' | 'cost' | 'removed' | 'budget' | 'big'
+  price?: number
   /** Share of her recent videos on the goal's topics. */
   share?: number
   /** The best plan that has her, beside the plan on screen. */
@@ -200,23 +260,23 @@ export function whyNot(code: string, ch: Choices, file: ForecastFile, plan: Plan
   if (ch.goal!.avoid.some((t) => (creator.topics[t] ?? 0) >= 0.1)) return { creator, reason: 'avoid' }
   const forecast = forecastFor(creator, ch.goal!, file)
   if (!forecast) return { creator, reason: 'topic' }
-  const wanted: Choices = { ...ch, removed: ch.removed.filter((c) => c !== code), locked: [...new Set([...ch.locked, code])] }
+  const wanted: Choices = { ...ch, small: null, big: null, removed: ch.removed.filter((c) => c !== code), locked: { ...ch.locked, [code]: 0 } }
   const b = board(wanted, file)
   const r = solve(b.cands, b.rules)
-  if (!r.ok) return { creator, reason: 'cost' }
+  const share = ch.goal!.topics.reduce((s, t) => s + (creator.topics[t] ?? 0), 0)
+  if (!r.ok) return { creator, reason: 'budget', share, price: (ch.quotes[code] ? ch.quotes[code]!.total / ch.quotes[code]!.videos : creator.startPrice) }
   const mine = r.picks.find((p) => p.code === code)!
-  const open = b.cands.map((c) => (c.code === code ? { ...c, locked: false } : c))
   const inHers = new Set(r.picks.map((p) => p.code))
   const outRows = plan.rows.filter((x) => !inHers.has(x.creator.code))
   const considered = fitting(ch.goal!, file, Object.keys(ch.quotes)).list.some((c) => c.code === code)
   return {
     creator,
-    reason: ch.removed.includes(code) ? 'removed' : considered ? 'cost' : 'fit',
-    share: ch.goal!.topics.reduce((s, t) => s + (creator.topics[t] ?? 0), 0),
+    reason: ch.removed.includes(code) ? 'removed' : !considered ? 'fit' : (ch.small && creator.followers >= ch.small) || (ch.big && creator.followers < ch.big) ? 'big' : 'cost',
+    share,
     hers: {
       videos: mine.videos, cost: mine.cost, price: mine.cost / mine.videos, forecast,
       views: b.cands.find((c) => c.code === code)!.value * mine.videos * file.haircut,
-      planViews: r.value * file.haircut, limit: limit(code, mine.videos, open, b.rules), out: outRows.map((x) => x.creator.code),
+      planViews: r.value * file.haircut, limit: b.limitOf(code, mine.videos), out: outRows.map((x) => x.creator.code),
     },
     planViews: plan.views,
     outRows,
@@ -252,12 +312,18 @@ export function difference(a: Plan, b: Plan): Change {
 }
 
 export type Note =
-  | { say: 'goal' | 'budget' | 'undo_empty' | 'frozen' | 'rest' | 'approved' }
-  | { say: 'removed' | 'locked' | 'unlocked' | 'added' | 'unknown_creator' | 'not_this_goal' | 'already_in'; code: string }
+  | { say: 'goal' | 'budget' | 'no' | 'budget_same' | 'small_on' | 'small_off' | 'no_small' | 'undo_empty' | 'frozen' | 'rest' | 'approved' }
+  | { say: 'locked'; code: string; videos: number }
+  | { say: 'removed' | 'unlocked' | 'added' | 'unknown_creator' | 'not_this_goal' | 'already_in'; code: string }
   | { say: 'avoid'; topic: string }
+  | { say: 'gst'; rupees: number }
+  | { say: 'count'; most: number }
+  | { say: 'only_big'; from: number | null }
+  | { say: 'ask_share'; code: string; share: number; videos: number }
+  | { say: 'explain'; what: Explain; code: string | null }
   | { say: 'swap'; out: string; in: string }
   | { say: 'quote'; code: string; total: number; videos: number }
-  | { say: 'quote_videos'; code: string; total: number; allowed: number }
+  | { say: 'quote_videos'; code: string; allowed: number }
   | { say: 'ask_quote'; code: string; number: number }
   | { say: 'ask_videos'; code: string; total: number; plan: number }
   | { say: 'cannot'; why: string }
@@ -272,7 +338,9 @@ export function act(ch: Choices, actions: Action[], file: ForecastFile): { next:
   const without = (list: string[], code: string) => list.filter((x) => x !== code)
   const fits = (code: string) => !!c.goal && !!forecastFor(known(code)!, c.goal, file) && !c.goal.avoid.some((t) => (known(code)!.topics[t] ?? 0) >= 0.1)
 
-  function quote(code: string, total: number, said: number | null): Choices {
+  function quote(code: string, asked: number, saidNow: number | null, each = false): Choices {
+    // A new price for the same work keeps the number of videos.
+    const said = saidNow ?? c.quotes[code]?.videos ?? null
     const creator = known(code)!
     if (!fits(code) || !c.budget) {
       notes.push({ say: 'not_this_goal', code })
@@ -280,34 +348,60 @@ export function act(ch: Choices, actions: Action[], file: ForecastFile): { next:
     }
     const allowed = creator.audit.state === 'clear' ? 3 : 1
     if (said !== null && (said < 1 || said > allowed)) {
-      notes.push({ say: 'quote_videos', code, total, allowed })
+      notes.push({ say: 'quote_videos', code, allowed })
       return c
     }
+    const inPlan = videosNow(code)
+    const total = each ? asked * (said ?? Math.max(1, Math.min(inPlan, allowed))) : asked
     if (total <= 0) {
       notes.push({ say: 'cannot', why: 'zero' })
       return c
     }
-    const set = (videos: number): Choices => ({ ...c, removed: without(c.removed, code), quotes: { ...c.quotes, [code]: { total, videos } } })
-    let videos = said ?? 1
-    if (said === null) {
-      const o = outcome(c, file)
-      const inPlan = o.kind === 'plan' ? o.plan.rows.find((r) => r.creator.code === code)?.videos ?? 1 : 1
-      const at = (n: number) => {
-        const b = board(set(n), file)
-        return verdict(total / n, limit(code, n, b.cands, b.rules).shown)
-      }
-      if (inPlan > 1 && at(1) !== at(inPlan)) {
-        notes.push({ say: 'ask_videos', code, total, plan: inPlan })
-        return { ...c, asked: { about: 'videos', code, total, plan: inPlan } }
-      }
-      videos = 1
+    if (said === null && !each && inPlan > 1) {
+      notes.push({ say: 'ask_videos', code, total, plan: inPlan })
+      return { ...c, asked: { about: 'videos', code, total, plan: inPlan } }
     }
+    const videos = said ?? (each ? Math.max(1, Math.min(inPlan, allowed)) : 1)
+    const set = (n: number): Choices => ({ ...c, removed: without(c.removed, code), quotes: { ...dropQuote(code), [code]: { total, videos: n } } })
     notes.push({ say: 'quote', code, total, videos })
     return set(videos)
   }
 
+  const unlock = (code: string) => Object.fromEntries(Object.entries(c.locked).filter(([k]) => k !== code))
+  const dropQuote = (code: string) => Object.fromEntries(Object.entries(c.quotes).filter(([k]) => k !== code))
+  const outcomeRows = () => {
+    const o = outcome(c, file)
+    return o.kind === 'plan' ? o.plan.rows.length : 0
+  }
+  const outcomeHas = (code: string) => videosNow(code) > 0
+  /** One in, one out. Nobody leaves until the manager has said yes. */
+  function swapIn(code: string, out: string | null) {
+    const before = c
+    if (out) c = { ...c, removed: [...new Set([...c.removed, out])], locked: unlock(out) }
+    put(code, 0, 'added', out)
+    if (c.asked?.about === 'yes' && out) c = { ...before, last: code, asked: { about: 'yes', then: [...c.asked.then, { do: 'remove', code: out }] } }
+  }
+  const videosNow = (code: string) => {
+    const o = outcome(c, file)
+    return o.kind === 'plan' ? (o.plan.rows.find((r) => r.creator.code === code)?.videos ?? 0) : 0
+  }
+  /** Puts a creator in because the manager said so, asking first when that is over the share limit. */
+  function put(code: string, videos: number, say: 'locked' | 'added', out?: string | null) {
+    const creator = known(code)!
+    const q = c.quotes[code]
+    const least = q ? q.total : creator.startPrice * Math.max(1, videos)
+    const next: Choices = { ...c, removed: without(c.removed, code), locked: { ...c.locked, [code]: videos }, last: code }
+    if (c.budget && least > RULES.share * c.budget && !c.over.includes(code)) {
+      c = { ...c, asked: { about: 'yes', then: [{ do: 'allow_share', code, videos }] }, last: code }
+      notes.push({ say: 'ask_share', code, share: Math.round((100 * least) / c.budget!), videos })
+      return
+    }
+    c = next
+    notes.push(out ? { say: 'swap', out, in: code } : say === 'locked' ? { say, code, videos } : { say, code })
+  }
+
   for (const a of actions) {
-    const changes = !['why', 'why_not', 'how_sure', 'check_numbers', 'approve', 'undo', 'cannot', 'ask'].includes(a.do)
+    const changes = !['why', 'why_not', 'how_sure', 'check_numbers', 'approve', 'undo', 'cannot', 'ask', 'explain', 'no'].includes(a.do)
     if (c.approved && changes) {
       notes.push({ say: 'frozen' })
       continue
@@ -319,21 +413,31 @@ export function act(ch: Choices, actions: Action[], file: ForecastFile): { next:
     if ('code' in a && a.code) c = { ...c, last: a.code }
     switch (a.do) {
       case 'set_goal':
-        c = { ...START, budget: c.budget, goal: a.goal }
+        // The product first and the people next, before any plan, is one goal.
+        c = { ...START, budget: c.budget, goal: c.goal?.topics.length && !c.budget && !/\b(?:not|actually|instead)\b/i.test(a.goal.text) ? join(c.goal, a.goal) : a.goal }
         notes.push({ say: 'goal' })
         break
       case 'set_budget':
       case 'change_budget': {
+        if (a.do === 'set_budget' && a.rupees === c.budget) {
+          notes.push({ say: 'budget_same' })
+          break
+        }
         const now = a.do === 'set_budget' ? a.rupees : a.percent ? (c.budget ?? 0) * (1 + a.percent / 100) : (c.budget ?? 0) + a.by
-        if (now <= 0) notes.push({ say: 'cannot', why: 'budget' })
+        if (now <= 0) {
+          notes.push({ say: 'cannot', why: 'budget' })
+          c = { ...c, asked: { about: 'budget' } }
+        }
         else {
-          c = { ...c, budget: Math.round(now / 100) * 100 }
+          const gst = a.do === 'set_budget' && a.gst
+          c = { ...c, budget: gst ? Math.floor(now / 1.18 / 500) * 500 : Math.round(now / 100) * 100 }
           notes.push({ say: 'budget' })
+          if (gst) notes.push({ say: 'gst', rupees: now })
         }
         break
       }
       case 'remove':
-        c = { ...c, removed: [...new Set([...c.removed, a.code])], locked: without(c.locked, a.code), added: without(c.added, a.code) }
+        c = { ...c, removed: [...new Set([...c.removed, a.code])], locked: unlock(a.code), quotes: dropQuote(a.code), over: without(c.over, a.code) }
         notes.push({ say: 'removed', code: a.code })
         break
       case 'lock':
@@ -342,18 +446,28 @@ export function act(ch: Choices, actions: Action[], file: ForecastFile): { next:
           notes.push({ say: 'not_this_goal', code: a.code })
           break
         }
-        c = { ...c, removed: without(c.removed, a.code), locked: [...new Set([...c.locked, a.code])] }
-        notes.push({ say: a.do === 'lock' ? 'locked' : 'added', code: a.code })
+        if (a.do === 'lock' && a.videos !== undefined) {
+          const allowed = known(a.code)!.audit.state === 'clear' ? 3 : 1
+          if (a.videos < 1 || a.videos > allowed) {
+            notes.push({ say: 'quote_videos', code: a.code, allowed })
+            break
+          }
+          c = { ...c, quotes: c.quotes[a.code]?.videos === a.videos ? c.quotes : dropQuote(a.code) }
+        }
+        if (a.do === 'add' && outcomeHas(a.code)) {
+          notes.push({ say: 'already_in', code: a.code })
+          break
+        }
+        put(a.code, a.do === 'lock' ? (a.videos ?? videosNow(a.code)) : 0, a.do === 'lock' ? 'locked' : 'added')
         break
       case 'unlock':
-        c = { ...c, locked: without(c.locked, a.code) }
+        c = { ...c, locked: unlock(a.code) }
         notes.push({ say: 'unlocked', code: a.code })
         break
       case 'swap':
         if (!known(a.in) || !fits(a.in)) notes.push({ say: known(a.in) ? 'not_this_goal' : 'unknown_creator', code: a.in })
         else {
-          c = { ...c, removed: a.out ? [...new Set([...without(c.removed, a.in), a.out])] : without(c.removed, a.in), locked: [...new Set([...without(c.locked, a.out ?? ''), a.in])], last: a.in }
-          notes.push(a.out ? { say: 'swap', out: a.out, in: a.in } : { say: 'added', code: a.in })
+          swapIn(a.in, a.out)
         }
         break
       case 'avoid_topic':
@@ -373,19 +487,59 @@ export function act(ch: Choices, actions: Action[], file: ForecastFile): { next:
       case 'rest_to_you':
         notes.push({ say: 'rest' })
         break
+      case 'allow_share':
+        c = { ...c, over: [...new Set([...c.over, a.code])] }
+        put(a.code, a.videos ?? 0, 'added')
+        break
+      case 'set_count': {
+        const most = a.most ?? (outcomeRows() || RULES.most) - 1
+        c = { ...c, most: Math.min(RULES.most, Math.max(RULES.min, most)) }
+        notes.push({ say: 'count', most })
+        break
+      }
+      case 'only_big':
+        c = { ...c, big: a.from, small: null }
+        notes.push({ say: 'only_big', from: a.from })
+        break
+      case 'only_small':
+        c = { ...c, small: a.on ? SMALL : null, big: null }
+        notes.push({ say: a.on ? 'small_on' : 'small_off' })
+        break
+      case 'add_small': {
+        const o = outcome(c, file)
+        if (o.kind !== 'plan') break
+        const inside = o.plan.rows.map((r) => r.creator.code)
+        const best = fitting(c.goal!, file).list
+          .filter((x) => x.followers < SMALL && !inside.includes(x.code) && !c.removed.includes(x.code) && x.code !== a.out)
+          .map((x) => ({ code: x.code, views: whyNot(x.code, c, file, o.plan)?.hers?.planViews ?? 0 }))
+          .sort((x, y) => y.views - x.views)[0]
+        if (!best?.views) notes.push({ say: 'no_small' })
+        else {
+          swapIn(best.code, a.out)
+        }
+        break
+      }
+      case 'explain':
+        notes.push({ say: 'explain', what: a.what, code: a.code })
+        break
       case 'approve':
         c = { ...c, approved: true }
         notes.push({ say: 'approved' })
         break
       case 'cannot':
         notes.push({ say: 'cannot', why: a.why })
+        if (a.why === 'who') c = { ...c, asked: { about: 'who', then: 'why_not' } }
+        if (a.why === 'budget') c = { ...c, asked: { about: 'budget' } }
         break
       case 'ask':
         c = { ...c, asked: { about: 'lakh', code: a.code, number: a.number } }
         notes.push({ say: 'ask_quote', code: a.code, number: a.number })
         break
       case 'set_quote':
-        c = quote(a.code, a.total, a.videos)
+        c = quote(a.code, a.total, a.videos, a.each)
+        break
+      case 'no':
+        notes.push({ say: 'no' })
         break
       case 'undo':
         notes.push({ say: 'undo_empty' })

@@ -23,7 +23,7 @@ export function WhyNotPanel({ w, talk, file }: { w: WhyNot; talk: Talk; file: Fo
               <tr><th scope="row">Views from the plan</th><td>{views(h.planViews)}</td><td className="font-semibold">{views(w.planViews!)}</td></tr>
               <tr><th scope="row">{n}</th><td>{h.videos} {kinds(h.forecast.kind, h.videos)} for {rupees(h.cost)}</td><td>Out</td></tr>
               <tr><th scope="row">Leaves to make room</th><td>{h.out.length ? h.out.map(name).join(', ') : 'Nobody'}</td><td>Nobody</td></tr>
-              <tr><th scope="row">Worth it at</th><td>{h.limit.shown ? `${rupees(h.limit.shown)} a video or less` : 'No price'}</td><td></td></tr>
+              <tr><th scope="row">Back in at</th><td>{h.limit.shown ? `${rupees(h.limit.shown)} a video or less` : 'No price'}</td><td></td></tr>
             </tbody>
           </table>
         </div>
