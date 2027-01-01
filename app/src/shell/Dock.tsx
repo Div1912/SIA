@@ -21,18 +21,18 @@ export function Dock({ talk, plan }: { talk: Talk; plan: Plan }) {
     <div className="no-print glass shrink-0 border-t border-line px-3 pb-3 pt-3 sm:px-6">
       <div className="mx-auto max-w-[852px]">
         {last && (
-          <div className="mb-2.5">
-            {all && turns.length > 1 && <div className="mb-2 max-h-[38dvh] space-y-3 overflow-y-auto pr-1">{turns.slice(0, -1).map((t, i) => <Said key={i} t={t} />)}</div>}
+          <div className="relative mb-2.5">
+            {all && turns.length > 1 && <div className="mb-2 max-h-[24dvh] space-y-3 overflow-y-auto pr-1">{turns.slice(0, -1).map((t, i) => <Said key={i} t={t} />)}</div>}
+            {turns.length > 1 && !talk.waiting && <button type="button" className="btn-ghost -ml-3 min-h-8! py-0! text-[13px] sm:absolute sm:left-0 sm:z-10" style={all ? { position: 'static' } : undefined} aria-expanded={all} onClick={() => setAll(!all)}>{all ? <ChevronDown size={14} /> : <ChevronUp size={14} />}{all ? 'Hide earlier messages' : 'Earlier messages'}</button>}
             {talk.waiting ? <Waiting said={talk.waiting} /> : (
               <div role="status" key={turns.length} className="arrive max-h-[26dvh] overflow-y-auto">
                 <Said quiet={turns.length === 1} hidden={!!talk.question} t={talk.nothingToAsk ? { ...last, us: `${last.us} I have no question for you, because no answer I could ask for would change it.` } : last} />
               </div>
             )}
             {!talk.waiting && <OneQuestion talk={talk} className="mt-3 max-sm:hidden" />}
-            {(answers.length > 0 || turns.length > 1) && (
+            {answers.length > 0 && !choices.approved && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                {!choices.approved && answers.map(([label, a]) => <button key={label} type="button" className="btn-glass" onClick={() => talk.press(label, a)}>{label}</button>)}
-                {turns.length > 1 && <button type="button" className="btn-ghost -ml-3 text-[13px]" aria-expanded={all} onClick={() => setAll(!all)}>{all ? <ChevronDown size={14} /> : <ChevronUp size={14} />}{all ? 'Hide earlier messages' : 'Earlier messages'}</button>}
+                {answers.map(([label, a]) => <button key={label} type="button" className="btn-glass" onClick={() => talk.press(label, a)}>{label}</button>)}
               </div>
             )}
           </div>

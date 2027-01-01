@@ -22,6 +22,7 @@ const TIME = [
 
 export function Tested({ theme }: { theme: ReturnType<typeof useTheme> }) {
   const results = summary.checks as Record<string, Result | undefined>
+  const waiting = Object.keys(results).length === 0
   return (
     <div className="relative min-h-dvh">
       <Wave />
@@ -33,13 +34,14 @@ export function Tested({ theme }: { theme: ReturnType<typeof useTheme> }) {
         </div>
       </header>
       <main className="relative z-10 mx-auto max-w-[1040px] px-4 pb-20 pt-8 sm:px-6 sm:pt-14">
-        <h1 className="display text-[42px] sm:text-[68px]"><span className="block text-balance">How we tested.</span><span className="quiet block text-balance">Wins and losses.</span></h1>
-        <p className="mt-5 max-w-[56ch] text-[17px] leading-relaxed text-soft">We went back to 5 August 2019, hid everything after it, and planned as if it were today. Then we looked at what really happened.</p>
+        <h1 className="display text-[42px] sm:text-[68px]"><span className="block text-balance">{waiting ? 'How we test.' : 'How we tested.'}</span><span className="quiet block text-balance">{waiting ? 'Wins and losses, both shown.' : 'Wins and losses.'}</span></h1>
+        <p className="mt-5 max-w-[56ch] text-[17px] leading-relaxed text-soft">{waiting ? 'We go back to 5 August 2019, hide everything after it, and plan as if it were today. Then we look at what really happened.' : 'We went back to 5 August 2019, hid everything after it, and planned as if it were today. Then we looked at what really happened.'}</p>
 
         <section aria-label="The dates" className="card mt-10 p-5 sm:p-7">
           <div className="flex gap-1.5" aria-hidden>{TIME.map((t) => <i key={t.label} style={{ flexGrow: t.wide }} className={`h-3 basis-6 rounded-full ${t.tone}`} />)}</div>
           <ul className="mt-4 flex flex-wrap gap-x-9 gap-y-2 text-[14.5px]">{TIME.map((t) => <li key={t.label} className="flex items-center gap-2.5"><i className={`size-2.5 rounded-full ${t.tone}`} aria-hidden /><span><b className="font-semibold">{t.label}</b> <span className="text-soft">{t.when}</span></span></li>)}</ul>
           <p className="mt-4 border-t border-line pt-4 text-[14.5px] text-soft">The dates and the measures were written down before any training. The final test is opened once.</p>
+          {waiting && <p className="mt-3 flex items-center gap-2.5 text-[14.5px] font-medium"><Clock3 size={16} aria-hidden /> Results are not in yet. They will show here, good or bad.</p>}
         </section>
 
         <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -54,7 +56,7 @@ export function Tested({ theme }: { theme: ReturnType<typeof useTheme> }) {
                     <p className="flex gap-2.5 font-semibold"><Check size={18} className={`mt-0.5 shrink-0 ${r.won ? 'text-good' : 'text-soft'}`} aria-hidden />{r.say}</p>
                     <ul className="mt-4 space-y-4">{r.lines.map((l) => <Interval key={l.label} l={l} />)}</ul>
                   </div>
-                ) : <p className="mt-5 flex items-center gap-2.5 border-t border-line pt-4 text-[14.5px] text-soft"><Clock3 size={16} aria-hidden /> Not run yet. The result will show here, good or bad.</p>}
+                ) : null}
               </section>
             )
           })}

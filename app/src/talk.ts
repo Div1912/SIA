@@ -100,7 +100,7 @@ export function step(old: State, you: string, actions: Action[], file: ForecastF
       if (w?.hers && w.planViews) out.push(`${name(code)} would cost ${rupees(w.hers.cost)}, with about ${Math.round((100 * w.hers.planViews) / w.planViews)}% of this plan's views.`)
     }
     const w = whyNot(open, next, file, now!)
-    out.push(w?.hers ? `Both sides for ${name(open)} are on the page, in numbers.` : w ? whyNotText(w, file, next) : '')
+    out.push(w ? whyNotText(w, file, next) : '')
   }
   return {
     past: changed ? [...old.past, old.now].slice(-40) : old.past,

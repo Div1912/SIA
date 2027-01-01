@@ -1,5 +1,5 @@
 import { ChevronDown, Radar, ShieldCheck, TrendingUp, UsersRound, X, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ForecastFile } from '../data/types'
 import { fitting, forecastFor, type Choices, type Plan } from '../plan/session'
 import { rupees, views } from '../words/money'
@@ -28,7 +28,7 @@ function found(file: ForecastFile, plan: Plan, ch: Choices): { who: string; did:
   const grows = topics.filter((t) => t.growth >= 0.1)
   return [
     { who: 'Trend Scout', did: grows.length ? `${list(grows.map((t) => topicName(file, t.id)))} ${grows.every((t) => t.proven) ? 'growing' : 'may be growing'}` : 'Nothing growing fast here', lines: topics.map((t) => `${topicName(file, t.id)}: ${t.growth >= 0.1 ? 'up' : t.growth <= -0.1 ? 'down' : 'steady'}, ${Math.round(Math.abs(t.growth) * 100)}% ${t.growth < 0 ? 'less' : 'more'} than before.`) },
-    { who: 'Influencer Intel', did: `Forecasts for ${fits.length} creators who fit`, lines: [`The plan should get about ${views(plan.views)} views.`, kindsUsed.length ? `Each forecast is for one kind of video: ${list(kindsUsed)}.` : 'Each forecast uses their usual videos.', ...(rising.length ? [`Rising: ${list(rising)}.`] : [])] },
+    { who: 'Influencer Intel', did: `${fits.length} creators forecast`, lines: [`The plan should get about ${views(plan.views)} views.`, kindsUsed.length ? `Each forecast is for one kind of video: ${list(kindsUsed)}.` : 'Each forecast uses their usual videos.', ...(rising.length ? [`Rising: ${list(rising)}.`] : [])] },
     { who: 'Campaign Auditor', did: odd.length ? `${odd.length} to check before you pay` : 'Nothing odd in the numbers', lines: [...odd.map((c) => `${name(c.code)}: ${c.audit.note}.`), ...(thin.length ? [`Too little to judge: ${list(thin.map((c) => name(c.code)))}.`] : [])] },
   ]
 }
@@ -69,11 +69,15 @@ export function Team({ file }: { file: ForecastFile }) {
 
 export function AgentPanel({ file, plan, choices, onClose }: { file: ForecastFile; plan: Plan; choices: Choices; onClose: () => void }) {
   const [open, setOpen] = useState<string | null>('Influencer Intel')
+  const close = useRef<HTMLButtonElement>(null)
+  useEffect(() => close.current?.focus({ preventScroll: true }), [])
   return (
-    <aside aria-label="Agents" className="no-print arrive glass inset-y-0 right-0 z-40 flex w-[340px] max-w-[92vw] shrink-0 flex-col border-l border-line max-xl:fixed max-xl:bg-surface max-xl:shadow-lg">
+    <>
+    <button type="button" tabIndex={-1} aria-label="Close the agents" className="no-print fixed inset-0 z-30 bg-black/50 min-[1360px]:hidden" onClick={onClose} />
+    <aside aria-label="Agents" className="no-print arrive glass inset-y-0 right-0 z-40 flex w-[340px] max-w-[92vw] shrink-0 flex-col border-l border-line max-[1359px]:fixed max-[1359px]:bg-surface! max-[1359px]:shadow-lg">
       <div className="flex h-14 items-center justify-between border-b border-line pl-5 pr-2">
         <h2 className="font-semibold">What the agents found</h2>
-        <button type="button" className="btn-icon" aria-label="Close" onClick={onClose}><X size={17} /></button>
+        <button ref={close} type="button" className="btn-icon" aria-label="Close" onClick={onClose}><X size={17} /></button>
       </div>
       <div className="space-y-2.5 overflow-y-auto p-4">
         {found(file, plan, choices).map((a) => (
@@ -91,5 +95,6 @@ export function AgentPanel({ file, plan, choices, onClose }: { file: ForecastFil
         <p className="px-1 pt-1 text-[13.5px] text-soft">The planner then compared every mix of 4 to 8 creators under {rupees(plan.budget)} and kept the one with the most views.</p>
       </div>
     </aside>
+    </>
   )
 }

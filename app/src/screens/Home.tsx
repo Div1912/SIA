@@ -37,7 +37,7 @@ export function Home({ talk, file }: { talk: Talk; file: ForecastFile }) {
         </div>
       )}
       <p className="mt-10 text-center text-[13.5px] text-soft">
-        {file.mode === 'sample' ? 'Sample forecasts with invented creators. Not real results.' : `Planning as if today is ${longDate(file.today)}. Real YouTube posts, names hidden. Prices simulated.`}
+        {file.mode === 'sample' ? 'Sample creators. Not real results.' : `Planning as if today is ${longDate(file.today)}. Real YouTube posts, names hidden. Prices simulated.`}
       </p>
     </main>
   )

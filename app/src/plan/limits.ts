@@ -11,6 +11,8 @@ export interface Limit {
   needed: boolean
   /** True when money was plentiful and the going price set the limit instead of the plan. */
   capped?: boolean
+  /** True when the limit is the most one creator may get from the budget. */
+  atShare?: boolean
 }
 
 /** ₹500 under ₹20,000, ₹1,000 under ₹1 lakh, ₹5,000 above. Always down. */
@@ -54,7 +56,8 @@ export function limit(code: string, videos: number, cands: Candidate[], rules: R
   if (!good(0)) return none
   let lo = 0
   let hi = capSteps
-  if (good(hi)) lo = hi
+  const atShare = good(hi)
+  if (atShare) lo = hi
   else
     while (hi - lo > 1) {
       const mid = (lo + hi) >> 1
@@ -62,7 +65,7 @@ export function limit(code: string, videos: number, cands: Candidate[], rules: R
       else hi = mid
     }
   const exact = (lo * step) / videos
-  return { exact, shown: roundDown(exact), needed: without === -Infinity }
+  return { exact, shown: roundDown(exact), needed: without === -Infinity, ...(atShare ? { atShare } : {}) }
 }
 
 export type Verdict = 'pay' | 'bargain' | 'leave'
@@ -79,5 +82,5 @@ export const OVER_START = 2.5
 
 export function capAt(l: Limit, going: number, start: number): Limit {
   const top = Math.max(start, Math.min(going * CEILING, start * OVER_START))
-  return l.exact <= top ? l : { ...l, exact: top, shown: roundDown(top), capped: true }
+  return l.exact <= top ? l : { ...l, exact: top, shown: roundDown(top), capped: true, atShare: false }
 }

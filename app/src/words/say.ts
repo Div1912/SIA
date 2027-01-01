@@ -178,7 +178,7 @@ export function reply(notes: Note[], ch: Choices, before: Plan | null, now: Plan
   }
   if (before && now) {
     const d = difference(before, now)
-    if (d.left.length + d.joined.length + d.videos.length && Math.abs(d.views) >= 1000) add(d.views < 0 ? `That costs about ${views(-d.views)} views.` : `That adds about ${views(d.views)} views.`)
+    if (d.left.length + d.joined.length + d.videos.length && Math.abs(d.views) >= 1000) add(d.views < 0 ? `The plan now has about ${views(-d.views)} fewer views.` : `The plan now has about ${views(d.views)} more views.`)
   }
   return out.join(' ')
 }

@@ -45,7 +45,7 @@ export function Shell({ file, theme }: { file: ForecastFile; theme: ReturnType<t
             {plan && (
               <>
                 {talk.canUndo && <button type="button" className="btn-ghost max-sm:px-2.5" onClick={() => talk.press('Undo', [{ do: 'undo' }])}><Undo2 size={16} /><span className="max-sm:sr-only">Undo</span></button>}
-                <button ref={opener} type="button" className="btn-glass max-sm:px-3" aria-expanded={agents} onClick={() => setAgents(!agents)}><Sparkles size={15} /><span className="max-sm:sr-only">Agents</span> <span className="rounded-md bg-elevated px-1.5 font-note text-xs">3</span></button>
+                <button ref={opener} type="button" className="btn-glass max-sm:px-3" aria-expanded={agents} onClick={() => setAgents(!agents)}><Sparkles size={15} className="max-sm:hidden" />Agents <span className="rounded-md bg-elevated px-1.5 font-note text-xs max-sm:hidden">3</span></button>
                 {talk.choices.approved
                   ? <button type="button" className="btn-glass" onClick={() => print()}><Printer size={15} /> Print</button>
                   : <button type="button" className={talk.why ? 'btn-glass' : 'btn-primary'} onClick={() => talk.press('Approve', [{ do: 'approve' }])}><span>Approve<span className="max-sm:sr-only"> plan</span></span></button>}

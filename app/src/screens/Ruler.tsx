@@ -62,9 +62,9 @@ export function Ruler({ who, limit }: { who: string; limit: number }) {
             type="range" min={FROM} max={TO} step={STEP} value={price} aria-label="Their price" aria-valuetext={`${rupees(price)}, ${WORD[v]}`}
             onPointerDown={() => (held.current = true)} onChange={(e) => { held.current = true; setPrice(Number(e.target.value)) }} className="slide mt-1 w-full"
           />
-          <div className="mt-4 flex items-center gap-3.5" role="status">
+          <div className="mt-4 flex min-h-[46px] items-center gap-3.5" role="status">
             <span key={v} className={`roll min-w-[108px] rounded-full px-5 py-2 text-center text-[17px] font-semibold ${TONE[v]}`}>{WORD[v]}</span>
-            <p className="text-[14.5px] leading-snug text-soft">{v === 'pay' ? 'Within the limit. Say yes.' : v === 'bargain' ? `Counter with ${rupees(limit)}. Past that, the money does more elsewhere.` : `Far past ${rupees(limit)}. Back someone else.`}</p>
+            <p className="text-[14.5px] leading-snug text-soft">{v === 'pay' ? 'Within the limit. Say yes.' : v === 'bargain' ? `Counter with ${rupees(limit)}.` : `Far past ${rupees(limit)}. Back someone else.`}</p>
           </div>
         </div>
       </div>

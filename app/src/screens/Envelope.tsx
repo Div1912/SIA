@@ -1,5 +1,6 @@
 import { MailOpen } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import summary from '../../../results/summary.json'
 import { longDate } from '../data/load'
 import { loadOutcomes, nextVideos, type Outcomes } from '../data/outcomes'
 import type { ForecastFile } from '../data/types'
@@ -21,13 +22,14 @@ export function Envelope({ talk, file, plan }: { talk: Talk; file: ForecastFile;
 
   if (!talk.opened)
     return (
-      <section aria-label="The envelope" className="no-print crystal rise mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 p-6 sm:p-7">
+      <section aria-label="The envelope" className="no-print crystal rise mt-5 flex scroll-mt-4 flex-wrap items-center gap-x-4 gap-y-3 p-5 sm:mt-6 sm:gap-x-8 sm:gap-y-5 sm:p-7">
         <Sealed />
-        <div className="min-w-0 flex-1 basis-64">
-          <h2 className="display text-[30px] sm:text-[36px]">Plan approved.<br /><span className="quiet">Now see if I was right.</span></h2>
-          <p className="mt-3 max-w-[46ch] text-[15px] text-soft">{file.mode === 'sample' ? 'Inside are invented results, for this sample.' : 'Inside is what these creators’ next videos really got.'} It stayed shut until you decided.</p>
+        <div className="min-w-0 flex-1 basis-40 sm:basis-64">
+          <h2 className="display text-[23px] sm:text-[36px]">Plan approved.<br /><span className="quiet">Now see if I was right.</span></h2>
+          <p className="mt-3 max-w-[46ch] text-[15px] max-sm:hidden text-soft">{file.mode === 'sample' ? 'Inside are invented results, for this sample.' : 'Inside is what these creators’ next videos really got.'} It stayed shut until you decided.</p>
         </div>
-        <button type="button" className="btn-primary min-h-12 px-6 text-[15.5px]" onClick={talk.openEnvelope}><MailOpen size={17} /> Open the envelope</button>
+        <p className="w-full text-[13.5px] text-soft sm:hidden">{file.mode === 'sample' ? 'Invented results, for this sample.' : 'What their next videos really got.'}</p>
+        <button type="button" className="btn-primary min-h-12 px-6 text-[15.5px] max-sm:w-full" onClick={talk.openEnvelope}><MailOpen size={17} /> Open the envelope</button>
       </section>
     )
   if (got === 'bad') return <p role="alert" className="card mt-6 p-5">I could not open the envelope. Refresh the page and try again. Your plan is safe.</p>
@@ -46,7 +48,7 @@ export function Envelope({ talk, file, plan }: { talk: Talk; file: ForecastFile;
   const held = total >= plan.low && total <= plan.high
   const top = Math.max(mine, theirs, 1)
   return (
-    <section aria-label="What really happened" className="crystal rise mt-6 p-5 sm:p-8">
+    <section aria-label="What really happened" className="crystal rise mt-6 scroll-mt-4 p-5 sm:p-8">
       <p className="tag">{got.mode === 'sample' ? 'Invented results, for this sample' : `What happened by ${longDate(got.until)}`}</p>
       <h2 className="display mt-3 text-[34px] sm:text-[52px]"><span className="roll !block text-balance">They got {views(total)} views.</span><span className="quiet roll !block" style={{ animationDelay: '120ms' }}>I said about {views(plan.views)}.</span></h2>
       <p className="mt-3 max-w-[60ch] text-[15.5px] text-soft">
@@ -83,14 +85,14 @@ export function Envelope({ talk, file, plan }: { talk: Talk; file: ForecastFile;
           )
         })}
       </ul>
-      <p className="mt-4 text-[13px] text-soft">One plan can be lucky or unlucky. <a href="#tested" className="font-medium text-blue underline underline-offset-4">See how we tested over many weeks</a></p>
+      <p className="mt-4 text-[13px] text-soft">One plan can be lucky or unlucky. <a href="#tested" className="font-medium text-blue underline underline-offset-4">{Object.keys(summary.checks).length ? 'See how we tested over many weeks' : 'See how we test'}</a></p>
       <p className="sr-only">This plan spent {rupees(cost)} on the videos counted here.</p>
     </section>
   )
 }
 
 const Sealed = () => (
-  <svg viewBox="0 0 132 92" className="w-[132px] shrink-0 drop-shadow-xl" aria-hidden>
+  <svg viewBox="0 0 132 92" className="w-[72px] shrink-0 sm:w-[132px] drop-shadow-xl" aria-hidden>
     <defs><linearGradient id="env" x1="0" y1="0" x2="1" y2="1"><stop stopColor="var(--color-surface)" /><stop offset="1" stopColor="var(--color-lilac)" /></linearGradient></defs>
     <rect x="1" y="1" width="130" height="90" rx="14" fill="url(#env)" stroke="var(--color-rim)" strokeWidth="2" />
     <path d="M5 86 52 46M127 86 80 46" stroke="var(--color-edge)" strokeWidth="1.5" />

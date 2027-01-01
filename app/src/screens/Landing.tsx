@@ -32,7 +32,7 @@ const Tile = ({ i, children }: { i: number; children: React.ReactNode }) => <spa
 /** Four lines that meet at the plan, or leave it. */
 const Flow = ({ out }: { out?: boolean }) => (
   <svg viewBox="0 0 72 352" preserveAspectRatio="none" className={`h-[352px] w-full max-lg:hidden ${out ? '-scale-x-100 text-good' : 'text-blue'}`} aria-hidden>
-    {[38, 126, 226, 314].map((y, i) => <path key={y} d={`M0 ${y}C40 ${y} 32 176 72 176`} fill="none" stroke="currentColor" strokeWidth="2" strokeOpacity="0.45" vectorEffect="non-scaling-stroke" strokeDasharray="5 7" className="flow" style={{ animationDelay: `${i * -0.4}s`, animationDirection: out ? 'reverse' : undefined }} />)}
+    {[35, 129, 223, 317].map((y, i) => <path key={y} d={`M0 ${y}C40 ${y} 32 176 72 176`} fill="none" stroke="currentColor" strokeWidth="2" strokeOpacity="0.45" vectorEffect="non-scaling-stroke" strokeDasharray="5 7" className="flow" style={{ animationDelay: `${i * -0.4}s`, animationDirection: out ? 'reverse' : undefined }} />)}
   </svg>
 )
 
@@ -79,7 +79,7 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
           <Two a="One messy sentence in." b="One clear plan out." />
           <div className="mt-12 grid items-center gap-5 lg:grid-cols-[1fr_72px_1.75fr_72px_1fr] lg:gap-0">
             <ul className="flex flex-col gap-3">
-              {([[Megaphone, '“sunscreen for college students”'], [Wallet, '“we have ₹10 lakh”'], [Ban, '“no one who does fairness products”'], [MessageCircle, '“Creator 45 wants 1.4L”']] as const).map(([Icon, t], i) => <li key={t} className="card flex min-h-[76px] items-center gap-3.5 px-4 py-3 text-[15px] leading-snug"><Tile i={i}><Icon size={18} aria-hidden /></Tile>{t}</li>)}
+              {([[Megaphone, '“sunscreen for college students”'], [Wallet, '“we have ₹10 lakh”'], [Ban, '“no one who does fairness products”'], [MessageCircle, '“Creator 45 wants 1.4L”']] as const).map(([Icon, t], i) => <li key={t} className="card flex min-h-[76px] items-center lg:h-[82px] gap-3.5 px-4 py-3 text-[15px] leading-snug"><Tile i={i}><Icon size={18} aria-hidden /></Tile>{t}</li>)}
             </ul>
             <Flow />
             <div className="[perspective:1400px]">
@@ -97,8 +97,8 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
             </div>
             <Flow out />
             <ul className="flex flex-col gap-3">
-              {([[UsersRound, 'Who to back', '4 to 8 people, never one big bet'], [Banknote, 'The most to pay each', 'So you can answer a quote in a minute'], [CircleSlash, 'What you gave up', 'The famous name left out, and why'], [TriangleAlert, 'What could go wrong', 'Said before you approve, not after']] as const).map(([Icon, t, d], i) => (
-                <li key={t} className="card flex min-h-[76px] items-center gap-3.5 px-4 py-3"><Tile i={i + 1}><Icon size={18} aria-hidden /></Tile><p className="leading-snug"><b className="font-semibold">{t}</b><br /><span className="text-[14px] text-soft">{d}</span></p></li>
+              {([[UsersRound, 'Who to back', '4 to 8 people, never one big bet'], [Banknote, 'The most to pay each', 'Answer a quote in a minute'], [CircleSlash, 'What you gave up', 'Who was left out, and why'], [TriangleAlert, 'What could go wrong', 'Said before you approve, not after']] as const).map(([Icon, t, d], i) => (
+                <li key={t} className="card flex min-h-[76px] items-center lg:h-[82px] gap-3.5 px-4 py-3"><Tile i={i + 1}><Icon size={18} aria-hidden /></Tile><p className="leading-snug"><b className="font-semibold">{t}</b><br /><span className="text-[14px] text-soft">{d}</span></p></li>
               ))}
             </ul>
           </div>
@@ -136,7 +136,7 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
       </main>
       <footer className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-7 pb-8 pt-4 text-[14px] text-soft sm:px-10">
         <Logo />
-        <p>{file.mode === 'sample' ? 'Sample forecasts with invented creators. Not real results.' : 'Real YouTube posts, names hidden. Prices simulated.'}</p>
+        <p>{file.mode === 'sample' ? 'Sample creators. Not real results.' : 'Real YouTube posts, names hidden. Prices simulated.'}</p>
         <p><a href="#tested" className="underline decoration-ink/30 underline-offset-4 hover:text-ink">How we tested</a><span className="mx-3" aria-hidden>·</span>Built by Div and Ujjwal for EnCode 2027</p>
       </footer>
     </div>

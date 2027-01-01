@@ -33,6 +33,12 @@ export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile
     const card = document.getElementById(`c-${choices.last}`) ?? document.getElementById('waiting')
     card?.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' })
   }, [answer, choices.last, turns.length])
+  // Approving and opening both happen in the envelope, so go there.
+  useEffect(() => {
+    if (!choices.approved || !turns.length) return
+    const go = setTimeout(() => document.getElementById('envelope')?.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 60)
+    return () => clearTimeout(go)
+  }, [choices.approved, talk.opened])
   // A pressed button that disappears must not drop the keyboard at the top of the page.
   useEffect(() => {
     if (turns.length && document.activeElement === document.body) title.current?.focus({ preventScroll: true })
@@ -40,14 +46,14 @@ export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile
 
   return (
     <main className="mx-auto max-w-[900px] px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
-      {file.mode === 'sample' && <p className="mb-3 flex items-center gap-2 text-[13px] text-soft"><i className="size-2 shrink-0 rounded-full bg-warn" aria-hidden />Sample numbers, invented creators. Not real results.</p>}
-      <h1 ref={title} tabIndex={-1} className={`display ${talk.opened ? 'text-[28px] sm:text-[34px]' : 'text-[34px] sm:text-[52px]'}`}>
+      {file.mode === 'sample' && <p className="mb-3 flex items-center gap-2 text-[13px] text-soft"><i className="size-2 shrink-0 rounded-full bg-warn" aria-hidden />Sample numbers. Not real results.</p>}
+      <h1 ref={title} tabIndex={-1} className={`display ${choices.approved ? 'text-[28px] sm:text-[34px]' : 'text-[34px] sm:text-[52px]'}`}>
         {headline(plan).split(/(?<=\.) /).map((s, i) => <span key={s} className={`roll !block text-balance ${i ? 'quiet' : ''}`} style={{ animationDelay: `${i * 90}ms` }}>{s}</span>)}
       </h1>
       <p className="mt-2.5 max-w-[64ch] text-[15.5px] text-soft">
         Likely between {views(plan.low)} and {views(plan.high)} views. {plan.left >= 500 ? `${rupees(plan.left)} of ${rupees(plan.budget)} left${plan.left > plan.budget * 0.1 ? ', because nobody else here adds enough views' : ''}.` : 'The full budget is used.'}
       </p>
-      {choices.approved && <Envelope talk={talk} file={file} plan={plan} />}
+      {choices.approved && <div id="envelope" className="scroll-mt-4"><Envelope talk={talk} file={file} plan={plan} /></div>}
 
       {moved && (
         <section aria-label="What changed" className="card arrive mt-6 px-4 py-3.5 sm:px-5" key={turns.length}>
@@ -65,6 +71,7 @@ export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile
       <Disagreement plan={plan} />
 
       <section id="creators" aria-label="Who to back" className="mt-3 scroll-mt-4">
+        <p className="mb-2.5 text-[13.5px] text-soft">Starting prices are simulated until you type a real quote. GST and the right to run a video as an ad are extra.</p>
         <ul className="space-y-3">{plan.rows.map((r, i) => <Line key={r.creator.code} i={i} r={r} file={file} talk={talk} />)}</ul>
       </section>
       <OneQuestion talk={talk} className="mt-3 sm:hidden" />
@@ -74,24 +81,23 @@ export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile
           <ul className="mt-1 space-y-1">
             {plan.waiting.map((w) => (
               <li key={w.creator.code}>
-                {name(w.creator.code)} asked {rupees(w.quote.total / w.quote.videos)} a video. <Verdict v={w.verdict} /> {w.limit.shown ? `Back in at ${rupees(w.limit.shown)}.` : 'No price fits this plan.'}
+                <Verdict v={w.verdict} /> {name(w.creator.code)} asked {rupees(w.quote.total / w.quote.videos)} a video. {w.limit.shown ? `I would take them back at ${rupees(w.limit.shown)}.` : 'No price fits this plan.'}
               </li>
             ))}
           </ul>
         </section>
       )}
-      <p className="mt-3 text-[13.5px] text-soft">Starting prices are simulated until you type a real quote. GST and ad rights are extra.</p>
 
       <div className="mt-6 grid gap-3 md:grid-cols-3">
         <Part title="What I assumed">{assumed(choices, file).map((t) => <p key={t}>{t}</p>)}</Part>
         <Part title="What we gave up"><p>{gaveUp(famous, plan.budget)}</p></Part>
         <Part title="What could prove this wrong"><p>{couldBeWrong(plan)}</p></Part>
       </div>
-      {out.length > 0 && !choices.approved && (
+      {out.length > 0 && (
         <section id="left-out" aria-label="Left out" className="no-print card mt-3 scroll-mt-4 p-4 sm:p-5">
-          <h2 className="font-semibold">{out.length} more fit this launch. Ask why not.</h2>
+          <h2 className="font-semibold">{out.length} more fit this launch.{choices.approved ? '' : ' Ask why not.'}</h2>
           <div className="mt-3 flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2">
-            {(all ? out : out.slice(0, 6)).map((c) => (
+            {(all ? out : out.slice(0, 6)).map((c) => choices.approved ? <span key={c.code} className="rounded-full border border-line px-3 py-2 text-[14px]">{name(c.code)} <span className="text-soft">{views(c.followers)}</span></span> : (
               <button key={c.code} type="button" className="btn-glass px-3! text-[14px] max-sm:gap-1.5!" aria-label={`Why not ${name(c.code)}?`} onClick={() => talk.press(`Why not ${name(c.code)}?`, [{ do: 'why_not', code: c.code }])}>{name(c.code)} <span className="font-normal text-soft">{views(c.followers)}</span></button>
             ))}
             {out.length > 6 && <button type="button" className="btn-ghost" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${out.length}`}</button>}
@@ -130,14 +136,14 @@ function Line({ r, i, file, talk }: { r: Row; i: number; file: ForecastFile; tal
         </div>
         <div>
           <div className="flex items-end justify-between gap-3">
-            <p className="text-[13px] leading-5 text-soft">Pay up to<b key={r.limit.shown} className="roll !block text-[22px] font-semibold leading-6 tracking-tight text-blue">{r.limit.shown ? rupees(r.limit.shown) : 'no price'}{r.videos > 1 && r.limit.shown ? <span className="ml-1.5 text-[13px] font-normal leading-none tracking-normal text-soft">a video</span> : null}</b></p>
+            <p className="text-[13px] leading-5 text-soft">Pay up to<b key={r.limit.shown} className="roll !block text-[22px] font-semibold leading-6 tracking-tight text-blue">{r.limit.shown ? rupees(r.limit.shown) : 'no price'}{r.videos > 1 && r.limit.shown ? <span className="ml-1.5 whitespace-nowrap text-[13px] font-normal leading-none tracking-normal text-soft">a video</span> : null}</b></p>
             <p className="text-right text-[13px] leading-5 text-soft">{r.quoted ? 'They asked' : 'Starts at'}<b className="block text-[15px] font-medium leading-6 text-ink">{rupees(r.price)}</b></p>
           </div>
           <Track price={r.price} limit={r.limit.shown} verdict={r.verdict} asked={r.quoted} />
         </div>
         <div className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2">
           <p className="text-[13px] leading-5 text-soft">Likely views{r.videos > 1 ? ', each' : ''}</p>
-          <p className="text-[16px] font-medium leading-6">{views(r.forecast.low)} to {views(r.forecast.high)}</p>
+          <p className="whitespace-nowrap text-[16px] font-medium leading-6">{views(r.forecast.low)} to {views(r.forecast.high)}</p>
           <p className="text-[13px] leading-5 text-soft">usually {views(c.usualViews)}</p>
         </div>
       </div>

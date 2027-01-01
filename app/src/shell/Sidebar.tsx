@@ -42,9 +42,9 @@ export function Sidebar({ talk, file, theme, shut, drawer, onShut, onClose, left
           {has && (
             <>
               <button type="button" className={item} onClick={jump('creators')}><WalletCards size={18} /> Who to back</button>
-              <button type="button" className={item} onClick={jump('left-out')}>
+              {leftOut > 0 && <button type="button" className={item} onClick={jump('left-out')}>
                 <UserRoundSearch size={18} /> Left out <span className="ml-auto rounded-md bg-surface px-1.5 font-note text-xs">{leftOut}</span>
-              </button>
+              </button>}
             </>
           )}
         </nav>
@@ -61,7 +61,7 @@ export function Sidebar({ talk, file, theme, shut, drawer, onShut, onClose, left
                 {list.map((p) => (
                   <li key={p.id} className={`group flex items-center rounded-[10px] ${p.id === talk.id ? 'bg-surface/80 shadow-xs dark-pick' : 'hover:bg-ink/5'}`}>
                     <button type="button" aria-current={p.id === talk.id} className={`flex min-h-10 min-w-0 flex-1 items-center gap-2.5 pl-3 text-left text-[13.5px] ${p.id === talk.id ? 'font-medium' : 'text-soft'}`} onClick={() => { talk.openPlan(p.id); onClose() }}>
-                      <MessageSquare size={14} className="shrink-0" /> <span className="truncate">{titleOf(p.s, file)}</span>
+                      <MessageSquare size={14} className="shrink-0" /> <span className="truncate">{titleOf(p.s, file).split(', ')[0]}</span><span className="ml-auto shrink-0 pr-2 font-normal text-soft">{titleOf(p.s, file).split(', ')[1]}</span>
                     </button>
                     <button type="button" aria-label={`Delete the plan ${titleOf(p.s, file)}`} title="Delete this plan" className="btn-icon focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100" onClick={() => talk.forget(p.id)}><Trash2 size={14} /></button>
                   </li>
