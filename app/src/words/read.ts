@@ -135,7 +135,7 @@ export function read(text: string, ctx: Context): Action[] {
     .replace(/(\d\s*(?:lakhs?|lacs?|l|k)?)\s*,?\s*not\s+₹?\s*[\d.,]+\s*(?:lakhs?|lacs?|l|k|thousand)?\b/gi, '$1')
   // Rules we do not have, and sentences that say who stays, not who goes. Better to ask than to do the opposite.
   if (/\b(?:all|every\s?one|everybody|sab)\b.*\b(?:but|except)\b/i.test(t)) return [{ do: 'cannot', why: 'unknown' }]
-  if (amounts(t).length && !named(t) && /\b(?:per|each|every|har)\s+(?:creator|person)\b|\balready\s+spent\b/i.test(t)) return [{ do: 'cannot', why: 'unknown' }]
+  if (amounts(t).length && !named(t) && /\b(?:pay|give|offer)\s+(?:everyone|everybody|all|them all|sab)\b|\b(?:per|each|every|har)\s+(?:creator|person)\b|\balready\s+spent\b/i.test(t)) return [{ do: 'cannot', why: 'unknown' }]
   // A question about a step is not the step.
   if (/^\s*(?:so\s+|ok\s+)?(?:should|shall|must)\s+(?:i|we)\b/i.test(t) && !amounts(t).length) {
     return codes(t).length ? codes(t).map((code) => ({ do: ctx.plan.includes(code) ? 'why' : 'why_not', code })) : [{ do: 'explain', what: 'riskiest', code: null }]
@@ -231,7 +231,7 @@ function first(t: string, ctx: Context): Action[] {
 
 function who(t: string, ctx: Context): string[] {
   if (named(t)) return codes(t)
-  if (/\b(?:biggest|most expensive|costliest|highest|top one|sabse (?:meh\w{0,2}nga|bada))\b/i.test(t)) return ctx.plan.slice(0, 1)
+  if (/\b(?:biggest|most expensive|costliest|priciest|highest|top one|sabse (?:meh\w{0,2}nga|bada))\b/i.test(t)) return ctx.plan.slice(0, 1)
   if (/\b(?:cheapest|smallest|sabse (?:sasta|chh?ota))\b/i.test(t)) return ctx.plan.slice(-1)
   if (/\b(?:her|him|she|he|them|they|this one|that one|this creator|that creator|usko|use|isko|uska|iska|iski|uski|ye|wo)\b/i.test(t) && ctx.last) return [ctx.last]
   return []
@@ -291,7 +291,7 @@ function one(t: string, ctx: Context, about: boolean): Action[] {
   if (few) return [{ do: 'set_count', most: few[1] ? ({ three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 }[few[1].toLowerCase()] ?? Number(few[1])) : null }]
   if (/\bviews?\b/i.test(t) && /\b(?:fall|fell|drop(?:ped)?|went down|gir\w*|lost|lose)\b/i.test(t)) return on('views_fell')
   const pc = t.match(/(\d{1,2}(?:\.\d+)?)\s*(?:%|percent)/i)
-  if ((PRICE.test(t) && !money.length) || (pc && named(t))) return on('price', person)
+  if ((PRICE.test(t) && !money.length && !(REMOVE.test(t) && /\b(?:most expensive|costliest|priciest)\b/i.test(t))) || (pc && named(t))) return on('price', person)
   if (WHY.test(t) && people.length) return each('why')
   if (/\bflops?\b|\bfails?\b|\bdoes ?n.?t work\b|\bnahi chal\w*/i.test(t)) return on('flop', person)
   if (/\brisk\w*|\bsafe(?:st|r)?\b/i.test(t)) return on('riskiest')

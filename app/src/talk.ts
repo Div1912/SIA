@@ -13,6 +13,9 @@ export interface Turn { you: string; us: string }
 export interface State { past: Choices[]; now: Choices; turns: Turn[]; why: string | null }
 export const EMPTY: State = { past: [], now: START, turns: [], why: null }
 
+/** Eight creators cannot use more than this. Past this a typing slip is likelier than a real budget. */
+const MOST = 50_000_000
+
 export const planIn = (o: Outcome | null) => (o?.kind === 'plan' ? o.plan : null)
 
 export function understand(text: string, s: State, file: ForecastFile): Action[] {
@@ -35,13 +38,18 @@ export function step(old: State, you: string, actions: Action[], file: ForecastF
   if (actions.some((a) => a.do === 'undo')) {
     const back = old.past.at(-1)
     if (!back || (was && !planIn(outcome(back, file)))) {
-      return { ...old, turns: turn(was ? 'This is the first plan, so there is nothing to go back to. Tell me what feels wrong, or press Start again.' : 'There is nothing to undo.') }
+      return { ...old, turns: turn(was ? 'This is the first plan, so there is nothing to go back to. Tell me what feels wrong, or press New plan.' : 'There is nothing to undo.') }
     }
     return { past: old.past.slice(0, -1), now: { ...back, asked: null }, why: null, turns: turn('Undone. This is the plan from before.') }
   }
 
   // A later message may bring only the budget, or only the goal.
-  const useful = actions.filter((a) => !(a.do === 'set_goal' && !a.goal.topics.length && old.now.goal?.topics.length))
+  const huge = actions.some((a) => (a.do === 'set_budget' && a.rupees > MOST) || (a.do === 'change_budget' && (old.now.budget ?? 0) * (1 + (a.percent ?? 0) / 100) + a.by > MOST))
+  const big = `I can plan up to ${rupees(MOST)} at a time. How much of it is for this launch?`
+  if (huge && was) return { ...old, now: { ...old.now, asked: { about: 'budget' } }, turns: turn(`${big} I left the plan as it was.`) }
+  const useful = actions.filter((a) => !(a.do === 'set_goal' && !a.goal.topics.length && old.now.goal?.topics.length) && !(huge && a.do === 'set_budget'))
+    // Money moves in steps of ₹500, so "₹5" is heard as the smallest step and answered as too small.
+    .map((a) => (a.do === 'set_budget' && a.rupees > 0 ? { ...a, rupees: Math.max(500, a.rupees) } : a))
   let { next, notes } = act(old.now, useful, file)
   const after = outcome(next, file)
   const now = planIn(after)
@@ -57,7 +65,8 @@ export function step(old: State, you: string, actions: Action[], file: ForecastF
 
   const out = [reply(notes, next, was, now, file)]
   const asks = notes.some((n) => ['ask_quote', 'ask_videos', 'ask_share'].includes(n.say))
-  if (after.kind === 'none' && !asks) out.push(missing(after, next, file))
+  if (huge) out.push(big)
+  else if (after.kind === 'none' && !asks) out.push(missing(after, next, file))
   const earlier = old.past.length ? planIn(outcome(old.past.at(-1)!, file)) : null
   for (const n of notes) {
     if (n.say !== 'explain' || !now) continue
