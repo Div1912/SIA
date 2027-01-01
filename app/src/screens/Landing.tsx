@@ -1,7 +1,7 @@
 import { ArrowRight, Ban, Banknote, CircleSlash, Megaphone, MessageCircle, Moon, Radar, Scale, ShieldCheck, Sun, TrendingUp, TriangleAlert, UsersRound, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { ForecastFile } from '../data/types'
-import { outcome } from '../plan/session'
+import { difference, outcome } from '../plan/session'
 import { EMPTY, planIn, step, understand, type State } from '../talk'
 import { Logo } from '../ui/Mark'
 import { Track } from '../ui/Track'
@@ -25,7 +25,7 @@ const Frame = ({ id, tone = '', children }: { id?: string; tone?: string; childr
     <div className={`grain relative overflow-hidden rounded-[28px] sm:rounded-[36px] ${tone}`}><div className="relative z-10 mx-auto max-w-[1280px] px-5 py-16 sm:px-10 sm:py-24">{children}</div></div>
   </section>
 )
-const Two = ({ a, b }: { a: string; b: string }) => <h2 className="display text-[38px] sm:text-[68px]"><span className="block text-balance">{a}</span><span className="quiet block text-balance">{b}</span></h2>
+const Two = ({ a, b }: { a: string; b: string }) => <h2 className="display text-[38px] sm:text-[56px] xl:text-[68px]"><span className="block text-balance">{a}</span><span className="quiet block text-balance">{b}</span></h2>
 
 const TILE = ['bg-blue/12 text-blue', 'bg-good/12 text-good', 'bg-violet/12 text-violet', 'bg-warn/12 text-warn']
 const Tile = ({ i, children }: { i: number; children: React.ReactNode }) => <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${TILE[i % 4]}`}>{children}</span>
@@ -84,7 +84,7 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
             <Flow />
             <div className="[perspective:1400px]">
               <div className="card p-5 [transform:rotateY(-3deg)_rotateX(2deg)] sm:p-7">
-                <p className="display text-[30px] sm:text-[38px]">Back {plan.rows.length} creators for {rupees(plan.spent)}.<br /><span className="quiet">Expect about {views(plan.views)} views.</span></p>
+                <p className="display text-balance text-[28px] sm:text-[36px]">Back {plan.rows.length} creators for {rupees(plan.spent)}.<br /><span className="quiet">Expect about {`${views(plan.views)} views.`.replaceAll(' ', '\u00a0')}</span></p>
                 <ul className="mt-5 divide-y divide-line">
                   {plan.rows.slice(0, 4).map((r) => (
                     <li key={r.creator.code} className="grid grid-cols-[auto_1fr_auto] items-center gap-4 py-2.5 text-[14.5px]">
@@ -158,6 +158,8 @@ function Push({ file, first }: { file: ForecastFile; first: State }) {
   const [at, set] = useState(0)
   const now = useMemo(() => step(first, says[at]!, understand(says[at]!, first, file), file), [at, file, first])
   const p = planIn(outcome(now.now, file))!
+  const moved = difference(plan, p)
+  const chips = [...p.rows.map((r) => r.creator.code), ...moved.left]
   const w = now.why ? whyNot(now.why, now.now, file, p) : null
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
@@ -169,6 +171,17 @@ function Push({ file, first }: { file: ForecastFile; first: State }) {
       <div className="crystal p-6 sm:p-8" role="status">
         <p className="ml-auto w-fit rounded-2xl bg-ink/[0.07] px-4 py-2 text-[15px]">{says[at]}</p>
         <p key={at} className="arrive mt-4 text-[17px] leading-relaxed">{w ? whyNotText(w, file, now.now) : now.turns.at(-1)!.us}</p>
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label="The plan now">
+          {chips.map((c, i) => {
+            const gone = moved.left.includes(c)
+            const isNew = moved.joined.includes(c)
+            return (
+              <li key={`${at}${c}`} className={`rise flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[14px] ${gone ? 'border-line bg-transparent text-soft line-through' : isNew ? 'border-good/40 bg-good/10 font-medium text-good' : 'border-rim bg-surface shadow-sm'}`} style={{ animationDelay: `${i * 45}ms` }}>
+                {name(c)}{(gone || isNew) && <span className="text-[12px] no-underline">{gone ? 'out' : 'in'}</span>}
+              </li>
+            )
+          })}
+        </ul>
         <div className="mt-6 flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-5">
           {[['Creators', String(p.rows.length)], ['Spend', rupees(p.spent)], ['Likely views', views(p.views)]].map(([l, v]) => <p key={l} className="text-[13.5px] text-soft">{l}<b key={v} className="display roll !block text-[34px] text-ink">{v}</b></p>)}
         </div>
