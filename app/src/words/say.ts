@@ -161,7 +161,7 @@ export function reply(notes: Note[], ch: Choices, before: Plan | null, now: Plan
       }
       case 'quote_videos': add(`I would book ${name(n.code)} for ${n.allowed === 1 ? 'one video only' : `up to ${n.allowed} videos`}${n.allowed === 1 ? ', because their numbers need a check first' : ''}.`); break
       case 'ask_quote': add(`Is ${n.number} for ${name(n.code)} in lakh?`); break
-      case 'ask_videos': add(`Is ${rupees(n.total)} for one video or all ${n.plan}? It changes my answer.`); break
+      case 'ask_videos': add(`${name(n.code)}: is ${rupees(n.total)} for one video or all ${n.plan}? It changes my answer.`); break
       case 'rest': add('I will choose the rest.'); break
       case 'approved': add('Approved. The plan is fixed now.'); break
       case 'frozen': add('This plan is approved, so I left it as it is. Say undo to open it again.'); break

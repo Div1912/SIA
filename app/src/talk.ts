@@ -38,7 +38,7 @@ export function step(old: State, you: string, actions: Action[], file: ForecastF
   if (actions.some((a) => a.do === 'undo')) {
     const back = old.past.at(-1)
     if (!back || (was && !planIn(outcome(back, file)))) {
-      return { ...old, turns: turn(was ? 'This is the first plan, so there is nothing to go back to. Tell me what feels wrong, or press New plan.' : 'There is nothing to undo.') }
+      return { ...old, turns: turn(was ? 'This is the first plan, so there is nothing to go back to. Tell me what feels wrong, or start a New plan from the menu.' : 'There is nothing to undo.') }
     }
     return { past: old.past.slice(0, -1), now: { ...back, asked: null }, why: null, turns: turn('Undone. This is the plan from before.') }
   }
@@ -51,6 +51,14 @@ export function step(old: State, you: string, actions: Action[], file: ForecastF
     // Money moves in steps of ₹500, so "₹5" is heard as the smallest step and answered as too small.
     .map((a) => (a.do === 'set_budget' && a.rupees > 0 ? { ...a, rupees: Math.max(500, a.rupees) } : a))
   let { next, notes } = act(old.now, useful, file)
+  // Two prices in one message: ask about one, and keep the others for after it.
+  const open2 = notes.flatMap((n) => (n.say === 'ask_videos' ? [{ code: n.code, total: n.total, plan: n.plan }] : []))
+  const held = old.now.asked?.about === 'videos' && !open2.length && useful.every((a) => a.do === 'set_quote') ? old.now.asked.next ?? [] : []
+  const queue = [...open2, ...held]
+  if (queue.length && (!next.asked || next.asked.about === 'videos')) {
+    notes = [...notes.filter((n) => n.say !== 'ask_videos'), { say: 'ask_videos', ...queue[0]! }]
+    next = { ...next, asked: { about: 'videos', ...queue[0]!, ...(queue.length > 1 ? { next: queue.slice(1) } : {}) } }
+  }
   const after = outcome(next, file)
   const now = planIn(after)
   const plain = (c: Choices) => JSON.stringify({ ...c, last: null, asked: null })

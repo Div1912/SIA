@@ -48,6 +48,11 @@ export function explain(what: Explain, code: string | null, ch: Choices, plan: P
       ].filter(Boolean)
       return { text: `Down about ${views(-d.views)} views, because ${list(why) || 'the choices changed'}. Say undo to go back.` }
     }
+    case 'ready': return { text: `It is ready when you are. The one to watch is ${explain('riskiest', null, ch, plan, earlier, file).text.replace(/ To play safer.*$/, '')} Say "approve" to fix the plan.` }
+    case 'worst': {
+      const r = [...plan.rows].sort((a, b) => b.cost / b.views - a.cost / a.views)[0]!
+      return { text: `${name(r.creator.code)} gives the least for the money: ${perThousand(r.cost, r.views)} for every 1,000 likely views, against ${perThousand(plan.spent, plan.views)} for the whole plan. They still earn their place here. To see the plan without them, say "drop ${name(r.creator.code)}".` }
+    }
     case 'riskiest': {
       const risk = (r: Plan['rows'][number]) => (r.views * (1 - r.forecast.low / Math.max(1, r.forecast.expected))) / plan.views
       const r = [...plan.rows].sort((a, b) => risk(b) - risk(a))[0]!

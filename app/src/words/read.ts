@@ -5,7 +5,7 @@ import { readAvoid, readGoal, type Goal } from './goal'
 import { amounts, unclear } from './money'
 
 /** Questions and pushback we answer from the plan's own numbers. */
-export type Explain = 'famous' | 'more_views' | 'riskiest' | 'flop' | 'price' | 'simple' | 'sales' | 'views_fell' | 'left_over'
+export type Explain = 'famous' | 'more_views' | 'riskiest' | 'flop' | 'price' | 'simple' | 'sales' | 'views_fell' | 'left_over' | 'ready' | 'worst'
 
 export type Action =
   | { do: 'set_goal'; goal: Goal }
@@ -29,7 +29,8 @@ export type Action =
 
 /** What we last asked, so a one word answer makes sense. */
 export type Asked =
-  | { about: 'videos'; code: string; total: number; plan: number }
+  /** next: other quotes from the same message that wait for the same question. */
+  | { about: 'videos'; code: string; total: number; plan: number; next?: { code: string; total: number; plan: number }[] }
   | { about: 'lakh'; code: string; number: number }
   | { about: 'who'; then: 'why_not' | 'why' }
   | { about: 'budget' }
@@ -69,10 +70,10 @@ const FAMOUS = /\b(?:famous|celebrit\w+|celebs?|popular|well ?known|big (?:name|
 const APPROVE = /\b(?:approved?|looks (?:good|great|fine)|go ahead|final(?:i[sz]e|ise)?(?: it| this| kar\w*| hai)?$|lock (?:it|this|the plan)|book (?:it|them)|done|theek hai|confirm(?:ed)?|perfect|ship it|go with (?:it|this))\b/i
 const PRICE = /\bmeh\w{0,2}ng\w*|\bmahang\w*|\bexpensive\b|\bcostly\b|\btoo much\b|\bfor less\b|\bcheaper\b|\bsasta\b|\bsaste\b|\bnegotiat\w*|\bbargain\b|\bdiscount\b|\bhow much (?:should|do|to)\b|\bhow much\b|\bwhat (?:should|do) (?:i|we) (?:offer|pay)\b/i
 const WITH_GST = /\b(?:incl\w*|with)\b.{0,8}\bgst\b|\bgst\b.{0,8}\b(?:incl\w*|ke saath)\b/i
-const EACH = /\beach\b|\bper\s+(?:video|reel|post)\b|\ba (?:video|reel)\b|\bhar (?:video|reel)\b|\bapiece\b|\/\s*video/i
+const EACH = /\beach\b|\b(?:per|a|an|har)\s+(?:video|reel|post|haul|review|vlog|explainer|tutorial)\b|\bapiece\b|\/\s*video/i
 
 function videosIn(t: string): number | null {
-  const m = t.match(/\b(\d+|one|two|three|ek|do|teen)\s*(?:videos?|reels?|posts?)\b/i)
+  const m = t.match(/\b(\d+|one|two|three|ek|do|teen)\s*(?:videos?|reels?|posts?|hauls?|reviews?|vlogs?|explainers?|tutorials?)\b/i)
   if (!m) return null
   const w: Record<string, number> = { one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3 }
   return w[m[1]!.toLowerCase()] ?? Number(m[1])
@@ -87,7 +88,7 @@ function nameThem(t: string, ctx: Context): string {
   const near = new Set([...ctx.plan, ...(ctx.removed ?? []), ...(ctx.last ? [ctx.last] : [])])
   const code = (n: string) => `C${n.padStart(3, '0')}`
   let listed = false
-  return t.replace(/(₹\s*|\brs\.?\s*|[\d.,-])?\b(\d{1,3})\b(?!\s*(?:%|percent|k\b|l\b|cr|lakh|lac|lkh|thousand|hazaa?r|videos?|reels?|posts?|days?|din|creators?|people|log|names|more|small|big|followers?|months?|weeks?))(?![.,]\d)/gi, (all, before, n, at: number) => {
+  return t.replace(/(₹\s*|\brs\.?\s*|[\d.,-])?\b(\d{1,3})\b(?!\s*(?:%|percent|k\b|l\b|cr|lakh|lac|lkh|thousand|hazaa?r|videos?|reels?|posts?|hauls?|reviews?|vlogs?|explainers?|tutorials?|days?|din|creators?|people|log|names|more|small|big|followers?|months?|weeks?))(?![.,]\d)/gi, (all, before, n, at: number) => {
     const left = t.slice(0, at)
     const right = t.slice(at + all.length)
     if (before || !(ctx.exists?.(code(n)) ?? near.has(code(n)))) return (listed = false), all
@@ -110,7 +111,7 @@ function parts(t: string): string[] {
   const out: string[] = []
   const joined = t.replace(/\b(crores?|cr|lakhs?|lacs?|l)\s+(?:and|aur)\s+(?=[\d.]+\s*(?:lakhs?|lacs?|k\b|thousand|hazaa?r))/gi, '$1 ')
   for (const clause of joined.split(/(?<!\d),|,(?!\d)|[;\n?!:]|\.(?!\d)|(?<!\bwhy\s+)(?=\bnot\s+creators?\s*\d)|\b(?:and then|and also|then|phir|but|lekin|magar)\b/i)) {
-    for (const [i, piece] of clause.split(/\b(?:and|aur)\b(?!\s*(?:a\s+)?half\b)/i).entries()) {
+    for (const [i, piece] of clause.split(/\b(?:and|aur)\b(?!\s*(?:a\s+)?half\b|\s+(?:badha|zyada|add|daal))/i).entries()) {
       const p = piece.trim()
       if (!p) continue
       const before = out.at(-1)
@@ -127,15 +128,18 @@ export function read(text: string, ctx: Context): Action[] {
   if (!said) return []
   if (!ctx.hasPlan) return first(said, ctx)
 
+  // Said of everyone at once, or of the office: not our budget.
+  if (amounts(said).length && !named(said) && /\b(?:pay|give|offer)\s+(?:everyone|everybody|all|them all|sab)\b|\bteam\b.*\bcost/i.test(said)) return [{ do: 'cannot', why: 'unknown' }]
   const answer = ctx.asked && answered(said, ctx.asked)
   if (answer) return answer
+  const asking = /\?/.test(said) || /\bkya\b/i.test(said)
   const t = nameThem(said, ctx)
     // Only the new number counts: "from 10 lakh to 12 lakh", "1.2 lakh, not 1.5 lakh".
     .replace(/\bfrom\s+₹?\s*[\d.,]+\s*(?:lakhs?|lacs?|l|k|crores?|cr|thousand)?\s+(?=to\s+₹?\s*\d)/gi, '')
     .replace(/(\d\s*(?:lakhs?|lacs?|l|k)?)\s*,?\s*not\s+₹?\s*[\d.,]+\s*(?:lakhs?|lacs?|l|k|thousand)?\b/gi, '$1')
   // Rules we do not have, and sentences that say who stays, not who goes. Better to ask than to do the opposite.
   if (/\b(?:all|every\s?one|everybody|sab)\b.*\b(?:but|except)\b/i.test(t)) return [{ do: 'cannot', why: 'unknown' }]
-  if (amounts(t).length && !named(t) && /\b(?:pay|give|offer)\s+(?:everyone|everybody|all|them all|sab)\b|\b(?:per|each|every|har)\s+(?:creator|person)\b|\balready\s+spent\b/i.test(t)) return [{ do: 'cannot', why: 'unknown' }]
+  if (amounts(t).length && !named(t) && /\b(?:per|each|every|har)\s+(?:creator|person)\b|\balready\s+spent\b/i.test(t)) return [{ do: 'cannot', why: 'unknown' }]
   // A question about a step is not the step.
   if (/^\s*(?:so\s+|ok\s+)?(?:should|shall|must)\s+(?:i|we)\b/i.test(t) && !amounts(t).length) {
     return codes(t).length ? codes(t).map((code) => ({ do: ctx.plan.includes(code) ? 'why' : 'why_not', code })) : [{ do: 'explain', what: 'riskiest', code: null }]
@@ -186,8 +190,12 @@ export function read(text: string, ctx: Context): Action[] {
   // Ad rights are heard but never priced.
   if (/\b(?:ad rights|usage rights|boosting|whitelist\w*)\b/i.test(t)) out.push({ do: 'cannot', why: 'ad_rights' })
   // "Looks good but drop 14" is not an approval. "Cut to 6 lakh and approve" approves last.
-  const ok = out.filter((a) => a.do === 'approve')
-  const rest = out.filter((a) => a.do !== 'approve')
+  // Nor is a question, or "theek hai" after a price.
+  const priced = out.some((a) => a.do === 'set_quote' || a.do === 'ask')
+  const ok = priced || asking ? [] : out.filter((a) => a.do === 'approve')
+  const leaves = out.some((a) => a.do === 'remove')
+  const rest = out.filter((a) => a.do !== 'approve' && !(leaves && a.do === 'explain' && a.what === 'price'))
+  if (!rest.length && asking && out.length) return [{ do: 'explain', what: 'ready', code: null }]
   const all = rest.length ? [...rest, ...(ok.length && !/\b(?:but|lekin|magar)\b/i.test(t) ? ok.slice(0, 1) : [])] : ok.slice(0, 1)
   return all.length ? all : [{ do: 'cannot', why: 'unknown' }]
 }
@@ -199,6 +207,7 @@ function answered(t: string, q: Asked): Action[] | null {
   const people = codes(t.replace(/^\s*#?(\d{1,3})\s*$/, 'Creator $1'))
   if (q.about === 'who') return people.length && t.length < 40 && !acts(t) ? people.map((code) => ({ do: q.then, code })) : null
   if (q.about === 'budget') {
+    if (t.length > 45 && !BUDGET.test(t)) return null
     const a = amounts(t)[0]?.rupees ?? (t.length < 20 && unclear(t) !== null ? unclear(t)! * 1e5 : null)
     return a && !codes(t).length ? [{ do: 'set_budget', rupees: a }] : null
   }
@@ -259,6 +268,7 @@ function one(t: string, ctx: Context, about: boolean): Action[] {
     return back ? [{ do: 'add', code: back }] : [{ do: 'undo' }]
   }
   if (/\b(?:undo|go back|revert|wapas|pehle wala|previous plan)\b/i.test(t) && !money.length) return [{ do: 'undo' }]
+  if (named(t) && /\bon (?:holiday|leave|a break)\b|\b(?:not available|unavailable|backed out|dropped out|too busy|find someone else|koi aur)\b|\bnahi kar (?:payega|payegi|sakt\w+)\b/i.test(t)) return each('remove')
   if (SURE.test(t)) return [{ do: 'how_sure', code: people[0] ?? null }]
   if (ODD.test(t)) return [{ do: 'check_numbers', code: person }]
   if (WHY_NOT.test(t) || /\bwhy\b.*n['’]?t\b.*\b(?:pick|choose|take|use|in|have)\b/i.test(t)) return people.length ? each('why_not') : [{ do: 'cannot', why: 'who' }]
@@ -290,6 +300,8 @@ function one(t: string, ctx: Context, about: boolean): Action[] {
   const few = t.match(FEWER)
   if (few) return [{ do: 'set_count', most: few[1] ? ({ three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 }[few[1].toLowerCase()] ?? Number(few[1])) : null }]
   if (/\bviews?\b/i.test(t) && /\b(?:fall|fell|drop(?:ped)?|went down|gir\w*|lost|lose)\b/i.test(t)) return on('views_fell')
+  if (/\b(?:not worth|worst value|least value|waste of money|paisa waste)\b/i.test(t) && !named(t)) return on('worst')
+  if (/\b(?:sasta|saste|cheaper|less expensive)\s+(?:\w+\s+)?plan\b/i.test(t) && !money.length) return [{ do: 'cannot', why: 'budget' }]
   const pc = t.match(/(\d{1,2}(?:\.\d+)?)\s*(?:%|percent)/i)
   if ((PRICE.test(t) && !money.length && !(REMOVE.test(t) && /\b(?:most expensive|costliest|priciest)\b/i.test(t))) || (pc && named(t))) return on('price', person)
   if (WHY.test(t) && people.length) return each('why')
@@ -307,6 +319,8 @@ function one(t: string, ctx: Context, about: boolean): Action[] {
   if (odd !== null && !videos && named(t) && QUOTE.test(t)) return [{ do: 'ask', about: 'quote', code: people[0]!, number: odd }]
   if (odd !== null && !videos && ctx.last && !/\bbudget\b/i.test(t) && (about || /\b(?:he|she|they|final|last|says?|asks?|asking|quot\w+|bola)\b/i.test(t)) && QUOTE.test(t)) return [{ do: 'ask', about: 'quote', code: ctx.last, number: odd }]
 
+  // "Budget 2 lakh badha do" adds to it. "Budget 6 lakh tak ghata do" sets it.
+  if (money.length === 1 && (cut || raise) && /^\s*(?:rupaye|rs\.?)?\s*(?:aur|se)?\s*(?:badha|ghata|kam\s+(?:kar|ho))/i.test(t.slice(money[0]!.end))) return [{ do: 'change_budget', by: (cut ? -1 : 1) * money[0]!.rupees }]
   // The budget: "cut the budget to ₹6,00,000", "make it 20 lakh", "cut it by 20%".
   const sign = cut ? -1 : 1
   if (pc && (cut || raise)) return [{ do: 'change_budget', by: 0, percent: sign * Number(pc[1]) }]
@@ -327,7 +341,7 @@ function one(t: string, ctx: Context, about: boolean): Action[] {
   const avoid = readAvoid(t)
   if (avoid.length) return avoid.filter(ctx.known).map((topic) => ({ do: 'avoid_topic', topic }))
   if (!named(t) && APPROVE.test(t)) return [{ do: 'approve' }]
-  if (/\b(?:take it|take them|ok take)\b/i.test(t) && ctx.last) return [{ do: 'lock', code: ctx.last }]
+  if (/\b(?:take it|take them|ok take)\b/i.test(t) && !/\b(?:should|shall|can|kya)\b/i.test(t) && ctx.last) return [{ do: 'lock', code: ctx.last }]
   if (/\b(?:un ?lock|let go)\b/i.test(t) && people.length) return each('unlock')
   if (people.length && videos) return people.map((code) => ({ do: 'lock', code, videos }))
   if (LOCK.test(t)) {
