@@ -110,7 +110,7 @@ interface Board {
   rules: Rules
   loose: boolean
   /** The limit for any creator and number of videos on this board. */
-  limitOf: (code: string, videos: number) => Limit
+  limitOf: (code: string, videos: number, value?: number) => Limit
   /** Quotes that are too high, so she is out. */
   tooHigh: Map<string, Limit>
 }
@@ -139,9 +139,9 @@ function board(ch: Choices, file: ForecastFile, free?: string): Board {
       ...(ch.over.includes(c.code) ? { over: true } : {}),
     }
   })
-  const limitOn = (cands: Candidate[], code: string, videos: number): Limit => {
+  const limitOn = (cands: Candidate[], code: string, videos: number, value = valueOf.get(code) ?? 0): Limit => {
     const from = start.get(code) ?? 0
-    const l = capAt(limit(code, videos, cands.map((c) => (c.code === code ? { ...c, max: 3, locked: false } : c)), rules), rate * (valueOf.get(code) ?? 0), from)
+    const l = capAt(limit(code, videos, cands.map((c) => (c.code === code ? { ...c, max: 3, locked: false } : c)), rules, value), rate * value, from)
     // Rounding down may not put the limit under a starting price that fits.
     return l.exact >= from - 1e-6 && l.shown < from ? { ...l, shown: from } : l
   }
@@ -150,6 +150,7 @@ function board(ch: Choices, file: ForecastFile, free?: string): Board {
   // Quotes settle in the order they came, so a price never changes its own limit or an earlier answer.
   const tooHigh = new Map<string, Limit>()
   const agreed = new Map<string, Limit>()
+  const boardAt = new Map<string, Candidate[]>()
   const turn = Object.keys(ch.quotes)
   const later = (code: string, now: number) => turn.indexOf(code) > now && (!base.has(code) || !!ch.quotes[code]!.back)
   const settled = (now = turn.length) =>
@@ -157,9 +158,13 @@ function board(ch: Choices, file: ForecastFile, free?: string): Board {
   for (const [now, code] of turn.entries()) {
     const c = plain.find((x) => x.code === code)
     if (!c || c.locked) continue
-    const l = limitOn(settled(now), code, c.only!)
+    const then = settled(now)
+    const l = limitOn(then, code, c.only!)
     if (c.price > l.shown || c.only! > c.max) tooHigh.set(code, l)
-    else agreed.set(code, l)
+    else {
+      agreed.set(code, l)
+      boardAt.set(code, then)
+    }
   }
   let cands = settled()
   // Kept videos give way before the whole plan does, for example after a budget cut.
@@ -167,7 +172,7 @@ function board(ch: Choices, file: ForecastFile, free?: string): Board {
     const looser = cands.map((c) => (ch.locked[c.code] && !ch.quotes[c.code] ? { ...c, only: undefined } : c))
     cands = looser
   }
-  return { list, cands, rules, loose, tooHigh, limitOf: (code, videos) => agreed.get(code) ?? limitOn(cands, code, videos) }
+  return { list, cands, rules, loose, tooHigh, limitOf: (code, videos, value) => (value === undefined ? agreed.get(code) : undefined) ?? limitOn(boardAt.get(code) ?? cands, code, videos, value) }
 }
 
 /** Low and high for the whole plan, from 2,000 draws with a fixed seed. */
@@ -245,6 +250,43 @@ function clashes(ch: Choices, file: ForecastFile, b: Board, rows: Row[]): Clash 
     if (moved || now.has(c.code)) found.push({ creator: c, topic, kept: now.has(c.code), videos: [was.get(c.code)?.videos ?? 0, rows.find((r) => r.creator.code === c.code)?.videos ?? 0], moved, to })
   }
   return found.sort((x, y) => y.moved - x.moved)[0] ?? null
+}
+
+// ---- Why this limit
+
+export interface Steps {
+  /** The limit after each agent has had its say. The last one is the number on the row. */
+  usual: number
+  forecast: number
+  trend: number
+  trust: number
+  /** The same limit if their videos do as badly, or as well, as the range says. */
+  low: number
+  high: number
+}
+
+/** Where a limit comes from: her usual views, our forecast, the topic, the Auditor. Each step is a limit of its own, so they add up. */
+export function whyLimit(row: Row, ch: Choices, file: ForecastFile): Steps {
+  const b = board(ch, file)
+  const c = row.creator
+  const f = row.forecast
+  const at = (v: number) => b.limitOf(c.code, row.videos, v).shown
+  const seen = topicOf(file, f.topic).proven ? f.expected : f.expectedNoTrend
+  // A usual video is a typical one. The same lift from typical to expected is used for both, so only the forecast differs.
+  const mean = f.expectedNoTrend / Math.max(1, f.middle)
+  return { usual: at(c.usualViews * mean), forecast: at(f.expectedNoTrend), trend: at(seen), trust: row.limit.shown, low: at(f.low * c.trustFactor), high: at(f.high * c.trustFactor) }
+}
+
+/** The most followed people who fit, one video each, for the same money. What many teams would do. */
+export function mostFollowed(ch: Choices, file: ForecastFile): { creator: Creator; forecast: Forecast; cost: number }[] {
+  const out: { creator: Creator; forecast: Forecast; cost: number }[] = []
+  let left = ch.budget ?? 0
+  for (const c of [...fitting(ch.goal!, file).list].sort((a, b) => b.followers - a.followers)) {
+    if (out.length === RULES.most || c.startPrice > left || c.startPrice > RULES.share * ch.budget!) continue
+    out.push({ creator: c, forecast: forecastFor(c, ch.goal!, file)!, cost: c.startPrice })
+    left -= c.startPrice
+  }
+  return out
 }
 
 // ---- Why not, swaps and changes

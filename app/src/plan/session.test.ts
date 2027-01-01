@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import sample from '../../../forecasts/sample.json'
 import type { ForecastFile } from '../data/types'
 import { read, type Context } from '../words/read'
-import { act, difference, outcome, START, whyNot, type Choices, type Plan } from './session'
+import { act, difference, outcome, START, whyLimit, whyNot, type Choices, type Plan } from './session'
 
 const file = sample as unknown as ForecastFile
 const ctx = (c: Choices, p: Plan | null): Context => ({ known: (t) => file.topics.some((x) => x.id === t), hasPlan: !!p, plan: p?.rows.map((r) => r.creator.code) ?? [], last: c.last })
@@ -133,4 +133,18 @@ test('a quote with no number of videos is asked about only when it matters', () 
   const price = Math.round(many.limit.shown * 1.4)
   expect(act(sun, [{ do: 'set_quote', code: many.creator.code, total: price, videos: null }], file).notes[0]?.say).toBe('ask_videos')
   expect(act(sun, [{ do: 'set_quote', code: many.creator.code, total: 1000, videos: null, each: true }], file).notes[0]?.say).toBe('quote')
+})
+
+test('the steps behind every limit end at the number on the row', () => {
+  for (const budget of [400_000, 600_000, 1_000_000, 2_500_000]) {
+    const ch = { ...START, goal: { topics: ['skincare', 'student'], main: 'skincare', avoid: [], assumed: [], text: '' }, budget, quotes: { C047: { total: 90_000, videos: 1 } } }
+    const o = outcome(ch, file)
+    if (o.kind !== 'plan') throw new Error('no plan')
+    for (const r of o.plan.rows) {
+      const s = whyLimit(r, ch, file)
+      expect(s.trust).toBe(r.limit.shown)
+      expect(s.low).toBeLessThanOrEqual(s.high)
+      if (r.creator.trustFactor === 1) expect(s.trend).toBe(s.trust)
+    }
+  }
 })

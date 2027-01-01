@@ -10,13 +10,22 @@ import { list, noRoom, reply, topicName, whyNotText } from './words/say'
 import { say as name } from './words/codes'
 
 export interface Turn { you: string; us: string }
-export interface State { past: Choices[]; now: Choices; turns: Turn[]; why: string | null }
+export interface State { past: Choices[]; now: Choices; turns: Turn[]; why: string | null
+  /** The turn that brought the first plan. */
+  firstAt?: number
+  /** The one question chosen for it. */
+  ask?: string | null
+  /** The envelope has been opened. Any change shuts it. */
+  opened?: boolean
+}
 export const EMPTY: State = { past: [], now: START, turns: [], why: null }
 
 /** Eight creators cannot use more than this. Past this a typing slip is likelier than a real budget. */
 const MOST = 50_000_000
 
 export const planIn = (o: Outcome | null) => (o?.kind === 'plan' ? o.plan : null)
+
+export const topicOfGoal = (s: State) => (s.now.goal ? { said: s.now.goal.text, topics: s.now.goal.topics } : null)
 
 export function understand(text: string, s: State, file: ForecastFile): Action[] {
   const p = planIn(outcome(s.now, file))
@@ -98,7 +107,18 @@ export function step(old: State, you: string, actions: Action[], file: ForecastF
     now: next,
     why: open ?? (changed ? null : old.why),
     turns: turn(out.filter(Boolean).join(' ')),
+    firstAt: !was && now ? old.turns.length + 1 : old.firstAt,
   }
+}
+
+/** The language model's own words, already checked and filled with our numbers. */
+export const spoken = (old: State, you: string, us: string): State => ({ ...old, turns: [...old.turns, { you, us }].slice(-30) })
+
+/** True when the rules could not read a message, so it is worth asking the language model. */
+export function lost(actions: Action[], s: State, file: ForecastFile): boolean {
+  if (planIn(outcome(s.now, file))) return actions.every((a) => a.do === 'cannot' && a.why === 'unknown')
+  const goal = actions.find((a) => a.do === 'set_goal')
+  return !s.now.goal?.topics.length && !!goal && goal.do === 'set_goal' && !goal.goal.topics.length
 }
 
 /** When one creator is what stands in the way, say so and name the number. */
@@ -124,7 +144,7 @@ function missing(o: Extract<Outcome, { kind: 'none' }>, c: Choices, file: Foreca
       if (kept) return `Only ${o.found ?? 0} ${o.found === 1 ? 'creator' : 'creators'} would be left, and a plan needs at least 4.`
       return c.goal?.topics.length
         ? `I have only ${o.found ?? 0} ${o.found === 1 ? 'creator' : 'creators'} who post mostly about ${list(c.goal.topics.map((t) => topicName(file, t)), 'or')}, and a plan needs at least 4. I would rather say so than guess. Is there a wider goal, or something to stop avoiding?`
-        : `I have no creators for that, or I did not catch the product. I can plan for things like ${some}. What is the product?`
+        : `I have no creators for that yet. I can plan for things like ${some}. Try one of these, or name another product.`
     case 'budget': {
       const at = (budget: number) => planIn(outcome({ ...c, budget }, file))
       const [a, b] = [at(400_000), at(1_000_000)]
