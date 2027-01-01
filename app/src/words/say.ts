@@ -121,7 +121,7 @@ export function reply(notes: Note[], ch: Choices, before: Plan | null, now: Plan
       case 'count': add(n.most < RULES.min ? 'I do not go under 4 creators, so one weak video cannot sink the launch. At most 4 now.' : `At most ${ch.most} creators now.`); break
       case 'only_big': add(n.from ? `Only creators with at least ${views(n.from)} followers now.` : 'Creators of any size are allowed again.'); break
       case 'no_small': add('I have no other small creator who fits this launch and budget.'); break
-      case 'no': add('Left as it was.'); break
+      case 'no': add(ch.last || before ? 'Nothing changed. To take back the last change, say undo.' : 'Nothing changed.'); break
       case 'ask_share': add(`${n.videos > 1 ? `${n.videos} videos from ${name(n.code)}` : `${name(n.code)} alone`} would take ${n.share}% of the budget. I stop at 35%, so one weak video cannot sink the launch. Put them in anyway?`); break
       case 'explain': break // Answered from the plan's numbers, in explain.ts.
       case 'removed': add(`${name(n.code)} is out, and stays out.`); break

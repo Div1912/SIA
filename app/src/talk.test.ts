@@ -208,3 +208,45 @@ test('a second price in the same talk is for the same videos', () => {
   expect(chat(SUN, 'Creator 47 wants 2.8L for 2 videos', '2.1 lakh').now).toMatchObject({ budget: 1_000_000, quotes: { C047: { total: 210_000, videos: 2 } } })
   expect(chat(SUN, 'how much is left').said).toMatch(/left|full budget/)
 })
+
+test('who stays and who goes, however it is said', () => {
+  const r = (t: string) => { const a = chat(SUN, t); return [a.now.removed, Object.keys(a.now.locked)] }
+  expect(r('drop Creator 47 but not Creator 39')).toEqual([['C047'], ['C039']])
+  expect(r('drop 47 not 39')).toEqual([['C047'], ['C039']])
+  expect(r("we shouldn't drop Creator 47")[0]).toEqual([])
+  expect(r("I wouldn't keep Creator 60")[0]).toEqual(['C060'])
+  expect(r('drop all but Creator 47')[0]).toEqual([])
+  expect(r('remove all except 39 and 47')[0]).toEqual([])
+  expect(r('should I drop 39?')[0]).toEqual([])
+  const swap = chat(SUN, 'use 14 instead of 39')
+  expect([has(swap.plan, 14), has(swap.plan, 39)]).toEqual([true, false])
+  for (const t of ['should I approve?', "I can't approve this", "don't go back"]) expect(chat(SUN, t).now.approved, t).toBe(false)
+})
+
+test('only the new number counts', () => {
+  for (const [t, n] of [['no more than 8 lakh', 8], ['raise the budget from 10 lakh to 12 lakh', 12], ['max 1 lakh per creator', 10], ['we already spent 2 lakh', 10], ['make it minus 8 lakh', 10], ['budget paune das lakh', 9.75]] as const)
+    expect(chat(SUN, t).now.budget, t).toBe(n * 1e5)
+  expect(chat(SUN, 'Creator 45 came down from 1.6 lakh to 1.2 lakh').now.quotes.C045?.total).toBe(120_000)
+  expect(chat(SUN, 'Creator 45 wants 1.2 lakh, not 1.5 lakh').now.quotes.C045?.total).toBe(120_000)
+})
+
+test('a new quote never takes back an earlier Pay it', () => {
+  const a = chat('masala snacks 5 lakh', 'Creator 51 wants 19000 each for 3 videos', 'Creator 8 wants 42500 each for 3 videos')
+  expect(has(a.plan, 51)).toBe(true)
+  const b = chat('lipstick 2 lakh', 'Creator 24 wants 22500 each for 3 videos', 'Creator 3 wants 40500 each for 3 videos')
+  expect(has(b.plan, 24)).toBe(true)
+  // Any two quotes, in many orders: whoever was told Pay is still in after the next one.
+  for (const goal of [SUN, 'masala snacks 5 lakh', 'earbuds 9 lakh']) {
+    const s = chat(goal)
+    const codes = file.creators.slice(0, 60).filter((c) => s.plan!.fits && c.forecasts.some((f) => s.now.goal!.topics.includes(f.topic))).map((c) => c.code)
+    for (let i = 0; i + 7 < codes.length; i += 5) {
+      const one = codes[i]!, two = codes[i + 7]!
+      const price = (x: string, k: number) => Math.round((file.creators.find((c) => c.code === x)!.startPrice * k) / 500) * 500
+      const first = { [one]: { total: price(one, 0.9), videos: 1 } }
+      const p1 = planIn(outcome({ ...s.now, quotes: first }, file))
+      if (!p1?.rows.some((r) => r.creator.code === one)) continue
+      const p2 = planIn(outcome({ ...s.now, quotes: { ...first, [two]: { total: price(two, 0.7), videos: 1 } } }, file))
+      expect(p2?.rows.some((r) => r.creator.code === one), `${goal} ${one} then ${two}`).toBe(true)
+    }
+  }
+})

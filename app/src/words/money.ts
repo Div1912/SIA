@@ -28,6 +28,7 @@ function halves(text: string): string {
   const fill = (whole: string, w: string) => String((WORDS[w.toLowerCase()] ?? Number(w)) + 0.5).padEnd(whole.length)
   return text
     .replace(new RegExp(String.raw`\b(${WORD}|\d+)\s+and\s+(?:a\s+)?half\b`, 'gi'), fill)
+    .replace(new RegExp(String.raw`\b(?:paune|pone)\s+(${WORD}|\d+)\b`, 'gi'), (whole, w: string) => String((WORDS[w.toLowerCase()] ?? Number(w)) - 0.25).padEnd(whole.length))
     .replace(new RegExp(String.raw`\bsaa?dh?e\s+(${WORD}|\d+)\b`, 'gi'), fill)
 }
 
@@ -53,7 +54,7 @@ export function amounts(said: string): Amount[] {
     if (/(?:creators?|no\.?|number|#|\bc)\s*$/i.test(text.slice(0, start)) && !sign && !unit) continue
     if (/[a-z]$/i.test(text.slice(0, start)) && !sign) continue
     // "-5 lakh" is not a budget. "5-6 lakh" is a range.
-    if (/(?:^|\s)[-−]\s?$/.test(text.slice(0, start))) continue
+    if (/(?:^|\s)(?:[-−]\s?|minus\s+)$/.test(text.slice(0, start))) continue
     if (unit) out.push({ rupees: Math.round(n * unit[1]), start, end: after + size, unit: unit[1] })
     else if (sign || n >= 1000) out.push({ rupees: Math.round(n), start, end: after })
   }

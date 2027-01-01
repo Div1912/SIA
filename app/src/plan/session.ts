@@ -6,7 +6,12 @@ import type { Action, Asked, Explain } from '../words/read'
 import { capAt, limit, verdict, type Limit, type Verdict } from './limits'
 import { RULES, smallest, solve, type Candidate, type Rules } from './solve'
 
-export interface Quote { total: number; videos: number }
+export interface Quote {
+  total: number
+  videos: number
+  /** She was out by the manager's word until this quote, so earlier answers did not count on her. */
+  back?: boolean
+}
 export interface Choices {
   goal: Goal | null
   budget: number | null
@@ -115,7 +120,8 @@ function board(ch: Choices, file: ForecastFile, free?: string): Board {
   const list = all.filter((c) => ((!ch.small || c.followers < ch.small) && (!ch.big || c.followers >= ch.big)) || c.code in ch.locked || c.code in ch.quotes)
   const rules: Rules = { ...RULES, budget: ch.budget!, most: ch.most ?? RULES.most }
   const valueOf = new Map(list.map((c) => [c.code, viewsOf(forecastFor(c, ch.goal!, file)!, c, file)]))
-  const rates = all.map((c) => c.startPrice / Math.max(1, viewsOf(forecastFor(c, ch.goal!, file)!, c, file))).sort((a, b) => a - b)
+  const base = new Set(fitting(ch.goal!, file, Object.keys(ch.locked)).list.map((c) => c.code))
+  const rates = all.filter((c) => base.has(c.code)).map((c) => c.startPrice / Math.max(1, viewsOf(forecastFor(c, ch.goal!, file)!, c, file))).sort((a, b) => a - b)
   const rate = rates[rates.length >> 1] ?? 0
   const start = new Map(list.map((c) => [c.code, c.startPrice]))
 
@@ -144,12 +150,14 @@ function board(ch: Choices, file: ForecastFile, free?: string): Board {
   // Quotes settle in the order they came, so a price never changes its own limit or an earlier answer.
   const tooHigh = new Map<string, Limit>()
   const agreed = new Map<string, Limit>()
-  const settled = () =>
-    plain.filter((c) => !tooHigh.has(c.code)).map((c) => (agreed.has(c.code) ? { ...c, locked: true } : ch.quotes[c.code] && !c.locked ? { ...c, price: start.get(c.code)!, only: undefined } : c))
-  for (const code of Object.keys(ch.quotes)) {
+  const turn = Object.keys(ch.quotes)
+  const later = (code: string, now: number) => turn.indexOf(code) > now && (!base.has(code) || !!ch.quotes[code]!.back)
+  const settled = (now = turn.length) =>
+    plain.filter((c) => !tooHigh.has(c.code) && !later(c.code, now)).map((c) => (agreed.has(c.code) ? { ...c, locked: true } : ch.quotes[c.code] && !c.locked ? { ...c, price: start.get(c.code)!, only: undefined } : c))
+  for (const [now, code] of turn.entries()) {
     const c = plain.find((x) => x.code === code)
     if (!c || c.locked) continue
-    const l = limitOn(settled(), code, c.only!)
+    const l = limitOn(settled(now), code, c.only!)
     if (c.price > l.shown || c.only! > c.max) tooHigh.set(code, l)
     else agreed.set(code, l)
   }
@@ -362,7 +370,8 @@ export function act(ch: Choices, actions: Action[], file: ForecastFile): { next:
       return { ...c, asked: { about: 'videos', code, total, plan: inPlan } }
     }
     const videos = said ?? (each ? Math.max(1, Math.min(inPlan, allowed)) : 1)
-    const set = (n: number): Choices => ({ ...c, removed: without(c.removed, code), quotes: { ...dropQuote(code), [code]: { total, videos: n } } })
+    const back = c.removed.includes(code) || !!c.quotes[code]?.back
+    const set = (n: number): Choices => ({ ...c, removed: without(c.removed, code), quotes: { ...dropQuote(code), [code]: { total, videos: n, ...(back ? { back } : {}) } } })
     notes.push({ say: 'quote', code, total, videos })
     return set(videos)
   }

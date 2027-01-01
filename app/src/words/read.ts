@@ -58,7 +58,7 @@ const LOCK = /\b(?:keep|lock|must have|insist|rakho|rakhna|rakh|pakka|stays?)\b/
 const ADD = /\b(?:add|include|put in|put|use|take|daal\w*|bring|wapas|want|lao|le lo)\b/i
 const QUOTE = /\b(?:says?|saying|said|asks?|asking|asked|quot\w+|wants?|final|last|bola|bol(?:a|i|e)?|bol (?:raha|rahi|rahe)|maang\w*|charg\w+|includes?|agreed?|settled?|offer\w*|deal|will do)\b/i
 const SWAP = /\b(?:swap|replace|change|badlo|badal\w*|instead of|jagah)\b/i
-const NOT = /\b(?:don'?t|do not|dont|never|mat|nahi|not|no need to|nah)\b/i
+const NOT = /\b(?:don'?t|do not|dont|never|mat|nahi|not|no need to|nah|can'?t|cannot|won'?t|(?:should|would|could)n'?t)\b/i
 const FEWER = /\b(?:fewer|less|kam) (?:people|creators|log|names)\b|\bmake it smaller\b|\b(?:only|just|sirf|max\w*|at most)\s+(\d|three|four|five|six|seven|eight)\s+(?:people|creators|names|log)\b/i
 const SURE = /\bhow sure\b|\bsure (?:are|about)\b|\bconfident\b|\bpakka hai\b|\bkitna sure\b|\bguarantee\b/i
 const ODD = /\b(?:is (?:she|he|this|it)|are they)\b.*\b(?:fake|real|genuine)\b|\bnumbers? (?:look|seem)|\bfake\b|\bgenuine\b/i
@@ -93,10 +93,10 @@ function nameThem(t: string, ctx: Context): string {
     if (before || !(ctx.exists?.(code(n)) ?? near.has(code(n)))) return (listed = false), all
     if (/\b(?:creators?|c)\s*(?:no\.?|number|_|-|#)?\s*0*$/i.test(left) || /#\s*$/.test(left)) return (listed = true), all
     const follows = listed && /\d\s*(?:,|and|aur|&|or)\s*$/i.test(left)
-    const verb = /\b(?:drop|remove|keep|lock|add|use|swap|replace|hatao|hata|rakho|not|touch|pick(?:ed)?|choose|chose|include|put|take|bring|is|for|with|aur|and|actually|can|if|ok|but|bola)\s*$/i.test(left)
+    const verb = /\b(?:drop|remove|keep|lock|add|use|swap|replace|hatao|hata|rakho|not|touch|pick(?:ed)?|choose|chose|include|put|take|bring|is|for|with|aur|and|actually|can|if|ok|but|bola|of)\s*$/i.test(left)
     const speaks = /^\s*(?:ne|ko|ka|ki|ke|wants?|says?|said|now|asks?|asking|asked|agreed?|quot\w+|will|and \d+ (?:both|want)|wapas|back|hata\w*|for|flops?|fails?)\b/i.test(right)
-    const swapTo = SWAP.test(left) && /\b(?:for|with|to|se)\s*$/i.test(left)
-    const ok = follows || speaks || swapTo || (near.has(code(n)) && (verb || left.trim() === '')) || (verb && !/\b(?:for|with|is|and|aur|ok|can|but)\s*$/i.test(left)) || (/\b(?:settled|agreed)\b/i.test(left) && /\bwith\s*$/i.test(left))
+    const swapTo = SWAP.test(left) && /\b(?:for|with|to|se|of)\s*$/i.test(left)
+    const ok = follows || speaks || swapTo || (near.has(code(n)) && (verb || left.trim() === '')) || (verb && !/\b(?:for|with|is|and|aur|ok|can|but|of)\s*$/i.test(left)) || (/\b(?:settled|agreed)\b/i.test(left) && /\bwith\s*$/i.test(left))
     listed = ok
     return ok ? `Creator ${n}` : all
   })
@@ -109,7 +109,7 @@ const onlyNames = (t: string) => named(t) && !/[a-z]{3,}/i.test(t.replace(/\bcre
 function parts(t: string): string[] {
   const out: string[] = []
   const joined = t.replace(/\b(crores?|cr|lakhs?|lacs?|l)\s+(?:and|aur)\s+(?=[\d.]+\s*(?:lakhs?|lacs?|k\b|thousand|hazaa?r))/gi, '$1 ')
-  for (const clause of joined.split(/(?<!\d),|,(?!\d)|[;\n?!:]|\.(?!\d)|\b(?:and then|and also|then|phir|but|lekin|magar)\b/i)) {
+  for (const clause of joined.split(/(?<!\d),|,(?!\d)|[;\n?!:]|\.(?!\d)|(?<!\bwhy\s+)(?=\bnot\s+creators?\s*\d)|\b(?:and then|and also|then|phir|but|lekin|magar)\b/i)) {
     for (const [i, piece] of clause.split(/\b(?:and|aur)\b(?!\s*(?:a\s+)?half\b)/i).entries()) {
       const p = piece.trim()
       if (!p) continue
@@ -130,6 +130,16 @@ export function read(text: string, ctx: Context): Action[] {
   const answer = ctx.asked && answered(said, ctx.asked)
   if (answer) return answer
   const t = nameThem(said, ctx)
+    // Only the new number counts: "from 10 lakh to 12 lakh", "1.2 lakh, not 1.5 lakh".
+    .replace(/\bfrom\s+₹?\s*[\d.,]+\s*(?:lakhs?|lacs?|l|k|crores?|cr|thousand)?\s+(?=to\s+₹?\s*\d)/gi, '')
+    .replace(/(\d\s*(?:lakhs?|lacs?|l|k)?)\s*,?\s*not\s+₹?\s*[\d.,]+\s*(?:lakhs?|lacs?|l|k|thousand)?\b/gi, '$1')
+  // Rules we do not have, and sentences that say who stays, not who goes. Better to ask than to do the opposite.
+  if (/\b(?:all|every\s?one|everybody|sab)\b.*\b(?:but|except)\b/i.test(t)) return [{ do: 'cannot', why: 'unknown' }]
+  if (amounts(t).length && !named(t) && /\b(?:per|each|every|har)\s+(?:creator|person)\b|\balready\s+spent\b/i.test(t)) return [{ do: 'cannot', why: 'unknown' }]
+  // A question about a step is not the step.
+  if (/^\s*(?:so\s+|ok\s+)?(?:should|shall|must)\s+(?:i|we)\b/i.test(t) && !amounts(t).length) {
+    return codes(t).length ? codes(t).map((code) => ({ do: ctx.plan.includes(code) ? 'why' : 'why_not', code })) : [{ do: 'explain', what: 'riskiest', code: null }]
+  }
 
   // A whole new goal, or a correction to it, in the middle of a plan.
   const fresh = readGoal(t, ctx.known)
@@ -149,6 +159,11 @@ export function read(text: string, ctx: Context): Action[] {
     if (/\b(?:i|we|maine|humne)\s+(?:\w+\s+)?(?:offer\w*|said|told|bola)\b|^\s*told\b/i.test(p) && !/\b(?:agreed?|settled?)\b/i.test(p)) {
       if (codes(p)[0]) last = codes(p)[0]!
       about = true
+      continue
+    }
+    const prev = out.at(-1)
+    if (/^not\s+creators?\s*\d/i.test(p) && !amounts(p).length && prev) {
+      for (const code of codes(p)) out.push({ do: prev.do === 'remove' ? 'lock' : 'remove', code })
       continue
     }
     const got = one(pending ? `${pending} ${p}` : p, { ...ctx, last }, about || named(p))
@@ -236,6 +251,8 @@ function one(t: string, ctx: Context, about: boolean): Action[] {
   const per = EACH.test(t) ? { each: true } : {}
   const quote = (code: string, i = 0): Action => ({ do: 'set_quote', code, total: (money[i] ?? money[0]!).rupees, videos, ...per })
 
+  if (not && /\b(?:undo|go back|revert)\b/i.test(t)) return [{ do: 'no' }]
+  if (/^\s*no\s+creator\s*\d/i.test(t)) return each('remove')
   // "Bring them back" means a person. "Go back" means the plan.
   if (/\bbring\b.*\bback\b|\bwapas\s+(?:la\w*|le|daal\w*|add)\b|\bput\b.*\bback\b/i.test(t)) {
     const back = codes(t)[0] ?? ctx.removed?.at(-1)
@@ -257,7 +274,7 @@ function one(t: string, ctx: Context, about: boolean): Action[] {
   // The opposite of what the verb says.
   if (not) {
     if (REMOVE.test(t) && person) return (people.length ? people : [person]).map((code) => ({ do: 'lock', code }))
-    if (/\b(?:more than|above|beyond|zyada)\b/i.test(t) && money.length && !people.length) return [{ do: 'set_budget', rupees: money[0]!.rupees }]
+    if (/\b(?:more than|above|beyond|over|zyada)\b/i.test(t) && money.length && !people.length) return [{ do: 'set_budget', rupees: money[0]!.rupees }]
     if (SWAP.test(t) || APPROVE.test(t) || /\bapprov\w*/i.test(t) || ((cut || raise || BUDGET.test(t)) && !people.length && !readAvoid(t).length)) return [{ do: 'no' }]
     if (named(t) && !money.length && (/^\s*not\b/i.test(t) || /\b(?:keep|lock|want|need|like|pasand|rakho|rakhna|add|use|include|chahiye|lena)\b/i.test(t))) return each('remove')
   }
@@ -285,6 +302,7 @@ function one(t: string, ctx: Context, about: boolean): Action[] {
   const deal = /\b(?:agreed?|settled?|deal)\b/i.test(t) && !not
   if (people.length && money.length) return people.flatMap((code, i) => [quote(code, i), ...(deal ? [{ do: 'lock', code } as Action] : [])])
   if (money.length && ctx.last && !/\bbudget\b/i.test(t) && (about || videos || deal || EACH.test(t) || (!cut && !raise && !SHOULD_BE.test(t)))) return [quote(ctx.last), ...(deal ? [{ do: 'lock', code: ctx.last } as Action] : [])]
+  if (money.length && /\b(?:no|not) more than\b|\bat most\b/i.test(t)) return [{ do: 'set_budget', rupees: money[0]!.rupees }]
   const odd = unclear(t)
   if (odd !== null && !videos && named(t) && QUOTE.test(t)) return [{ do: 'ask', about: 'quote', code: people[0]!, number: odd }]
   if (odd !== null && !videos && ctx.last && !/\bbudget\b/i.test(t) && (about || /\b(?:he|she|they|final|last|says?|asks?|asking|quot\w+|bola)\b/i.test(t)) && QUOTE.test(t)) return [{ do: 'ask', about: 'quote', code: ctx.last, number: odd }]
