@@ -1,0 +1,31 @@
+{
+  "written": "2027-01-01, before any model saw the YouNiverse files",
+  "seed": 2027,
+  "history_from": "2017-01-01",
+  "train_until": "2019-06-09",
+  "tune": ["2019-06-10", "2019-08-04"],
+  "tune_range_fit": ["2019-06-10", "2019-07-07"],
+  "tune_range_check": ["2019-07-08", "2019-08-04"],
+  "final_test": ["2019-08-05", "2019-09-29"],
+  "plan_dates": ["2019-08-05", "2019-08-12", "2019-08-19", "2019-08-26", "2019-09-02"],
+  "unseen_creators_share": 0.1,
+  "history_gap_days": 7,
+  "result_age_days": 30,
+  "who_is_in": {
+    "videos_since_history_from": 40,
+    "months_covered": 12,
+    "videos_in_last_180_days": 5,
+    "counted_until": "2019-08-04",
+    "categories_out": ["Music", "News & Politics", "Film and Animation"]
+  },
+  "baselines": ["average of the last 5", "average of the last 10"],
+  "measures": [
+    "Miss on later videos, weighted by views, against both averages, with 95% intervals by creator, for known and unseen creators",
+    "Share of results inside the 80% range. Target 75% to 85%",
+    "Real views bought by plans of 4 to 8 creators on the five plan dates, two price rules, against the most followed and both averages per rupee",
+    "The same with each agent taken out, one at a time",
+    "Views per rupee of creators under their limit against those over it"
+  ],
+  "a_win": "Claimed only when the whole interval is above zero",
+  "final_test_opened": "Once, after every setting is frozen"
+}
