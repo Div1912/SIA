@@ -1,0 +1,4144 @@
+{
+ "version": 1,
+ "mode": "sample",
+ "note": "INVENTED numbers for building the app. Not real creators and not results.",
+ "today": "2019-08-05",
+ "haircut": 0.85,
+ "correlation": 0,
+ "topics": [
+  {
+   "id": "skincare",
+   "name": "skincare",
+   "growth": 0.14,
+   "low": -0.01,
+   "high": 0.32,
+   "proven": false
+  },
+  {
+   "id": "makeup",
+   "name": "makeup",
+   "growth": 0.03,
+   "low": -0.12,
+   "high": 0.21,
+   "proven": false
+  },
+  {
+   "id": "student",
+   "name": "student life",
+   "growth": 0.06,
+   "low": -0.09,
+   "high": 0.24,
+   "proven": false
+  },
+  {
+   "id": "fitness",
+   "name": "fitness",
+   "growth": 0.11,
+   "low": -0.04,
+   "high": 0.29,
+   "proven": false
+  },
+  {
+   "id": "food",
+   "name": "food",
+   "growth": 0.02,
+   "low": -0.13,
+   "high": 0.2,
+   "proven": false
+  },
+  {
+   "id": "coffee",
+   "name": "coffee",
+   "growth": 0.12,
+   "low": -0.03,
+   "high": 0.3,
+   "proven": false
+  },
+  {
+   "id": "tech",
+   "name": "phones and gadgets",
+   "growth": -0.04,
+   "low": -0.19,
+   "high": 0.14,
+   "proven": false
+  },
+  {
+   "id": "gaming",
+   "name": "gaming",
+   "growth": 0.08,
+   "low": -0.07,
+   "high": 0.26,
+   "proven": false
+  },
+  {
+   "id": "money",
+   "name": "money",
+   "growth": 0.05,
+   "low": -0.1,
+   "high": 0.23,
+   "proven": false
+  },
+  {
+   "id": "travel",
+   "name": "travel",
+   "growth": -0.09,
+   "low": -0.24,
+   "high": 0.09,
+   "proven": false
+  },
+  {
+   "id": "fashion",
+   "name": "fashion",
+   "growth": 0.01,
+   "low": -0.14,
+   "high": 0.19,
+   "proven": false
+  },
+  {
+   "id": "home",
+   "name": "home and decor",
+   "growth": 0,
+   "low": -0.15,
+   "high": 0.18,
+   "proven": false
+  },
+  {
+   "id": "fairness",
+   "name": "fairness products",
+   "growth": -0.12,
+   "low": -0.27,
+   "high": 0.06,
+   "proven": false
+  },
+  {
+   "id": "betting",
+   "name": "betting",
+   "growth": -0.02,
+   "low": -0.17,
+   "high": 0.16,
+   "proven": false
+  }
+ ],
+ "creators": [
+  {
+   "code": "C001",
+   "followers": 1200000,
+   "topics": {
+    "makeup": 0.71,
+    "skincare": 0.2
+   },
+   "usualViews": 260000,
+   "forecasts": [
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 28,
+     "liftOnUsual": 0.85,
+     "low": 140000,
+     "middle": 220000,
+     "high": 360000,
+     "expected": 240000,
+     "expectedNoTrend": 240000
+    },
+    {
+     "topic": "makeup",
+     "kind": "vlog",
+     "videos": 16,
+     "liftOnUsual": 1.02,
+     "low": 170000,
+     "middle": 270000,
+     "high": 440000,
+     "expected": 290000,
+     "expectedNoTrend": 290000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 8,
+     "liftOnUsual": 0.97,
+     "low": 150000,
+     "middle": 250000,
+     "high": 410000,
+     "expected": 280000,
+     "expectedNoTrend": 270000
+    },
+    {
+     "topic": "skincare",
+     "kind": "review",
+     "videos": 3,
+     "liftOnUsual": 1.08,
+     "low": 150000,
+     "middle": 280000,
+     "high": 540000,
+     "expected": 330000,
+     "expectedNoTrend": 320000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 165000
+  },
+  {
+   "code": "C002",
+   "followers": 120000,
+   "topics": {
+    "home": 0.63,
+    "food": 0.26
+   },
+   "usualViews": 31000,
+   "forecasts": [
+    {
+     "topic": "home",
+     "kind": "any",
+     "videos": 25,
+     "liftOnUsual": 1.21,
+     "low": 20000,
+     "middle": 37000,
+     "high": 68000,
+     "expected": 41000,
+     "expectedNoTrend": 41000
+    },
+    {
+     "topic": "home",
+     "kind": "vlog",
+     "videos": 10,
+     "liftOnUsual": 1.17,
+     "low": 20000,
+     "middle": 36000,
+     "high": 66000,
+     "expected": 40000,
+     "expectedNoTrend": 40000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 1.09,
+     "low": 19000,
+     "middle": 34000,
+     "high": 62000,
+     "expected": 38000,
+     "expectedNoTrend": 38000
+    },
+    {
+     "topic": "food",
+     "kind": "review",
+     "videos": 3,
+     "liftOnUsual": 1.28,
+     "low": 18000,
+     "middle": 40000,
+     "high": 90000,
+     "expected": 49000,
+     "expectedNoTrend": 49000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 29000
+  },
+  {
+   "code": "C003",
+   "followers": 88000,
+   "topics": {
+    "student": 0.52,
+    "skincare": 0.34
+   },
+   "usualViews": 150000,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 21,
+     "liftOnUsual": 1.15,
+     "low": 80000,
+     "middle": 170000,
+     "high": 360000,
+     "expected": 210000,
+     "expectedNoTrend": 200000
+    },
+    {
+     "topic": "student",
+     "kind": "haul",
+     "videos": 8,
+     "liftOnUsual": 1.08,
+     "low": 75000,
+     "middle": 160000,
+     "high": 340000,
+     "expected": 190000,
+     "expectedNoTrend": 190000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 14,
+     "liftOnUsual": 1.02,
+     "low": 70000,
+     "middle": 150000,
+     "high": 320000,
+     "expected": 190000,
+     "expectedNoTrend": 180000
+    },
+    {
+     "topic": "skincare",
+     "kind": "vlog",
+     "videos": 8,
+     "liftOnUsual": 1.32,
+     "low": 94000,
+     "middle": 200000,
+     "high": 430000,
+     "expected": 250000,
+     "expectedNoTrend": 240000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": true,
+    "proven": true,
+    "ratio": 1.6
+   },
+   "startPrice": 58000
+  },
+  {
+   "code": "C004",
+   "followers": 150000,
+   "topics": {
+    "tech": 0.59,
+    "gaming": 0.29
+   },
+   "usualViews": 110000,
+   "forecasts": [
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 24,
+     "liftOnUsual": 1.05,
+     "low": 41000,
+     "middle": 120000,
+     "high": 350000,
+     "expected": 170000,
+     "expectedNoTrend": 170000
+    },
+    {
+     "topic": "tech",
+     "kind": "review",
+     "videos": 8,
+     "liftOnUsual": 0.86,
+     "low": 32000,
+     "middle": 94000,
+     "high": 280000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 0.87,
+     "low": 33000,
+     "middle": 96000,
+     "high": 280000,
+     "expected": 140000,
+     "expectedNoTrend": 140000
+    },
+    {
+     "topic": "gaming",
+     "kind": "review",
+     "videos": 6,
+     "liftOnUsual": 1.69,
+     "low": 45000,
+     "middle": 190000,
+     "high": 810000,
+     "expected": 370000,
+     "expectedNoTrend": 360000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "check",
+    "note": "their last two videos jumped with no more likes than usual",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 87000
+  },
+  {
+   "code": "C005",
+   "followers": 1200000,
+   "topics": {
+    "gaming": 0.56,
+    "tech": 0.31
+   },
+   "usualViews": 110000,
+   "forecasts": [
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 22,
+     "liftOnUsual": 0.97,
+     "low": 54000,
+     "middle": 110000,
+     "high": 220000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "gaming",
+     "kind": "haul",
+     "videos": 14,
+     "liftOnUsual": 1.03,
+     "low": 54000,
+     "middle": 110000,
+     "high": 220000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 0.96,
+     "low": 54000,
+     "middle": 110000,
+     "high": 220000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "tech",
+     "kind": "review",
+     "videos": 3,
+     "liftOnUsual": 0.91,
+     "low": 38000,
+     "middle": 100000,
+     "high": 260000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 65000
+  },
+  {
+   "code": "C006",
+   "followers": 88000,
+   "topics": {
+    "student": 0.63,
+    "skincare": 0.26
+   },
+   "usualViews": 28000,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 25,
+     "liftOnUsual": 0.87,
+     "low": 13000,
+     "middle": 24000,
+     "high": 43000,
+     "expected": 27000,
+     "expectedNoTrend": 27000
+    },
+    {
+     "topic": "student",
+     "kind": "explainer",
+     "videos": 11,
+     "liftOnUsual": 1.09,
+     "low": 17000,
+     "middle": 31000,
+     "high": 56000,
+     "expected": 35000,
+     "expectedNoTrend": 34000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 1.02,
+     "low": 16000,
+     "middle": 29000,
+     "high": 52000,
+     "expected": 34000,
+     "expectedNoTrend": 32000
+    },
+    {
+     "topic": "skincare",
+     "kind": "tutorial",
+     "videos": 3,
+     "liftOnUsual": 0.89,
+     "low": 11000,
+     "middle": 25000,
+     "high": 55000,
+     "expected": 32000,
+     "expectedNoTrend": 30000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "thin",
+    "note": "they have posted only a few videos lately",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 15000
+  },
+  {
+   "code": "C007",
+   "followers": 890000,
+   "topics": {
+    "makeup": 0.84,
+    "skincare": 0.11
+   },
+   "usualViews": 360000,
+   "forecasts": [
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 34,
+     "liftOnUsual": 0.91,
+     "low": 190000,
+     "middle": 330000,
+     "high": 570000,
+     "expected": 360000,
+     "expectedNoTrend": 360000
+    },
+    {
+     "topic": "makeup",
+     "kind": "haul",
+     "videos": 10,
+     "liftOnUsual": 1.03,
+     "low": 210000,
+     "middle": 370000,
+     "high": 640000,
+     "expected": 410000,
+     "expectedNoTrend": 400000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 4,
+     "liftOnUsual": 1.06,
+     "low": 180000,
+     "middle": 380000,
+     "high": 790000,
+     "expected": 470000,
+     "expectedNoTrend": 450000
+    },
+    {
+     "topic": "skincare",
+     "kind": "tutorial",
+     "videos": 2,
+     "liftOnUsual": 1.2,
+     "low": 210000,
+     "middle": 430000,
+     "high": 900000,
+     "expected": 530000,
+     "expectedNoTrend": 510000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 285000
+  },
+  {
+   "code": "C008",
+   "followers": 83000,
+   "topics": {
+    "coffee": 0.59,
+    "food": 0.29
+   },
+   "usualViews": 48000,
+   "forecasts": [
+    {
+     "topic": "coffee",
+     "kind": "any",
+     "videos": 24,
+     "liftOnUsual": 0.94,
+     "low": 20000,
+     "middle": 45000,
+     "high": 100000,
+     "expected": 57000,
+     "expectedNoTrend": 55000
+    },
+    {
+     "topic": "coffee",
+     "kind": "vlog",
+     "videos": 7,
+     "liftOnUsual": 0.94,
+     "low": 15000,
+     "middle": 45000,
+     "high": 130000,
+     "expected": 67000,
+     "expectedNoTrend": 65000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 0.99,
+     "low": 21000,
+     "middle": 48000,
+     "high": 110000,
+     "expected": 59000,
+     "expectedNoTrend": 59000
+    },
+    {
+     "topic": "food",
+     "kind": "tutorial",
+     "videos": 6,
+     "liftOnUsual": 1.2,
+     "low": 19000,
+     "middle": 57000,
+     "high": 170000,
+     "expected": 82000,
+     "expectedNoTrend": 82000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 32000
+  },
+  {
+   "code": "C009",
+   "followers": 27000,
+   "topics": {
+    "money": 0.71,
+    "student": 0.2
+   },
+   "usualViews": 7300,
+   "forecasts": [
+    {
+     "topic": "money",
+     "kind": "any",
+     "videos": 28,
+     "liftOnUsual": 0.83,
+     "low": 2900,
+     "middle": 6000,
+     "high": 12000,
+     "expected": 7200,
+     "expectedNoTrend": 7000
+    },
+    {
+     "topic": "money",
+     "kind": "tutorial",
+     "videos": 5,
+     "liftOnUsual": 0.97,
+     "low": 2700,
+     "middle": 7100,
+     "high": 19000,
+     "expected": 9700,
+     "expectedNoTrend": 9500
+    },
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 8,
+     "liftOnUsual": 0.93,
+     "low": 3300,
+     "middle": 6800,
+     "high": 14000,
+     "expected": 8100,
+     "expectedNoTrend": 8000
+    },
+    {
+     "topic": "student",
+     "kind": "vlog",
+     "videos": 3,
+     "liftOnUsual": 1.06,
+     "low": 2900,
+     "middle": 7700,
+     "high": 21000,
+     "expected": 11000,
+     "expectedNoTrend": 10000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 6500
+  },
+  {
+   "code": "C010",
+   "followers": 83000,
+   "topics": {
+    "skincare": 0.54,
+    "makeup": 0.32
+   },
+   "usualViews": 45000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 22,
+     "liftOnUsual": 1.16,
+     "low": 18000,
+     "middle": 52000,
+     "high": 150000,
+     "expected": 76000,
+     "expectedNoTrend": 72000
+    },
+    {
+     "topic": "skincare",
+     "kind": "review",
+     "videos": 4,
+     "liftOnUsual": 0.76,
+     "low": 8400,
+     "middle": 34000,
+     "high": 140000,
+     "expected": 65000,
+     "expectedNoTrend": 62000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 13,
+     "liftOnUsual": 0.89,
+     "low": 14000,
+     "middle": 40000,
+     "high": 110000,
+     "expected": 56000,
+     "expectedNoTrend": 56000
+    },
+    {
+     "topic": "makeup",
+     "kind": "haul",
+     "videos": 7,
+     "liftOnUsual": 1.3,
+     "low": 14000,
+     "middle": 58000,
+     "high": 240000,
+     "expected": 110000,
+     "expectedNoTrend": 110000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 27000
+  },
+  {
+   "code": "C011",
+   "followers": 32000,
+   "topics": {
+    "fashion": 0.51,
+    "makeup": 0.34
+   },
+   "usualViews": 23000,
+   "forecasts": [
+    {
+     "topic": "fashion",
+     "kind": "any",
+     "videos": 20,
+     "liftOnUsual": 0.95,
+     "low": 11000,
+     "middle": 22000,
+     "high": 45000,
+     "expected": 26000,
+     "expectedNoTrend": 26000
+    },
+    {
+     "topic": "fashion",
+     "kind": "vlog",
+     "videos": 3,
+     "liftOnUsual": 1.16,
+     "low": 10000,
+     "middle": 27000,
+     "high": 71000,
+     "expected": 36000,
+     "expectedNoTrend": 36000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 14,
+     "liftOnUsual": 1.18,
+     "low": 13000,
+     "middle": 27000,
+     "high": 56000,
+     "expected": 32000,
+     "expectedNoTrend": 32000
+    },
+    {
+     "topic": "makeup",
+     "kind": "explainer",
+     "videos": 6,
+     "liftOnUsual": 0.98,
+     "low": 8300,
+     "middle": 22000,
+     "high": 58000,
+     "expected": 30000,
+     "expectedNoTrend": 29000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 29000
+  },
+  {
+   "code": "C012",
+   "followers": 140000,
+   "topics": {
+    "makeup": 0.53,
+    "skincare": 0.33
+   },
+   "usualViews": 200000,
+   "forecasts": [
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 21,
+     "liftOnUsual": 1.16,
+     "low": 100000,
+     "middle": 230000,
+     "high": 530000,
+     "expected": 290000,
+     "expectedNoTrend": 280000
+    },
+    {
+     "topic": "makeup",
+     "kind": "explainer",
+     "videos": 5,
+     "liftOnUsual": 0.75,
+     "low": 49000,
+     "middle": 150000,
+     "high": 460000,
+     "expected": 220000,
+     "expectedNoTrend": 220000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 13,
+     "liftOnUsual": 1.01,
+     "low": 87000,
+     "middle": 200000,
+     "high": 460000,
+     "expected": 260000,
+     "expectedNoTrend": 250000
+    },
+    {
+     "topic": "skincare",
+     "kind": "haul",
+     "videos": 7,
+     "liftOnUsual": 1.17,
+     "low": 75000,
+     "middle": 230000,
+     "high": 710000,
+     "expected": 350000,
+     "expectedNoTrend": 340000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": true,
+    "proven": true,
+    "ratio": 1.5
+   },
+   "startPrice": 155000
+  },
+  {
+   "code": "C013",
+   "followers": 26000,
+   "topics": {
+    "travel": 0.77,
+    "food": 0.16
+   },
+   "usualViews": 28000,
+   "forecasts": [
+    {
+     "topic": "travel",
+     "kind": "any",
+     "videos": 31,
+     "liftOnUsual": 0.94,
+     "low": 9100,
+     "middle": 26000,
+     "high": 74000,
+     "expected": 35000,
+     "expectedNoTrend": 36000
+    },
+    {
+     "topic": "travel",
+     "kind": "explainer",
+     "videos": 5,
+     "liftOnUsual": 1.4,
+     "low": 9500,
+     "middle": 39000,
+     "high": 160000,
+     "expected": 69000,
+     "expectedNoTrend": 72000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 0.82,
+     "low": 5600,
+     "middle": 23000,
+     "high": 94000,
+     "expected": 43000,
+     "expectedNoTrend": 42000
+    },
+    {
+     "topic": "food",
+     "kind": "explainer",
+     "videos": 3,
+     "liftOnUsual": 1.14,
+     "low": 7800,
+     "middle": 32000,
+     "high": 130000,
+     "expected": 59000,
+     "expectedNoTrend": 59000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 27000
+  },
+  {
+   "code": "C014",
+   "followers": 1000000,
+   "topics": {
+    "skincare": 0.81,
+    "makeup": 0.13
+   },
+   "usualViews": 450000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 32,
+     "liftOnUsual": 1.09,
+     "low": 220000,
+     "middle": 490000,
+     "high": 1100000,
+     "expected": 620000,
+     "expectedNoTrend": 600000
+    },
+    {
+     "topic": "skincare",
+     "kind": "review",
+     "videos": 12,
+     "liftOnUsual": 1.19,
+     "low": 240000,
+     "middle": 530000,
+     "high": 1200000,
+     "expected": 680000,
+     "expectedNoTrend": 650000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 5,
+     "liftOnUsual": 0.94,
+     "low": 140000,
+     "middle": 420000,
+     "high": 1200000,
+     "expected": 610000,
+     "expectedNoTrend": 600000
+    },
+    {
+     "topic": "makeup",
+     "kind": "haul",
+     "videos": 2,
+     "liftOnUsual": 1.5,
+     "low": 230000,
+     "middle": 680000,
+     "high": 2000000,
+     "expected": 980000,
+     "expectedNoTrend": 970000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 235000
+  },
+  {
+   "code": "C015",
+   "followers": 120000,
+   "topics": {
+    "coffee": 0.52,
+    "food": 0.34
+   },
+   "usualViews": 15000,
+   "forecasts": [
+    {
+     "topic": "coffee",
+     "kind": "any",
+     "videos": 21,
+     "liftOnUsual": 0.94,
+     "low": 7200,
+     "middle": 14000,
+     "high": 27000,
+     "expected": 17000,
+     "expectedNoTrend": 16000
+    },
+    {
+     "topic": "coffee",
+     "kind": "haul",
+     "videos": 7,
+     "liftOnUsual": 1.21,
+     "low": 7300,
+     "middle": 18000,
+     "high": 45000,
+     "expected": 24000,
+     "expectedNoTrend": 23000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 14,
+     "liftOnUsual": 1.13,
+     "low": 8700,
+     "middle": 17000,
+     "high": 33000,
+     "expected": 20000,
+     "expectedNoTrend": 20000
+    },
+    {
+     "topic": "food",
+     "kind": "tutorial",
+     "videos": 5,
+     "liftOnUsual": 1.12,
+     "low": 6900,
+     "middle": 17000,
+     "high": 42000,
+     "expected": 22000,
+     "expectedNoTrend": 22000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "check",
+    "note": "their last two videos jumped with no more likes than usual",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 18000
+  },
+  {
+   "code": "C016",
+   "followers": 170000,
+   "topics": {
+    "tech": 0.51,
+    "gaming": 0.34
+   },
+   "usualViews": 66000,
+   "forecasts": [
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 20,
+     "liftOnUsual": 1.05,
+     "low": 27000,
+     "middle": 69000,
+     "high": 170000,
+     "expected": 88000,
+     "expectedNoTrend": 89000
+    },
+    {
+     "topic": "tech",
+     "kind": "review",
+     "videos": 11,
+     "liftOnUsual": 0.76,
+     "low": 20000,
+     "middle": 50000,
+     "high": 130000,
+     "expected": 64000,
+     "expectedNoTrend": 65000
+    },
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 14,
+     "liftOnUsual": 1.01,
+     "low": 27000,
+     "middle": 67000,
+     "high": 170000,
+     "expected": 89000,
+     "expectedNoTrend": 87000
+    },
+    {
+     "topic": "gaming",
+     "kind": "review",
+     "videos": 5,
+     "liftOnUsual": 1.43,
+     "low": 27000,
+     "middle": 95000,
+     "high": 330000,
+     "expected": 160000,
+     "expectedNoTrend": 150000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 43000
+  },
+  {
+   "code": "C017",
+   "followers": 230000,
+   "topics": {
+    "student": 0.78,
+    "skincare": 0.15
+   },
+   "usualViews": 120000,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 31,
+     "liftOnUsual": 1.02,
+     "low": 71000,
+     "middle": 120000,
+     "high": 200000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "student",
+     "kind": "tutorial",
+     "videos": 8,
+     "liftOnUsual": 0.93,
+     "low": 65000,
+     "middle": 110000,
+     "high": 190000,
+     "expected": 120000,
+     "expectedNoTrend": 120000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 1.06,
+     "low": 64000,
+     "middle": 130000,
+     "high": 260000,
+     "expected": 160000,
+     "expectedNoTrend": 150000
+    },
+    {
+     "topic": "skincare",
+     "kind": "haul",
+     "videos": 2,
+     "liftOnUsual": 1.13,
+     "low": 69000,
+     "middle": 140000,
+     "high": 280000,
+     "expected": 170000,
+     "expectedNoTrend": 160000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 70000
+  },
+  {
+   "code": "C018",
+   "followers": 120000,
+   "topics": {
+    "fitness": 0.84,
+    "food": 0.11
+   },
+   "usualViews": 49000,
+   "forecasts": [
+    {
+     "topic": "fitness",
+     "kind": "any",
+     "videos": 34,
+     "liftOnUsual": 0.98,
+     "low": 25000,
+     "middle": 48000,
+     "high": 92000,
+     "expected": 57000,
+     "expectedNoTrend": 55000
+    },
+    {
+     "topic": "fitness",
+     "kind": "haul",
+     "videos": 13,
+     "liftOnUsual": 0.69,
+     "low": 18000,
+     "middle": 34000,
+     "high": 65000,
+     "expected": 40000,
+     "expectedNoTrend": 39000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 4,
+     "liftOnUsual": 0.88,
+     "low": 18000,
+     "middle": 43000,
+     "high": 100000,
+     "expected": 55000,
+     "expectedNoTrend": 54000
+    },
+    {
+     "topic": "food",
+     "kind": "vlog",
+     "videos": 2,
+     "liftOnUsual": 1.25,
+     "low": 25000,
+     "middle": 61000,
+     "high": 150000,
+     "expected": 78000,
+     "expectedNoTrend": 77000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 57000
+  },
+  {
+   "code": "C019",
+   "followers": 34000,
+   "topics": {
+    "gaming": 0.63,
+    "tech": 0.26
+   },
+   "usualViews": 45000,
+   "forecasts": [
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 25,
+     "liftOnUsual": 1.18,
+     "low": 21000,
+     "middle": 53000,
+     "high": 130000,
+     "expected": 70000,
+     "expectedNoTrend": 68000
+    },
+    {
+     "topic": "gaming",
+     "kind": "review",
+     "videos": 7,
+     "liftOnUsual": 1.07,
+     "low": 14000,
+     "middle": 48000,
+     "high": 160000,
+     "expected": 78000,
+     "expectedNoTrend": 76000
+    },
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 1,
+     "low": 18000,
+     "middle": 45000,
+     "high": 110000,
+     "expected": 57000,
+     "expectedNoTrend": 58000
+    },
+    {
+     "topic": "tech",
+     "kind": "haul",
+     "videos": 4,
+     "liftOnUsual": 0.96,
+     "low": 13000,
+     "middle": 43000,
+     "high": 150000,
+     "expected": 67000,
+     "expectedNoTrend": 68000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "thin",
+    "note": "they have posted only a few videos lately",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 29000
+  },
+  {
+   "code": "C020",
+   "followers": 30000,
+   "topics": {
+    "fitness": 0.54,
+    "food": 0.32
+   },
+   "usualViews": 11000,
+   "forecasts": [
+    {
+     "topic": "fitness",
+     "kind": "any",
+     "videos": 22,
+     "liftOnUsual": 0.85,
+     "low": 4900,
+     "middle": 9300,
+     "high": 18000,
+     "expected": 11000,
+     "expectedNoTrend": 11000
+    },
+    {
+     "topic": "fitness",
+     "kind": "vlog",
+     "videos": 6,
+     "liftOnUsual": 0.74,
+     "low": 3500,
+     "middle": 8200,
+     "high": 19000,
+     "expected": 11000,
+     "expectedNoTrend": 10000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 13,
+     "liftOnUsual": 0.84,
+     "low": 4900,
+     "middle": 9200,
+     "high": 17000,
+     "expected": 10000,
+     "expectedNoTrend": 10000
+    },
+    {
+     "topic": "food",
+     "kind": "tutorial",
+     "videos": 6,
+     "liftOnUsual": 1.12,
+     "low": 5100,
+     "middle": 12000,
+     "high": 28000,
+     "expected": 15000,
+     "expectedNoTrend": 15000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 16500
+  },
+  {
+   "code": "C021",
+   "followers": 22000,
+   "topics": {
+    "makeup": 0.84,
+    "skincare": 0.11
+   },
+   "usualViews": 33000,
+   "forecasts": [
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 34,
+     "liftOnUsual": 0.85,
+     "low": 12000,
+     "middle": 28000,
+     "high": 63000,
+     "expected": 35000,
+     "expectedNoTrend": 34000
+    },
+    {
+     "topic": "makeup",
+     "kind": "tutorial",
+     "videos": 9,
+     "liftOnUsual": 1.07,
+     "low": 15000,
+     "middle": 35000,
+     "high": 79000,
+     "expected": 43000,
+     "expectedNoTrend": 43000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 4,
+     "liftOnUsual": 1.01,
+     "low": 11000,
+     "middle": 33000,
+     "high": 99000,
+     "expected": 50000,
+     "expectedNoTrend": 48000
+    },
+    {
+     "topic": "skincare",
+     "kind": "explainer",
+     "videos": 3,
+     "liftOnUsual": 0.96,
+     "low": 11000,
+     "middle": 32000,
+     "high": 96000,
+     "expected": 49000,
+     "expectedNoTrend": 46000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": true,
+    "proven": true,
+    "ratio": 2
+   },
+   "startPrice": 30000
+  },
+  {
+   "code": "C022",
+   "followers": 220000,
+   "topics": {
+    "money": 0.6,
+    "student": 0.28
+   },
+   "usualViews": 61000,
+   "forecasts": [
+    {
+     "topic": "money",
+     "kind": "any",
+     "videos": 24,
+     "liftOnUsual": 0.92,
+     "low": 26000,
+     "middle": 56000,
+     "high": 120000,
+     "expected": 69000,
+     "expectedNoTrend": 68000
+    },
+    {
+     "topic": "money",
+     "kind": "haul",
+     "videos": 6,
+     "liftOnUsual": 1.06,
+     "low": 23000,
+     "middle": 65000,
+     "high": 190000,
+     "expected": 93000,
+     "expectedNoTrend": 92000
+    },
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 11,
+     "liftOnUsual": 0.99,
+     "low": 27000,
+     "middle": 60000,
+     "high": 130000,
+     "expected": 74000,
+     "expectedNoTrend": 72000
+    },
+    {
+     "topic": "student",
+     "kind": "explainer",
+     "videos": 7,
+     "liftOnUsual": 0.84,
+     "low": 18000,
+     "middle": 51000,
+     "high": 150000,
+     "expected": 73000,
+     "expectedNoTrend": 72000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 66000
+  },
+  {
+   "code": "C023",
+   "followers": 150000,
+   "topics": {
+    "skincare": 0.68,
+    "makeup": 0.22
+   },
+   "usualViews": 46000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 27,
+     "liftOnUsual": 0.98,
+     "low": 28000,
+     "middle": 45000,
+     "high": 73000,
+     "expected": 51000,
+     "expectedNoTrend": 48000
+    },
+    {
+     "topic": "skincare",
+     "kind": "haul",
+     "videos": 9,
+     "liftOnUsual": 0.78,
+     "low": 22000,
+     "middle": 36000,
+     "high": 58000,
+     "expected": 40000,
+     "expectedNoTrend": 39000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 9,
+     "liftOnUsual": 1.21,
+     "low": 35000,
+     "middle": 56000,
+     "high": 90000,
+     "expected": 61000,
+     "expectedNoTrend": 60000
+    },
+    {
+     "topic": "makeup",
+     "kind": "review",
+     "videos": 5,
+     "liftOnUsual": 1.46,
+     "low": 35000,
+     "middle": 67000,
+     "high": 130000,
+     "expected": 77000,
+     "expectedNoTrend": 76000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 31000
+  },
+  {
+   "code": "C024",
+   "followers": 120000,
+   "topics": {
+    "makeup": 0.79,
+    "skincare": 0.15
+   },
+   "usualViews": 54000,
+   "forecasts": [
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 32,
+     "liftOnUsual": 1.02,
+     "low": 32000,
+     "middle": 55000,
+     "high": 96000,
+     "expected": 61000,
+     "expectedNoTrend": 60000
+    },
+    {
+     "topic": "makeup",
+     "kind": "vlog",
+     "videos": 15,
+     "liftOnUsual": 0.89,
+     "low": 28000,
+     "middle": 48000,
+     "high": 84000,
+     "expected": 53000,
+     "expectedNoTrend": 53000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 0.9,
+     "low": 23000,
+     "middle": 49000,
+     "high": 100000,
+     "expected": 61000,
+     "expectedNoTrend": 58000
+    },
+    {
+     "topic": "skincare",
+     "kind": "explainer",
+     "videos": 2,
+     "liftOnUsual": 1.19,
+     "low": 30000,
+     "middle": 64000,
+     "high": 140000,
+     "expected": 80000,
+     "expectedNoTrend": 76000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 23000
+  },
+  {
+   "code": "C025",
+   "followers": 130000,
+   "topics": {
+    "skincare": 0.66,
+    "makeup": 0.24
+   },
+   "usualViews": 80000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 26,
+     "liftOnUsual": 1.03,
+     "low": 46000,
+     "middle": 82000,
+     "high": 150000,
+     "expected": 95000,
+     "expectedNoTrend": 91000
+    },
+    {
+     "topic": "skincare",
+     "kind": "vlog",
+     "videos": 11,
+     "liftOnUsual": 1.08,
+     "low": 48000,
+     "middle": 87000,
+     "high": 160000,
+     "expected": 100000,
+     "expectedNoTrend": 97000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 0.79,
+     "low": 35000,
+     "middle": 63000,
+     "high": 110000,
+     "expected": 71000,
+     "expectedNoTrend": 70000
+    },
+    {
+     "topic": "makeup",
+     "kind": "haul",
+     "videos": 5,
+     "liftOnUsual": 0.84,
+     "low": 30000,
+     "middle": 67000,
+     "high": 150000,
+     "expected": 82000,
+     "expectedNoTrend": 81000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 47000
+  },
+  {
+   "code": "C026",
+   "followers": 800000,
+   "topics": {
+    "skincare": 0.76,
+    "makeup": 0.17
+   },
+   "usualViews": 190000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 30,
+     "liftOnUsual": 0.91,
+     "low": 71000,
+     "middle": 170000,
+     "high": 410000,
+     "expected": 220000,
+     "expectedNoTrend": 210000
+    },
+    {
+     "topic": "skincare",
+     "kind": "explainer",
+     "videos": 5,
+     "liftOnUsual": 1.2,
+     "low": 71000,
+     "middle": 230000,
+     "high": 740000,
+     "expected": 370000,
+     "expectedNoTrend": 350000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 7,
+     "liftOnUsual": 1.05,
+     "low": 62000,
+     "middle": 200000,
+     "high": 650000,
+     "expected": 310000,
+     "expectedNoTrend": 300000
+    },
+    {
+     "topic": "makeup",
+     "kind": "haul",
+     "videos": 2,
+     "liftOnUsual": 0.78,
+     "low": 46000,
+     "middle": 150000,
+     "high": 480000,
+     "expected": 230000,
+     "expectedNoTrend": 230000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "check",
+    "note": "their last two videos jumped with no more likes than usual",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 61000
+  },
+  {
+   "code": "C027",
+   "followers": 70000,
+   "topics": {
+    "fitness": 0.8,
+    "food": 0.14
+   },
+   "usualViews": 87000,
+   "forecasts": [
+    {
+     "topic": "fitness",
+     "kind": "any",
+     "videos": 32,
+     "liftOnUsual": 0.95,
+     "low": 45000,
+     "middle": 83000,
+     "high": 150000,
+     "expected": 96000,
+     "expectedNoTrend": 93000
+    },
+    {
+     "topic": "fitness",
+     "kind": "vlog",
+     "videos": 17,
+     "liftOnUsual": 1.4,
+     "low": 65000,
+     "middle": 120000,
+     "high": 220000,
+     "expected": 140000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 0.74,
+     "low": 28000,
+     "middle": 64000,
+     "high": 150000,
+     "expected": 79000,
+     "expectedNoTrend": 79000
+    },
+    {
+     "topic": "food",
+     "kind": "review",
+     "videos": 2,
+     "liftOnUsual": 1.34,
+     "low": 53000,
+     "middle": 120000,
+     "high": 270000,
+     "expected": 150000,
+     "expectedNoTrend": 150000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 48000
+  },
+  {
+   "code": "C028",
+   "followers": 430000,
+   "topics": {
+    "fitness": 0.59,
+    "food": 0.29
+   },
+   "usualViews": 69000,
+   "forecasts": [
+    {
+     "topic": "fitness",
+     "kind": "any",
+     "videos": 24,
+     "liftOnUsual": 0.89,
+     "low": 37000,
+     "middle": 62000,
+     "high": 100000,
+     "expected": 70000,
+     "expectedNoTrend": 67000
+    },
+    {
+     "topic": "fitness",
+     "kind": "vlog",
+     "videos": 15,
+     "liftOnUsual": 1.12,
+     "low": 46000,
+     "middle": 77000,
+     "high": 130000,
+     "expected": 86000,
+     "expectedNoTrend": 83000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 1.04,
+     "low": 43000,
+     "middle": 72000,
+     "high": 120000,
+     "expected": 78000,
+     "expectedNoTrend": 78000
+    },
+    {
+     "topic": "food",
+     "kind": "review",
+     "videos": 3,
+     "liftOnUsual": 1.83,
+     "low": 65000,
+     "middle": 130000,
+     "high": 260000,
+     "expected": 150000,
+     "expectedNoTrend": 150000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 71000
+  },
+  {
+   "code": "C029",
+   "followers": 180000,
+   "topics": {
+    "gaming": 0.72,
+    "tech": 0.2
+   },
+   "usualViews": 110000,
+   "forecasts": [
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 29,
+     "liftOnUsual": 0.91,
+     "low": 39000,
+     "middle": 100000,
+     "high": 260000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "gaming",
+     "kind": "review",
+     "videos": 19,
+     "liftOnUsual": 1.99,
+     "low": 86000,
+     "middle": 220000,
+     "high": 560000,
+     "expected": 300000,
+     "expectedNoTrend": 290000
+    },
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 8,
+     "liftOnUsual": 0.84,
+     "low": 36000,
+     "middle": 92000,
+     "high": 240000,
+     "expected": 120000,
+     "expectedNoTrend": 120000
+    },
+    {
+     "topic": "tech",
+     "kind": "review",
+     "videos": 3,
+     "liftOnUsual": 0.93,
+     "low": 28000,
+     "middle": 100000,
+     "high": 360000,
+     "expected": 160000,
+     "expectedNoTrend": 160000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 100000
+  },
+  {
+   "code": "C030",
+   "followers": 31000,
+   "topics": {
+    "skincare": 0.72,
+    "makeup": 0.2
+   },
+   "usualViews": 51000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 29,
+     "liftOnUsual": 0.94,
+     "low": 22000,
+     "middle": 48000,
+     "high": 110000,
+     "expected": 61000,
+     "expectedNoTrend": 58000
+    },
+    {
+     "topic": "skincare",
+     "kind": "haul",
+     "videos": 9,
+     "liftOnUsual": 0.97,
+     "low": 22000,
+     "middle": 49000,
+     "high": 110000,
+     "expected": 62000,
+     "expectedNoTrend": 59000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 8,
+     "liftOnUsual": 0.91,
+     "low": 21000,
+     "middle": 46000,
+     "high": 100000,
+     "expected": 56000,
+     "expectedNoTrend": 56000
+    },
+    {
+     "topic": "makeup",
+     "kind": "review",
+     "videos": 4,
+     "liftOnUsual": 1.34,
+     "low": 23000,
+     "middle": 68000,
+     "high": 200000,
+     "expected": 98000,
+     "expectedNoTrend": 97000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": true,
+    "proven": true,
+    "ratio": 1.5
+   },
+   "startPrice": 37000
+  },
+  {
+   "code": "C031",
+   "followers": 23000,
+   "topics": {
+    "student": 0.56,
+    "skincare": 0.31
+   },
+   "usualViews": 8400,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 22,
+     "liftOnUsual": 0.89,
+     "low": 4500,
+     "middle": 7500,
+     "high": 12000,
+     "expected": 8300,
+     "expectedNoTrend": 8100
+    },
+    {
+     "topic": "student",
+     "kind": "review",
+     "videos": 9,
+     "liftOnUsual": 0.77,
+     "low": 3900,
+     "middle": 6500,
+     "high": 11000,
+     "expected": 7200,
+     "expectedNoTrend": 7000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 0.9,
+     "low": 4600,
+     "middle": 7600,
+     "high": 13000,
+     "expected": 8600,
+     "expectedNoTrend": 8200
+    },
+    {
+     "topic": "skincare",
+     "kind": "tutorial",
+     "videos": 8,
+     "liftOnUsual": 1.15,
+     "low": 5900,
+     "middle": 9700,
+     "high": 16000,
+     "expected": 11000,
+     "expectedNoTrend": 10000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 5500
+  },
+  {
+   "code": "C032",
+   "followers": 320000,
+   "topics": {
+    "travel": 0.79,
+    "food": 0.15
+   },
+   "usualViews": 110000,
+   "forecasts": [
+    {
+     "topic": "travel",
+     "kind": "any",
+     "videos": 32,
+     "liftOnUsual": 0.9,
+     "low": 41000,
+     "middle": 99000,
+     "high": 240000,
+     "expected": 120000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "travel",
+     "kind": "haul",
+     "videos": 18,
+     "liftOnUsual": 0.91,
+     "low": 41000,
+     "middle": 100000,
+     "high": 240000,
+     "expected": 120000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 1.09,
+     "low": 36000,
+     "middle": 120000,
+     "high": 400000,
+     "expected": 190000,
+     "expectedNoTrend": 190000
+    },
+    {
+     "topic": "food",
+     "kind": "review",
+     "videos": 2,
+     "liftOnUsual": 1.05,
+     "low": 36000,
+     "middle": 120000,
+     "high": 400000,
+     "expected": 190000,
+     "expectedNoTrend": 190000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "thin",
+    "note": "they have posted only a few videos lately",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 52000
+  },
+  {
+   "code": "C033",
+   "followers": 130000,
+   "topics": {
+    "food": 0.62,
+    "coffee": 0.27
+   },
+   "usualViews": 42000,
+   "forecasts": [
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 25,
+     "liftOnUsual": 1.05,
+     "low": 27000,
+     "middle": 44000,
+     "high": 72000,
+     "expected": 48000,
+     "expectedNoTrend": 47000
+    },
+    {
+     "topic": "food",
+     "kind": "explainer",
+     "videos": 14,
+     "liftOnUsual": 1.35,
+     "low": 35000,
+     "middle": 57000,
+     "high": 93000,
+     "expected": 62000,
+     "expectedNoTrend": 61000
+    },
+    {
+     "topic": "coffee",
+     "kind": "any",
+     "videos": 11,
+     "liftOnUsual": 1.01,
+     "low": 26000,
+     "middle": 42000,
+     "high": 68000,
+     "expected": 47000,
+     "expectedNoTrend": 45000
+    },
+    {
+     "topic": "coffee",
+     "kind": "review",
+     "videos": 4,
+     "liftOnUsual": 0.96,
+     "low": 21000,
+     "middle": 40000,
+     "high": 77000,
+     "expected": 47000,
+     "expectedNoTrend": 46000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 48000
+  },
+  {
+   "code": "C034",
+   "followers": 940000,
+   "topics": {
+    "skincare": 0.79,
+    "makeup": 0.15
+   },
+   "usualViews": 280000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 32,
+     "liftOnUsual": 0.97,
+     "low": 150000,
+     "middle": 270000,
+     "high": 470000,
+     "expected": 310000,
+     "expectedNoTrend": 300000
+    },
+    {
+     "topic": "skincare",
+     "kind": "explainer",
+     "videos": 9,
+     "liftOnUsual": 1.12,
+     "low": 180000,
+     "middle": 310000,
+     "high": 540000,
+     "expected": 360000,
+     "expectedNoTrend": 340000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 1.05,
+     "low": 140000,
+     "middle": 290000,
+     "high": 620000,
+     "expected": 350000,
+     "expectedNoTrend": 340000
+    },
+    {
+     "topic": "makeup",
+     "kind": "haul",
+     "videos": 2,
+     "liftOnUsual": 1.28,
+     "low": 170000,
+     "middle": 360000,
+     "high": 760000,
+     "expected": 430000,
+     "expectedNoTrend": 430000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 210000
+  },
+  {
+   "code": "C035",
+   "followers": 320000,
+   "topics": {
+    "student": 0.66,
+    "skincare": 0.24
+   },
+   "usualViews": 150000,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 26,
+     "liftOnUsual": 0.89,
+     "low": 69000,
+     "middle": 130000,
+     "high": 250000,
+     "expected": 150000,
+     "expectedNoTrend": 150000
+    },
+    {
+     "topic": "student",
+     "kind": "review",
+     "videos": 11,
+     "liftOnUsual": 0.99,
+     "low": 79000,
+     "middle": 150000,
+     "high": 280000,
+     "expected": 170000,
+     "expectedNoTrend": 170000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 0.86,
+     "low": 69000,
+     "middle": 130000,
+     "high": 250000,
+     "expected": 150000,
+     "expectedNoTrend": 150000
+    },
+    {
+     "topic": "skincare",
+     "kind": "tutorial",
+     "videos": 6,
+     "liftOnUsual": 0.75,
+     "low": 46000,
+     "middle": 110000,
+     "high": 260000,
+     "expected": 140000,
+     "expectedNoTrend": 140000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 120000
+  },
+  {
+   "code": "C036",
+   "followers": 550000,
+   "topics": {
+    "money": 0.84,
+    "student": 0.11
+   },
+   "usualViews": 140000,
+   "forecasts": [
+    {
+     "topic": "money",
+     "kind": "any",
+     "videos": 34,
+     "liftOnUsual": 0.84,
+     "low": 44000,
+     "middle": 120000,
+     "high": 330000,
+     "expected": 170000,
+     "expectedNoTrend": 160000
+    },
+    {
+     "topic": "money",
+     "kind": "tutorial",
+     "videos": 19,
+     "liftOnUsual": 0.83,
+     "low": 44000,
+     "middle": 120000,
+     "high": 330000,
+     "expected": 170000,
+     "expectedNoTrend": 160000
+    },
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 4,
+     "liftOnUsual": 1.08,
+     "low": 39000,
+     "middle": 150000,
+     "high": 580000,
+     "expected": 270000,
+     "expectedNoTrend": 260000
+    },
+    {
+     "topic": "student",
+     "kind": "explainer",
+     "videos": 2,
+     "liftOnUsual": 1.13,
+     "low": 42000,
+     "middle": 160000,
+     "high": 620000,
+     "expected": 280000,
+     "expectedNoTrend": 280000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 155000
+  },
+  {
+   "code": "C037",
+   "followers": 200000,
+   "topics": {
+    "student": 0.75,
+    "skincare": 0.17
+   },
+   "usualViews": 68000,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 30,
+     "liftOnUsual": 0.88,
+     "low": 24000,
+     "middle": 60000,
+     "high": 150000,
+     "expected": 78000,
+     "expectedNoTrend": 77000
+    },
+    {
+     "topic": "student",
+     "kind": "vlog",
+     "videos": 11,
+     "liftOnUsual": 0.86,
+     "low": 24000,
+     "middle": 58000,
+     "high": 140000,
+     "expected": 76000,
+     "expectedNoTrend": 74000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 7,
+     "liftOnUsual": 1.03,
+     "low": 21000,
+     "middle": 70000,
+     "high": 240000,
+     "expected": 110000,
+     "expectedNoTrend": 110000
+    },
+    {
+     "topic": "skincare",
+     "kind": "vlog",
+     "videos": 3,
+     "liftOnUsual": 1.43,
+     "low": 29000,
+     "middle": 97000,
+     "high": 330000,
+     "expected": 160000,
+     "expectedNoTrend": 150000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "check",
+    "note": "their last two videos jumped with no more likes than usual",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 78000
+  },
+  {
+   "code": "C038",
+   "followers": 120000,
+   "topics": {
+    "food": 0.85,
+    "coffee": 0.11
+   },
+   "usualViews": 45000,
+   "forecasts": [
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 34,
+     "liftOnUsual": 0.98,
+     "low": 19000,
+     "middle": 44000,
+     "high": 100000,
+     "expected": 55000,
+     "expectedNoTrend": 55000
+    },
+    {
+     "topic": "food",
+     "kind": "vlog",
+     "videos": 19,
+     "liftOnUsual": 1.17,
+     "low": 23000,
+     "middle": 53000,
+     "high": 120000,
+     "expected": 67000,
+     "expectedNoTrend": 66000
+    },
+    {
+     "topic": "coffee",
+     "kind": "any",
+     "videos": 4,
+     "liftOnUsual": 1.3,
+     "low": 19000,
+     "middle": 59000,
+     "high": 190000,
+     "expected": 92000,
+     "expectedNoTrend": 89000
+    },
+    {
+     "topic": "coffee",
+     "kind": "haul",
+     "videos": 2,
+     "liftOnUsual": 0.75,
+     "low": 11000,
+     "middle": 34000,
+     "high": 110000,
+     "expected": 53000,
+     "expectedNoTrend": 51000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 61000
+  },
+  {
+   "code": "C039",
+   "followers": 160000,
+   "topics": {
+    "student": 0.66,
+    "skincare": 0.24
+   },
+   "usualViews": 320000,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 26,
+     "liftOnUsual": 0.99,
+     "low": 120000,
+     "middle": 320000,
+     "high": 830000,
+     "expected": 430000,
+     "expectedNoTrend": 420000
+    },
+    {
+     "topic": "student",
+     "kind": "haul",
+     "videos": 7,
+     "liftOnUsual": 1.3,
+     "low": 120000,
+     "middle": 420000,
+     "high": 1500000,
+     "expected": 710000,
+     "expectedNoTrend": 700000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 1.18,
+     "low": 150000,
+     "middle": 380000,
+     "high": 990000,
+     "expected": 530000,
+     "expectedNoTrend": 500000
+    },
+    {
+     "topic": "skincare",
+     "kind": "explainer",
+     "videos": 5,
+     "liftOnUsual": 0.88,
+     "low": 77000,
+     "middle": 280000,
+     "high": 1000000,
+     "expected": 490000,
+     "expectedNoTrend": 470000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": true,
+    "proven": true,
+    "ratio": 1.5
+   },
+   "startPrice": 165000
+  },
+  {
+   "code": "C040",
+   "followers": 220000,
+   "topics": {
+    "fashion": 0.64,
+    "makeup": 0.25
+   },
+   "usualViews": 66000,
+   "forecasts": [
+    {
+     "topic": "fashion",
+     "kind": "any",
+     "videos": 26,
+     "liftOnUsual": 0.87,
+     "low": 23000,
+     "middle": 57000,
+     "high": 140000,
+     "expected": 74000,
+     "expectedNoTrend": 74000
+    },
+    {
+     "topic": "fashion",
+     "kind": "haul",
+     "videos": 9,
+     "liftOnUsual": 1.1,
+     "low": 29000,
+     "middle": 72000,
+     "high": 180000,
+     "expected": 93000,
+     "expectedNoTrend": 93000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 0.98,
+     "low": 26000,
+     "middle": 65000,
+     "high": 160000,
+     "expected": 85000,
+     "expectedNoTrend": 84000
+    },
+    {
+     "topic": "makeup",
+     "kind": "tutorial",
+     "videos": 5,
+     "liftOnUsual": 1.47,
+     "low": 28000,
+     "middle": 97000,
+     "high": 330000,
+     "expected": 160000,
+     "expectedNoTrend": 150000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 44000
+  },
+  {
+   "code": "C041",
+   "followers": 98000,
+   "topics": {
+    "skincare": 0.75,
+    "makeup": 0.17
+   },
+   "usualViews": 57000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 30,
+     "liftOnUsual": 1.05,
+     "low": 38000,
+     "middle": 60000,
+     "high": 95000,
+     "expected": 67000,
+     "expectedNoTrend": 64000
+    },
+    {
+     "topic": "skincare",
+     "kind": "haul",
+     "videos": 17,
+     "liftOnUsual": 1.82,
+     "low": 63000,
+     "middle": 100000,
+     "high": 160000,
+     "expected": 110000,
+     "expectedNoTrend": 110000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 7,
+     "liftOnUsual": 0.98,
+     "low": 30000,
+     "middle": 56000,
+     "high": 100000,
+     "expected": 64000,
+     "expectedNoTrend": 63000
+    },
+    {
+     "topic": "makeup",
+     "kind": "vlog",
+     "videos": 2,
+     "liftOnUsual": 0.9,
+     "low": 28000,
+     "middle": 52000,
+     "high": 97000,
+     "expected": 59000,
+     "expectedNoTrend": 59000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 35000
+  },
+  {
+   "code": "C042",
+   "followers": 26000,
+   "topics": {
+    "coffee": 0.55,
+    "food": 0.31
+   },
+   "usualViews": 26000,
+   "forecasts": [
+    {
+     "topic": "coffee",
+     "kind": "any",
+     "videos": 22,
+     "liftOnUsual": 1.23,
+     "low": 16000,
+     "middle": 32000,
+     "high": 64000,
+     "expected": 38000,
+     "expectedNoTrend": 37000
+    },
+    {
+     "topic": "coffee",
+     "kind": "vlog",
+     "videos": 4,
+     "liftOnUsual": 0.87,
+     "low": 9100,
+     "middle": 23000,
+     "high": 58000,
+     "expected": 31000,
+     "expectedNoTrend": 30000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 0.98,
+     "low": 13000,
+     "middle": 25000,
+     "high": 50000,
+     "expected": 29000,
+     "expectedNoTrend": 29000
+    },
+    {
+     "topic": "food",
+     "kind": "vlog",
+     "videos": 6,
+     "liftOnUsual": 0.97,
+     "low": 9800,
+     "middle": 25000,
+     "high": 64000,
+     "expected": 33000,
+     "expectedNoTrend": 33000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 32000
+  },
+  {
+   "code": "C043",
+   "followers": 65000,
+   "topics": {
+    "student": 0.59,
+    "skincare": 0.29
+   },
+   "usualViews": 18000,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 24,
+     "liftOnUsual": 1.11,
+     "low": 11000,
+     "middle": 20000,
+     "high": 36000,
+     "expected": 23000,
+     "expectedNoTrend": 22000
+    },
+    {
+     "topic": "student",
+     "kind": "explainer",
+     "videos": 13,
+     "liftOnUsual": 0.73,
+     "low": 7200,
+     "middle": 13000,
+     "high": 24000,
+     "expected": 15000,
+     "expectedNoTrend": 14000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 1.05,
+     "low": 10000,
+     "middle": 19000,
+     "high": 34000,
+     "expected": 22000,
+     "expectedNoTrend": 21000
+    },
+    {
+     "topic": "skincare",
+     "kind": "tutorial",
+     "videos": 3,
+     "liftOnUsual": 1.19,
+     "low": 9400,
+     "middle": 21000,
+     "high": 47000,
+     "expected": 27000,
+     "expectedNoTrend": 26000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 16000
+  },
+  {
+   "code": "C044",
+   "followers": 670000,
+   "topics": {
+    "skincare": 0.64,
+    "makeup": 0.25
+   },
+   "usualViews": 60000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 26,
+     "liftOnUsual": 0.81,
+     "low": 29000,
+     "middle": 48000,
+     "high": 80000,
+     "expected": 54000,
+     "expectedNoTrend": 52000
+    },
+    {
+     "topic": "skincare",
+     "kind": "haul",
+     "videos": 5,
+     "liftOnUsual": 0.65,
+     "low": 20000,
+     "middle": 39000,
+     "high": 77000,
+     "expected": 47000,
+     "expectedNoTrend": 45000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 0.94,
+     "low": 34000,
+     "middle": 57000,
+     "high": 95000,
+     "expected": 62000,
+     "expectedNoTrend": 62000
+    },
+    {
+     "topic": "makeup",
+     "kind": "vlog",
+     "videos": 2,
+     "liftOnUsual": 1.13,
+     "low": 34000,
+     "middle": 68000,
+     "high": 130000,
+     "expected": 79000,
+     "expectedNoTrend": 78000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 33000
+  },
+  {
+   "code": "C045",
+   "followers": 1000000,
+   "topics": {
+    "skincare": 0.55,
+    "makeup": 0.31
+   },
+   "usualViews": 170000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 22,
+     "liftOnUsual": 0.95,
+     "low": 82000,
+     "middle": 160000,
+     "high": 310000,
+     "expected": 190000,
+     "expectedNoTrend": 180000
+    },
+    {
+     "topic": "skincare",
+     "kind": "explainer",
+     "videos": 3,
+     "liftOnUsual": 2.19,
+     "low": 150000,
+     "middle": 370000,
+     "high": 920000,
+     "expected": 500000,
+     "expectedNoTrend": 480000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 1.02,
+     "low": 87000,
+     "middle": 170000,
+     "high": 330000,
+     "expected": 200000,
+     "expectedNoTrend": 200000
+    },
+    {
+     "topic": "makeup",
+     "kind": "explainer",
+     "videos": 7,
+     "liftOnUsual": 1.36,
+     "low": 93000,
+     "middle": 230000,
+     "high": 570000,
+     "expected": 300000,
+     "expectedNoTrend": 300000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "thin",
+    "note": "they have posted only a few videos lately",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 120000
+  },
+  {
+   "code": "C046",
+   "followers": 260000,
+   "topics": {
+    "tech": 0.56,
+    "gaming": 0.31
+   },
+   "usualViews": 100000,
+   "forecasts": [
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 22,
+     "liftOnUsual": 0.85,
+     "low": 29000,
+     "middle": 85000,
+     "high": 250000,
+     "expected": 120000,
+     "expectedNoTrend": 120000
+    },
+    {
+     "topic": "tech",
+     "kind": "vlog",
+     "videos": 8,
+     "liftOnUsual": 0.9,
+     "low": 31000,
+     "middle": 90000,
+     "high": 260000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 12,
+     "liftOnUsual": 0.87,
+     "low": 30000,
+     "middle": 87000,
+     "high": 250000,
+     "expected": 130000,
+     "expectedNoTrend": 120000
+    },
+    {
+     "topic": "gaming",
+     "kind": "explainer",
+     "videos": 7,
+     "liftOnUsual": 1.19,
+     "low": 28000,
+     "middle": 120000,
+     "high": 510000,
+     "expected": 230000,
+     "expectedNoTrend": 230000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 110000
+  },
+  {
+   "code": "C047",
+   "followers": 990000,
+   "topics": {
+    "skincare": 0.79,
+    "makeup": 0.15
+   },
+   "usualViews": 350000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 32,
+     "liftOnUsual": 0.92,
+     "low": 150000,
+     "middle": 320000,
+     "high": 670000,
+     "expected": 400000,
+     "expectedNoTrend": 380000
+    },
+    {
+     "topic": "skincare",
+     "kind": "review",
+     "videos": 16,
+     "liftOnUsual": 1.03,
+     "low": 170000,
+     "middle": 360000,
+     "high": 750000,
+     "expected": 440000,
+     "expectedNoTrend": 430000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 1.3,
+     "low": 170000,
+     "middle": 450000,
+     "high": 1200000,
+     "expected": 620000,
+     "expectedNoTrend": 610000
+    },
+    {
+     "topic": "makeup",
+     "kind": "tutorial",
+     "videos": 2,
+     "liftOnUsual": 1.11,
+     "low": 140000,
+     "middle": 390000,
+     "high": 1100000,
+     "expected": 530000,
+     "expectedNoTrend": 530000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 89000
+  },
+  {
+   "code": "C048",
+   "followers": 220000,
+   "topics": {
+    "tech": 0.77,
+    "gaming": 0.16
+   },
+   "usualViews": 59000,
+   "forecasts": [
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 31,
+     "liftOnUsual": 1.05,
+     "low": 27000,
+     "middle": 62000,
+     "high": 140000,
+     "expected": 75000,
+     "expectedNoTrend": 77000
+    },
+    {
+     "topic": "tech",
+     "kind": "vlog",
+     "videos": 6,
+     "liftOnUsual": 1.23,
+     "low": 23000,
+     "middle": 72000,
+     "high": 220000,
+     "expected": 100000,
+     "expectedNoTrend": 110000
+    },
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 1.18,
+     "low": 23000,
+     "middle": 70000,
+     "high": 210000,
+     "expected": 110000,
+     "expectedNoTrend": 100000
+    },
+    {
+     "topic": "gaming",
+     "kind": "vlog",
+     "videos": 4,
+     "liftOnUsual": 1.02,
+     "low": 20000,
+     "middle": 60000,
+     "high": 180000,
+     "expected": 90000,
+     "expectedNoTrend": 88000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "check",
+    "note": "their last two videos jumped with no more likes than usual",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 70000
+  },
+  {
+   "code": "C049",
+   "followers": 450000,
+   "topics": {
+    "fitness": 0.63,
+    "food": 0.26
+   },
+   "usualViews": 120000,
+   "forecasts": [
+    {
+     "topic": "fitness",
+     "kind": "any",
+     "videos": 25,
+     "liftOnUsual": 1.12,
+     "low": 53000,
+     "middle": 130000,
+     "high": 320000,
+     "expected": 170000,
+     "expectedNoTrend": 170000
+    },
+    {
+     "topic": "fitness",
+     "kind": "explainer",
+     "videos": 6,
+     "liftOnUsual": 1.11,
+     "low": 39000,
+     "middle": 130000,
+     "high": 440000,
+     "expected": 210000,
+     "expectedNoTrend": 200000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 10,
+     "liftOnUsual": 0.91,
+     "low": 45000,
+     "middle": 110000,
+     "high": 270000,
+     "expected": 140000,
+     "expectedNoTrend": 140000
+    },
+    {
+     "topic": "food",
+     "kind": "explainer",
+     "videos": 3,
+     "liftOnUsual": 1.1,
+     "low": 39000,
+     "middle": 130000,
+     "high": 440000,
+     "expected": 200000,
+     "expectedNoTrend": 200000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 125000
+  },
+  {
+   "code": "C050",
+   "followers": 44000,
+   "topics": {
+    "food": 0.77,
+    "coffee": 0.16
+   },
+   "usualViews": 45000,
+   "forecasts": [
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 31,
+     "liftOnUsual": 0.93,
+     "low": 26000,
+     "middle": 42000,
+     "high": 68000,
+     "expected": 45000,
+     "expectedNoTrend": 45000
+    },
+    {
+     "topic": "food",
+     "kind": "haul",
+     "videos": 8,
+     "liftOnUsual": 1.48,
+     "low": 41000,
+     "middle": 67000,
+     "high": 110000,
+     "expected": 72000,
+     "expectedNoTrend": 72000
+    },
+    {
+     "topic": "coffee",
+     "kind": "any",
+     "videos": 6,
+     "liftOnUsual": 0.83,
+     "low": 19000,
+     "middle": 37000,
+     "high": 71000,
+     "expected": 44000,
+     "expectedNoTrend": 42000
+    },
+    {
+     "topic": "coffee",
+     "kind": "explainer",
+     "videos": 3,
+     "liftOnUsual": 0.86,
+     "low": 20000,
+     "middle": 39000,
+     "high": 75000,
+     "expected": 46000,
+     "expectedNoTrend": 44000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 38000
+  },
+  {
+   "code": "C051",
+   "followers": 14000,
+   "topics": {
+    "food": 0.73,
+    "coffee": 0.19
+   },
+   "usualViews": 13000,
+   "forecasts": [
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 29,
+     "liftOnUsual": 1.02,
+     "low": 4900,
+     "middle": 13000,
+     "high": 34000,
+     "expected": 17000,
+     "expectedNoTrend": 17000
+    },
+    {
+     "topic": "food",
+     "kind": "haul",
+     "videos": 19,
+     "liftOnUsual": 1.03,
+     "low": 4900,
+     "middle": 13000,
+     "high": 34000,
+     "expected": 17000,
+     "expectedNoTrend": 17000
+    },
+    {
+     "topic": "coffee",
+     "kind": "any",
+     "videos": 8,
+     "liftOnUsual": 1.02,
+     "low": 4900,
+     "middle": 13000,
+     "high": 34000,
+     "expected": 18000,
+     "expectedNoTrend": 17000
+    },
+    {
+     "topic": "coffee",
+     "kind": "review",
+     "videos": 4,
+     "liftOnUsual": 1.09,
+     "low": 3800,
+     "middle": 14000,
+     "high": 52000,
+     "expected": 25000,
+     "expectedNoTrend": 24000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 8000
+  },
+  {
+   "code": "C052",
+   "followers": 160000,
+   "topics": {
+    "skincare": 0.71,
+    "makeup": 0.2
+   },
+   "usualViews": 19000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 28,
+     "liftOnUsual": 1.03,
+     "low": 9400,
+     "middle": 20000,
+     "high": 42000,
+     "expected": 25000,
+     "expectedNoTrend": 24000
+    },
+    {
+     "topic": "skincare",
+     "kind": "review",
+     "videos": 14,
+     "liftOnUsual": 0.91,
+     "low": 8000,
+     "middle": 17000,
+     "high": 36000,
+     "expected": 21000,
+     "expectedNoTrend": 20000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 8,
+     "liftOnUsual": 0.95,
+     "low": 8500,
+     "middle": 18000,
+     "high": 38000,
+     "expected": 22000,
+     "expectedNoTrend": 21000
+    },
+    {
+     "topic": "makeup",
+     "kind": "vlog",
+     "videos": 2,
+     "liftOnUsual": 1.26,
+     "low": 8700,
+     "middle": 24000,
+     "high": 66000,
+     "expected": 33000,
+     "expectedNoTrend": 33000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 18500
+  },
+  {
+   "code": "C053",
+   "followers": 230000,
+   "topics": {
+    "skincare": 0.83,
+    "makeup": 0.12
+   },
+   "usualViews": 110000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 33,
+     "liftOnUsual": 1.02,
+     "low": 52000,
+     "middle": 110000,
+     "high": 230000,
+     "expected": 140000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "skincare",
+     "kind": "haul",
+     "videos": 14,
+     "liftOnUsual": 1.11,
+     "low": 57000,
+     "middle": 120000,
+     "high": 250000,
+     "expected": 150000,
+     "expectedNoTrend": 140000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 5,
+     "liftOnUsual": 1.09,
+     "low": 44000,
+     "middle": 120000,
+     "high": 330000,
+     "expected": 170000,
+     "expectedNoTrend": 160000
+    },
+    {
+     "topic": "makeup",
+     "kind": "explainer",
+     "videos": 2,
+     "liftOnUsual": 0.89,
+     "low": 36000,
+     "middle": 98000,
+     "high": 270000,
+     "expected": 140000,
+     "expectedNoTrend": 130000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 43000
+  },
+  {
+   "code": "C054",
+   "followers": 810000,
+   "topics": {
+    "tech": 0.76,
+    "gaming": 0.17
+   },
+   "usualViews": 270000,
+   "forecasts": [
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 30,
+     "liftOnUsual": 0.94,
+     "low": 110000,
+     "middle": 250000,
+     "high": 580000,
+     "expected": 310000,
+     "expectedNoTrend": 310000
+    },
+    {
+     "topic": "tech",
+     "kind": "vlog",
+     "videos": 14,
+     "liftOnUsual": 1.22,
+     "low": 140000,
+     "middle": 330000,
+     "high": 770000,
+     "expected": 410000,
+     "expectedNoTrend": 410000
+    },
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 7,
+     "liftOnUsual": 1.09,
+     "low": 92000,
+     "middle": 290000,
+     "high": 910000,
+     "expected": 440000,
+     "expectedNoTrend": 430000
+    },
+    {
+     "topic": "gaming",
+     "kind": "explainer",
+     "videos": 4,
+     "liftOnUsual": 1.24,
+     "low": 100000,
+     "middle": 330000,
+     "high": 1000000,
+     "expected": 510000,
+     "expectedNoTrend": 490000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 225000
+  },
+  {
+   "code": "C055",
+   "followers": 690000,
+   "topics": {
+    "skincare": 0.75,
+    "makeup": 0.17
+   },
+   "usualViews": 160000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 30,
+     "liftOnUsual": 0.94,
+     "low": 90000,
+     "middle": 150000,
+     "high": 250000,
+     "expected": 170000,
+     "expectedNoTrend": 160000
+    },
+    {
+     "topic": "skincare",
+     "kind": "review",
+     "videos": 17,
+     "liftOnUsual": 1.17,
+     "low": 110000,
+     "middle": 190000,
+     "high": 320000,
+     "expected": 220000,
+     "expectedNoTrend": 210000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 7,
+     "liftOnUsual": 0.92,
+     "low": 76000,
+     "middle": 150000,
+     "high": 300000,
+     "expected": 170000,
+     "expectedNoTrend": 170000
+    },
+    {
+     "topic": "makeup",
+     "kind": "review",
+     "videos": 4,
+     "liftOnUsual": 1.35,
+     "low": 110000,
+     "middle": 220000,
+     "high": 440000,
+     "expected": 260000,
+     "expectedNoTrend": 250000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 125000
+  },
+  {
+   "code": "C056",
+   "followers": 190000,
+   "topics": {
+    "coffee": 0.53,
+    "food": 0.33
+   },
+   "usualViews": 47000,
+   "forecasts": [
+    {
+     "topic": "coffee",
+     "kind": "any",
+     "videos": 21,
+     "liftOnUsual": 1.07,
+     "low": 23000,
+     "middle": 50000,
+     "high": 110000,
+     "expected": 63000,
+     "expectedNoTrend": 60000
+    },
+    {
+     "topic": "coffee",
+     "kind": "explainer",
+     "videos": 5,
+     "liftOnUsual": 1.06,
+     "low": 17000,
+     "middle": 50000,
+     "high": 140000,
+     "expected": 73000,
+     "expectedNoTrend": 70000
+    },
+    {
+     "topic": "food",
+     "kind": "any",
+     "videos": 13,
+     "liftOnUsual": 0.99,
+     "low": 21000,
+     "middle": 46000,
+     "high": 100000,
+     "expected": 56000,
+     "expectedNoTrend": 55000
+    },
+    {
+     "topic": "food",
+     "kind": "haul",
+     "videos": 6,
+     "liftOnUsual": 1.12,
+     "low": 18000,
+     "middle": 53000,
+     "high": 150000,
+     "expected": 75000,
+     "expectedNoTrend": 75000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 28000
+  },
+  {
+   "code": "C057",
+   "followers": 33000,
+   "topics": {
+    "student": 0.75,
+    "skincare": 0.17
+   },
+   "usualViews": 63000,
+   "forecasts": [
+    {
+     "topic": "student",
+     "kind": "any",
+     "videos": 30,
+     "liftOnUsual": 0.99,
+     "low": 31000,
+     "middle": 63000,
+     "high": 130000,
+     "expected": 75000,
+     "expectedNoTrend": 74000
+    },
+    {
+     "topic": "student",
+     "kind": "explainer",
+     "videos": 16,
+     "liftOnUsual": 1.79,
+     "low": 54000,
+     "middle": 110000,
+     "high": 220000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    },
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 7,
+     "liftOnUsual": 1.2,
+     "low": 29000,
+     "middle": 76000,
+     "high": 200000,
+     "expected": 110000,
+     "expectedNoTrend": 100000
+    },
+    {
+     "topic": "skincare",
+     "kind": "explainer",
+     "videos": 4,
+     "liftOnUsual": 1.06,
+     "low": 25000,
+     "middle": 67000,
+     "high": 180000,
+     "expected": 93000,
+     "expectedNoTrend": 89000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": true,
+    "proven": true,
+    "ratio": 1.7
+   },
+   "startPrice": 52000
+  },
+  {
+   "code": "C058",
+   "followers": 480000,
+   "topics": {
+    "gaming": 0.82,
+    "tech": 0.13
+   },
+   "usualViews": 87000,
+   "forecasts": [
+    {
+     "topic": "gaming",
+     "kind": "any",
+     "videos": 33,
+     "liftOnUsual": 0.87,
+     "low": 43000,
+     "middle": 75000,
+     "high": 130000,
+     "expected": 84000,
+     "expectedNoTrend": 82000
+    },
+    {
+     "topic": "gaming",
+     "kind": "vlog",
+     "videos": 9,
+     "liftOnUsual": 1.06,
+     "low": 53000,
+     "middle": 92000,
+     "high": 160000,
+     "expected": 100000,
+     "expectedNoTrend": 100000
+    },
+    {
+     "topic": "tech",
+     "kind": "any",
+     "videos": 5,
+     "liftOnUsual": 0.96,
+     "low": 40000,
+     "middle": 84000,
+     "high": 180000,
+     "expected": 98000,
+     "expectedNoTrend": 99000
+    },
+    {
+     "topic": "tech",
+     "kind": "tutorial",
+     "videos": 3,
+     "liftOnUsual": 1.19,
+     "low": 48000,
+     "middle": 100000,
+     "high": 210000,
+     "expected": 120000,
+     "expectedNoTrend": 120000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "thin",
+    "note": "they have posted only a few videos lately",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 83000
+  },
+  {
+   "code": "C059",
+   "followers": 98000,
+   "topics": {
+    "skincare": 0.85,
+    "makeup": 0.11
+   },
+   "usualViews": 61000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 34,
+     "liftOnUsual": 1.16,
+     "low": 41000,
+     "middle": 71000,
+     "high": 120000,
+     "expected": 81000,
+     "expectedNoTrend": 78000
+    },
+    {
+     "topic": "skincare",
+     "kind": "review",
+     "videos": 10,
+     "liftOnUsual": 1.17,
+     "low": 41000,
+     "middle": 71000,
+     "high": 120000,
+     "expected": 81000,
+     "expectedNoTrend": 78000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 4,
+     "liftOnUsual": 1,
+     "low": 29000,
+     "middle": 61000,
+     "high": 130000,
+     "expected": 73000,
+     "expectedNoTrend": 72000
+    },
+    {
+     "topic": "makeup",
+     "kind": "review",
+     "videos": 2,
+     "liftOnUsual": 1.1,
+     "low": 32000,
+     "middle": 67000,
+     "high": 140000,
+     "expected": 80000,
+     "expectedNoTrend": 79000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "check",
+    "note": "their last two videos jumped with no more likes than usual",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 80000
+  },
+  {
+   "code": "C060",
+   "followers": 360000,
+   "topics": {
+    "skincare": 0.61,
+    "makeup": 0.27
+   },
+   "usualViews": 110000,
+   "forecasts": [
+    {
+     "topic": "skincare",
+     "kind": "any",
+     "videos": 24,
+     "liftOnUsual": 1.12,
+     "low": 57000,
+     "middle": 120000,
+     "high": 250000,
+     "expected": 150000,
+     "expectedNoTrend": 140000
+    },
+    {
+     "topic": "skincare",
+     "kind": "explainer",
+     "videos": 5,
+     "liftOnUsual": 0.93,
+     "low": 37000,
+     "middle": 100000,
+     "high": 270000,
+     "expected": 140000,
+     "expectedNoTrend": 140000
+    },
+    {
+     "topic": "makeup",
+     "kind": "any",
+     "videos": 11,
+     "liftOnUsual": 1.1,
+     "low": 57000,
+     "middle": 120000,
+     "high": 250000,
+     "expected": 140000,
+     "expectedNoTrend": 140000
+    },
+    {
+     "topic": "makeup",
+     "kind": "vlog",
+     "videos": 6,
+     "liftOnUsual": 0.87,
+     "low": 35000,
+     "middle": 95000,
+     "high": 260000,
+     "expected": 130000,
+     "expectedNoTrend": 130000
+    }
+   ],
+   "trustFactor": 1,
+   "audit": {
+    "state": "clear",
+    "note": "",
+    "proven": false
+   },
+   "rising": {
+    "is": false,
+    "proven": false,
+    "ratio": 1
+   },
+   "startPrice": 43000
+  }
+ ]
+}

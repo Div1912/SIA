@@ -1,0 +1,36 @@
+# SIA
+
+Say what you are launching and your budget. Get one plan: who to back, and the most to pay each. Push back in plain words and the plan changes.
+
+Our entry for EnCode 2027 (IIT Guwahati), problem "Spend It Right" by Live2.ai.
+
+**State:** being built. The app runs on `forecasts/sample.json`, which holds invented creators and is marked as sample on every screen. None of its numbers are results.
+
+## Run it
+
+Needs Node 22 or newer.
+
+```
+cd app
+npm install
+npm run dev
+```
+
+`npm test` runs the checks. `npm run build` makes the site in `app/dist`.
+
+## What is where
+
+| Folder | What it holds |
+| --- | --- |
+| `app/src/screens` | The screens |
+| `app/src/plan` | The planner, the "Pay up to" limit, and what changes when you push back |
+| `app/src/words` | Reads money, creators and requests. Writes the sentences |
+| `app/src/data` | Loads and checks the forecast file |
+| `forecasts` | The forecast file. The app knows nothing else about the model |
+| `scripts` | Makes the sample file |
+
+## Credits
+
+* Built by Div and Ujjwal. The before and after comparison is ported from Ujjwal's repo, `ukcreations/Spend_IT_Right`.
+* Built with AI coding tools.
+* Typefaces: Anek Latin and Tiro Devanagari Hindi, SIL Open Font License.

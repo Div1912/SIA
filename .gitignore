@@ -1,0 +1,14 @@
+node_modules
+dist
+.env*
+*.local
+/data/
+.vercel
+__pycache__/
+/CLAUDE.md
+/BUILD_PLAN.md
+/DIRECTOR.md
+/DECISIONS.md
+/PROGRESS.md
+/REUSE.md
+/OFFICIAL_CHECK.md

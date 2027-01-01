@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin';
+@import '@fontsource/tiro-devanagari-hindi/latin.css';
+
+@theme {
+  --color-page: #edf0ea;
+  --color-sheet: #fbfcf8;
+  --color-ink: #17201c;
+  --color-soft: #55605a;
+  --color-line: #d3dad2;
+  --color-red: #a3231f;
+  --color-good: #1b6e45;
+  --color-warn: #8a4b00;
+  --font-body: 'Anek Latin Variable', system-ui, sans-serif;
+  --font-head: 'Tiro Devanagari Hindi', Georgia, serif;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+/* The ledger: a double red rule down the left margin. */
+.ledger { position: relative; background: var(--color-sheet); border: 1px solid var(--color-line); border-radius: 4px; }
+.ledger::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 14px; width: 5px;
+  border-left: 1px solid var(--color-red); border-right: 1px solid var(--color-red); opacity: 0.55; pointer-events: none;
+}
+.ledger > * { padding-left: 34px; padding-right: 16px; }
+@media (min-width: 640px) {
+  .ledger::before { left: 22px; }
+  .ledger > * { padding-left: 48px; padding-right: 24px; }
+}
+
+.btn { min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--color-ink); background: transparent; font-weight: 550; }
+.btn:hover:not(:disabled) { background: #17201c0d; }
+.btn-main { background: var(--color-ink); color: var(--color-sheet); }
+.btn-main:hover:not(:disabled) { background: #2b3732; }
+.btn-main:disabled { opacity: 0.45; }
+.link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-soft); min-height: 44px; }
+.link:hover { text-decoration-color: currentColor; }
+
+@keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+.arrive { animation: arrive 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .arrive { animation: none; } }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+}
