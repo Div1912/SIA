@@ -34,3 +34,13 @@ test('numbers are written the Indian way', () => {
   expect([999, 186000, 999999, 2450000, 45200, 12500000].map(views)).toEqual(['999', '1.9 lakh', '10 lakh', '25 lakh', '45,000', '1.3 crore'])
   expect(views(NaN)).toBe('not known')
 })
+
+test('more ways of saying money', () => {
+  const one = (t: string) => amounts(t).map((a) => a.rupees)
+  expect(one('1 lakh 50 thousand')).toEqual([150_000])
+  expect(one('one and a half lakh')).toEqual([150_000])
+  expect(one('sadhe teen lakh')).toEqual([350_000])
+  expect(one('₹.5 lakh')).toEqual([50_000])
+  expect(one('2 lakh more')).toEqual([200_000])
+  expect(one('1 more small creator')).toEqual([])
+})
