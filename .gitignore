@@ -12,3 +12,5 @@ __pycache__/
 /PROGRESS.md
 /REUSE.md
 /OFFICIAL_CHECK.md
+real*.json
+guess_rows.json

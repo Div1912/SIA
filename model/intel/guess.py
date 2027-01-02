@@ -2,7 +2,8 @@
 
   python model/intel/guess.py data/model/guess_rows.json results/guess.json
 
-The key comes from GROQ_API_KEY or app/.env.local. It is never printed or saved. The real results are never sent.
+The key comes from GROQ_API_KEY or app/.env.local. It is never printed or saved. Sent: ten rounded view counts, followers, topic and kind for each
+of 200 videos, with new random codes and no names. Never sent: the real results. Saved: totals only, never a row.
 """
 import json, os, sys, time, urllib.request
 import numpy as np
@@ -58,9 +59,9 @@ def main():
         z = [100 * (1 - A[i].sum() / B[i].sum()) for i in pick]
         return [round(float(x), 1) for x in (100 * (1 - A.sum() / B.sum()), *np.quantile(z, [.025, .975]))]
     R = dict(model=MODEL, videos=len(y), not_answered=len(rows) - len(y), prompt=ASK, sia_over_language_model=lower('sia', 'language model'), language_model_over_last10=lower('language model', 'last10'),
-             typical_miss_times={n: round(float(np.exp(np.median(np.abs(np.log(y / np.maximum(p, 1)))))), 2) for n, p in m.items()}, guesses={r['code']: int(got[r['code']]) for r in have})
+             typical_miss_times={n: round(float(np.exp(np.median(np.abs(np.log(y / np.maximum(p, 1)))))), 2) for n, p in m.items()})
     json.dump(R, open(sys.argv[2], 'w', encoding='utf-8'), indent=1)
-    print({k: v for k, v in R.items() if k not in ('guesses', 'prompt')})
+    print({k: v for k, v in R.items() if k != 'prompt'})
 
 
 main()

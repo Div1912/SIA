@@ -789,11 +789,145 @@ def export(t, out, z, fk, f0, band, aud, d0=None):
     say('app files written', chk)
 
 
+MIX = 5  # real creators behind each stand-in
+
+
+def standins(t, out):
+    """A forecast file that may be shown in public: no row is one person. Each stand-in mixes five real creators with the same main topic, a similar size
+    and the same auditor mark. Its forecasts are the middle of five real forecasts. Every result in its envelope is a real result of one of the five,
+    scaled to the stand-in's forecast, and no two in a row come from the same one. Nobody is in two stand-ins. The test is not run again: this only reads results.json."""
+    z, R = (json.load(open(os.path.join(out, n), encoding='utf-8')) for n in ('frozen.json', 'results.json'))
+    d0, g = PLAN_TEST[0], np.random.default_rng()
+    aud = Auditor(t, GAP, len(GROUPS))
+    aud.cut, aud.trust, aud.one = z['auditor_cut'], z['trust'], z['one_video_only']
+    why, _ = aud.verdict(d0)
+    F = Forecaster(t)
+    use = [n for n, x in zip(z['names'], z['blend'][2:]) if z['chosen'] == n or (z['chosen'] == 'blend' and x)]
+    M, M0 = ({n: F.train(n, trend=k, p=z['settings'][n]) for n in use} for k in (True, False))
+    fk, f0 = (lambda q, m=m: predict(q, z['chosen'], z['blend'], z['names'], m) * z['level']['chosen'] for m in (M, M0))
+    near = lambda x: part(x, planned(x))
+    Q = [quantile_fit(near(F.r), near(F.s), list(range(len(NAMES))), a) for a in (.1, .5, .9)]
+    topics = [GROUPS.index(x) for x in APP_TOPICS]
+    bad, lo_, hi_ = topics[-2:], 3000, SET['sizes_a_plan_can_buy'][1]
+
+    P = []
+    for c in range(t.n):
+        s = shares(t, c, d0)
+        x = topics[int(np.argmax([s[i] for i in topics[:-2]]))]
+        a = t.first[c]
+        posted = int(np.diff(np.searchsorted(t.d[a:t.first[c + 1]], [d0, d0 + 28]))[0])
+        if s[x] < .5 or s[bad].max() >= .1 or not 3 <= posted <= SET['too_many_videos_in_28_days']:
+            continue
+        o = options(t, c, d0, [x])
+        if not o:
+            continue
+        q = ask(t, [c], d0, [x])
+        usual, fol = float(q['usual'][0]), float(np.exp(q['X'][0, COL['followers']]))
+        if not (lo_ <= usual <= hi_ and np.isfinite(fol) and fol > 0):
+            continue
+        i = [0] + ([1 + int(np.argmax(q['n'][1:]))] if len(o) > 1 else [])
+        half = q['X'][0, COL['half_year_over']]
+        P.append(dict(c=c, x=x, s=s[topics], state=why[c], usual=usual, fol=fol, band=int(np.digitize(usual, [1e4, 4e4, 1.5e5, 5e5])), q=part(q, np.array(i)),
+                      up=float(np.log(q['a5'][0]) - np.log(q['a10'][0]) - half) if np.isfinite(half) else 0.0, kind=int(q['kind'][i[-1]]) if len(i) > 1 else 0))
+    say(f'{len(P):,} creators can stand behind a stand-in')
+    allq = {k: np.concatenate([p['q'][k] for p in P]) for k in P[0]['q']}
+    e, e0, (l, m, h) = fk(allq), f0(allq), (f(allq) for f in Q)
+    l, h = l - z['wide'], h + z['wide']
+    m = np.clip(m, l + .01, h - .01)
+    l, m, h = (start(allq) * np.exp(y) for y in (l, m, h))
+    k = 0
+    for p in P:
+        n = len(p['q']['n'])
+        p['f'] = [dict(expected=e[j], expectedNoTrend=e0[j], low=l[j], middle=m[j], high=h[j], n=int(allq['n'][j])) for j in range(k, k + n)]
+        k += n
+
+    # Five at a time at random: first the same topic, mark, size and kind, then without the kind, then without the size.
+    left, groups = [P[i] for i in g.permutation(len(P))], []
+    for key, kinds in ((lambda p: (p['x'], p['state'], p['band'], p['kind']), True), (lambda p: (p['x'], p['state'], p['band']), False), (lambda p: (p['x'], p['state']), False)):
+        piles = {}
+        for p in left:
+            piles.setdefault(key(p), []).append(p)
+        left = []
+        for v in piles.values():
+            n = len(v) // MIX * MIX
+            groups += [(v[i:i + MIX], kinds and v[0]['kind'] > 0) for i in range(0, n, MIX)]
+            left += v[n:]
+    seen, keep = {}, []
+    for i in g.permutation(len(groups)):
+        x = groups[i][0][0]['x']
+        if seen.get(x, 0) < 30:
+            seen[x] = seen.get(x, 0) + 1
+            keep.append(groups[i])
+    mid = lambda v: float(np.exp(np.mean(np.log(np.maximum(v, 1e-9)))))
+    creators, outcomes, prints = [], {}, []
+    for v, with_kind in keep:
+        usual, fol = mid([p['usual'] for p in v]), mid([p['fol'] for p in v])
+        s = np.mean([p['s'] for p in v], 0)
+        code, fc, order = f'C{len(creators) + 1:03d}', [], g.permutation(MIX)
+        for o in range(2 if with_kind else 1):
+            r = {n: usual * mid([p['f'][o][n] / p['usual'] for p in v]) for n in ('expected', 'expectedNoTrend', 'low', 'middle', 'high')}
+            kind = v[0]['kind'] if o else 0
+            fc.append(dict(topic=GROUPS[v[0]['x']], kind=KINDS[kind], videos=int(STEPS[STEPS <= np.median([p['f'][o]['n'] for p in v])].max()), liftOnUsual=round(r['middle'] / usual, 2), **{n: float(two(y)) for n, y in r.items()}))
+            got = []
+            for n in range(3):
+                p = v[order[(n + 2 * o) % MIX]]
+                one = np.diff([0] + [really(t, p['c'], d0, kind, p['x'], j)[0] for j in (1, 2, 3)])[n]
+                money = 'expected' if z['trend_moves_money'] else 'expectedNoTrend'
+                got.append(int(two(max(1, one / p['f'][o][money] * r[money]))))
+            outcomes.setdefault(code, {})[f"{fc[-1]['topic']}/{fc[-1]['kind']}"] = got
+        pr = float(np.clip(SET['price']['rupees_for_3_lakh_views'] * (usual / 3e5) ** .9 * np.exp(g.normal(0, SET['price']['spread'])), SET['price']['lowest'], SET['price']['highest']))
+        st = 500 if pr < 20000 else 1000 if pr < 100000 else 5000
+        ratio, state = float(np.exp(np.mean([p['up'] for p in v]))), v[0]['state']
+        two_topics = sorted(range(len(topics) - 2), key=lambda i: -s[i])[:2]
+        creators.append(dict(code=code, followers=int(ROUND[np.argmin(np.abs(np.log(ROUND / fol)))]), topics={APP_TOPICS[i]: max(.1, round(float(s[i]) * 4) / 4) for i in two_topics if s[i] >= .1}, usualViews=int(two(usual)), forecasts=fc, trustFactor=1.0,
+                             audit=dict(state={'': 'clear', 'thin': 'thin'}.get(state, 'check'), note=THIN if state == 'thin' else REASONS.get(state, ''), proven=False, oneVideo=False),
+                             rising=dict(**{'is': bool(ratio >= 1.5 and fol < 1e5)}, proven=bool(z['rising']), ratio=round(max(1.0, ratio), 1)), startPrice=int(max(st, round(pr / st) * st))))
+        prints.append((creators[-1], v))
+    g_, sd = t.scout_groups.next(d0)
+    grow = [dict(id=GROUPS[x], name=NAMES_OF.get(GROUPS[x], GROUPS[x]), **{n: round(float(np.exp(g_[x] + s * sd) - 1), 2) for n, s in (('growth', 0), ('low', -1.28), ('high', 1.28))}, heat=round(float(np.exp(t.heat.now(np.array([x]), np.array([d0]))[0])), 2), proven=z['trend_moves_money']) for x in topics]
+    # The promise is cut to what plans really brought in the final test. That new cut has not met a test of its own.
+    save(None, out, 'standin.json', dict(version=1, mode='standin', today=iso(d0), haircut=min(1.0, R['plans']['real_over_promised']), correlation=0, topics=grow, creators=creators))
+    save(None, out, 'standin-outcomes.json', dict(version=1, mode='standin', until=iso(d0 + 28), creators=outcomes))
+
+    # The same attacker as before, who holds the whole source file. A hit is any of the five. Beside it: five others of the same topic and size who are not behind the row.
+    L = {}
+    for c in range(t.n):
+        a = t.first[c]
+        w, k = np.searchsorted(t.wd[t.wfirst[c]:t.wfirst[c + 1]], d0 - GAP, 'right') - 1, np.searchsorted(t.d[a:t.first[c + 1]], d0 - GAP, 'right')
+        i = a + np.searchsorted(t.d[a:t.first[c + 1]], d0)
+        if w >= 0 and k >= 5:
+            r3 = np.log(np.maximum(t.v[i:i + 3], 1)) if i + 3 <= t.first[c + 1] else np.full(3, 99.0)
+            L[c] = (np.log(max(1, t.wf[t.wfirst[c] + w])), np.median(np.log(t.v[a + max(0, k - 20):a + k])), *r3, *shares(t, c, d0)[topics])
+    ids = np.array(list(L)); S = np.array([L[c] for c in ids])
+    def attack(results):
+        hit, other = [0, 0], [0, 0]
+        for row, v in prints:
+            shown = np.array([row['topics'].get(n, 0) for n in APP_TOPICS])
+            f, u = np.log(row['followers']), np.log(row['usualViews'])
+            far = ((S[:, 0] - S[:, 1] - f + u) / .4) ** 2 + ((S[:, 1] - u) / .8) ** 2 + (((S[:, 5:] - shown) / .1) ** 2)[:, shown > 0].sum(1)
+            if results:
+                y = np.log(np.maximum(outcomes[row['code']][f"{row['forecasts'][0]['topic']}/any"], 1))
+                far = far + (((S[:, 2:5] - S[:, 1:2] - y + u) / .25) ** 2).sum(1)
+            best = ids[np.argsort(far)[:10]]
+            mine = {p['c'] for p in v}
+            like = [p['c'] for p in P if p['x'] == v[0]['x'] and p['band'] == v[0]['band'] and p['c'] not in mine]
+            fake = set(g.permutation(like)[:MIX]) if len(like) >= MIX else set()
+            for box, who in ((hit, mine), (other, fake)):
+                box[0] += best[0] in who; box[1] += len(who & set(best.tolist()))
+        n = len(prints)
+        return dict(first_guess_is_one_of_the_five=round(hit[0] / n, 3), same_for_five_others_like_them=round(other[0] / n, 3), of_the_five_in_ten_guesses=round(hit[1] / n, 2), of_five_others_in_ten_guesses=round(other[1] / n, 2))
+    inside = [f['low'] <= y <= f['high'] for c in creators for f in c['forecasts'] for y in outcomes[c['code']][f"{f['topic']}/{f['kind']}"]]
+    chk = dict(standins=len(creators), real_creators_behind_them=MIX * len(creators), by_topic={GROUPS[x]: n for x, n in seen.items()}, marks={k: sum(c['audit']['state'] == k for c in creators) for k in ('clear', 'check', 'thin')}, rising=sum(c['rising']['is'] for c in creators),
+               results_inside_the_range=round(float(np.mean(inside)), 3), attack_without_results=attack(False), attack_with_results=attack(True))
+    save(1, out, 'standin_check.json', chk)
+    say('standins written', json.dumps(chk))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--share', required=True)
     ap.add_argument('--out', required=True)
-    ap.add_argument('stage', choices=['tune', 'final', 'finish'])
+    ap.add_argument('stage', choices=['tune', 'final', 'finish', 'standins'])
     ap.add_argument('--again', action='store_true', help='only to repeat a run that crashed before results.json was written')
     ap.add_argument('--rows', type=int, default=MOST_ROWS, help='fewer rows need less memory: 900000 takes about 3 GB')
     o = ap.parse_args()
@@ -801,7 +935,7 @@ def main():
     if o.again and os.path.exists(os.path.join(o.out, 'results.json')):
         sys.exit('results.json exists. The final test is not opened again.')
     t = Data(o.share, say)
-    {'tune': lambda: tune(t, o.out), 'final': lambda: final(t, o.out, o.again), 'finish': lambda: finish(t, o.out)}[o.stage]()
+    {'tune': lambda: tune(t, o.out), 'final': lambda: final(t, o.out, o.again), 'finish': lambda: finish(t, o.out), 'standins': lambda: standins(t, o.out)}[o.stage]()
 
 
 if __name__ == '__main__':
