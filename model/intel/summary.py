@@ -56,12 +56,13 @@ def agents():
     k = next(x for x in z if x.startswith('right_in_top'))
     a = R['auditor_planted']
     other = EVEN['sia_over_trend_the_other_way']
-    aud = EVEN['sia_over_no_auditor']
+    aud = EVEN['sia_over_auditor_the_other_way']
+    on = R['auditor_moves_money']
     facts = [f"Trend Scout: of its ten fastest topics, {z[k]['scout']} were right, against {z[k]['last month repeats']} if last month repeats and {z['chance']} by chance. Over {z['weeks']} weeks.",
              f"Campaign Auditor: we hid bought views in real histories. It caught {100 * a['views_bought_2.5x']['caught']:.0f} in 100 small cases and {100 * a['views_bought_6x']['caught']:.0f} in 100 large ones, and wrongly called {100 * a['honest_hit_4.5x_wrongly_called']['auditor']:.0f} in 100 honest hits.",
-             'An agent moves money only after it proved itself on earlier dates. The others inform you and change no price.']
-    return {'say': 'Influencer Intel moves the money. The other two find real things, but have not earned a say on price.' if not R.get('trend_moves_money') and not R.get('trust') else 'More than one agent has earned a say on price.', 'won': False, 'facts': facts,
-            'lines': [line('This plan against one where the trend moves money' if not R['trend_moves_money'] else 'This plan against one without the trend', other, True), line('This plan against one without the auditor', aud, True)]}
+             'An agent moves money only after plans or forecasts got better with it on earlier dates. The others tell you what to ask and change no price.']
+    return {'say': 'Influencer Intel moves the money. The other two find real things, but have not earned a say on price.' if not R['trend_moves_money'] and not on else 'More than one agent has earned a say on price.', 'won': False, 'facts': facts,
+            'lines': [line('This plan against one where the trend moves money' if not R['trend_moves_money'] else 'This plan against one without the trend', other, True), line('This plan against one without the auditor' if on else 'This plan against one where the auditor moves money', aud, True)]}
 
 
 json.dump({'version': 1, 'state': 'final', 'note': 'Made by model/intel/summary.py from the final test. Not typed by hand.', 'checks': {'later': later(), 'range': span(), 'plan': plan(), 'agents': agents()}}, open(sys.argv[2], 'w', encoding='utf-8'), indent=2, ensure_ascii=False)

@@ -259,9 +259,10 @@ def really(t, c, d0, kind, group, n):
     return float(v[o].sum()), int(like[o].sum())
 
 
-def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_seeds=3):
+def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, aud_on=False, seeds=6, limit_seeds=3):
     """Buys plans on past Mondays and adds up what really came. Every method sees the same people and the same prices.
-    SIA's money follows the trend, the kind of video and the auditor only where each was proven on the tune dates."""
+    SIA's money follows the trend, the kind of video and the auditor only where each was proven on the tune dates.
+    The auditor's limits are never put on the averages or the most followed: those are other ways to plan, not ours."""
     out, lim, promised, kinds_hit, pool = {}, [], [], [0, 0], []
     for power in SET['price']['powers']:
         rowsum = []
@@ -279,19 +280,20 @@ def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_s
                 if not trend_on:
                     e = e0
                 plain = e
-                trust = aud.verdict(d0)[1][q['c']]
-                e = e * trust
-                other = (with_trend if not trend_on else e0) * trust
+                why, trust = aud.verdict(d0)
+                careful = plain * trust[q['c']]
+                e, other = (careful, (with_trend if not trend_on else e0) * trust[q['c']]) if aud_on else (plain, with_trend if not trend_on else e0)
                 i = best_option(q, e)
                 c = q['c'][i]
                 three = np.full(len(c), SET['videos_each'])
-                most = np.where(np.isin(aud.verdict(d0)[0][c], aud.one), 1, three)
+                one = np.where(np.isin(why[c], aud.one), 1, three)
+                most = one if aud_on else three
                 fol = np.exp(np.nan_to_num(q['X'][i, COL['followers']], nan=0))
                 for seed in range(seeds):
                     g = np.random.default_rng([SEED, seed, d0])
                     clean = np.clip(SET['price']['rupees_for_3_lakh_views'] * (q['usual'][i] / 3e5) ** power, SET['price']['lowest'], SET['price']['highest'])
                     p = clean * np.exp(g.normal(0, SET['price']['spread'], len(c)))
-                    buys = {'sia': solve(p, e[i], most), 'trend_moving_money': solve(p, other[best_option(q, other)], most), 'no_auditor': solve(p, plain[i], three), 'last10': solve(p, q['a10'][i], most), 'last5': solve(p, q['a5'][i], most), 'most_followed': most_followed(p, fol)}
+                    buys = {'sia': solve(p, e[i], most), 'trend_moving_money': solve(p, other[best_option(q, other)], most), 'auditor': solve(p, plain[i], three) if aud_on else solve(p, careful[i], one), 'last10': solve(p, q['a10'][i], three), 'last5': solve(p, q['a5'][i], three), 'most_followed': most_followed(p, fol)}
                     got = {}
                     for m, n in buys.items():
                         got[m] = sum(really(t, c[x], d0, q['kind'][i][x], q['group'][i][x], n[x])[0] for x in np.flatnonzero(n))
@@ -313,7 +315,7 @@ def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_s
                         for x, l in zip(idx, L):
                             lim.append((c[x], p[x] <= l, really(t, c[x], d0, q['kind'][i][x], q['group'][i][x], 1)[0], clean[x]))
         R = np.array(rowsum)
-        names = ['sia', 'trend_the_other_way', 'no_auditor', 'last10', 'last5', 'most_followed']
+        names = ['sia', 'trend_the_other_way', 'auditor_the_other_way', 'last10', 'last5', 'most_followed']
         res = {'plans': len(R), 'views_per_plan': {m: round(float(x)) for m, x in zip(names, R.mean(0))}}
         # Plans of one goal on one day share people, so they are drawn together.
         K = R.reshape(-1, seeds, len(names)).sum(1)
@@ -334,6 +336,13 @@ def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_s
         out['under_limit_over_rest_views_per_rupee'] = interval(T, lambda s: (s[0] / max(s[1], 1)) / max(s[2] / max(s[3], 1), 1e-9))
         out['creators_under_their_limit'] = round(float(under.mean()), 3)
     return out
+
+
+def settle_plans(t, fk, f0, aud, trend_on, kind_on):
+    """The plans of the tune dates. The auditor only warns, unless plans where it moves money do better under every price rule."""
+    R = plans(t, PLAN_TUNE, fk, f0, aud, trend_on, kind_on)
+    on = all(v['sia_over_auditor_the_other_way'][2] < 1 for k, v in R.items() if k.startswith('price power'))
+    return (plans(t, PLAN_TUNE, fk, f0, aud, trend_on, kind_on, True) if on else R), on
 
 
 # ---- the frozen forecaster
@@ -522,11 +531,52 @@ def tune(t, out):
     say('rising', report['rising'])
     now = report['level']['chosen']['second_month']
     level_ = lambda f: lambda z: f(z) * now
-    report['plans'] = plans(t, PLAN_TUNE, level_(fk), level_(f0), aud, report['trend_moves_money'], report['kind_moves_money'])
-    frozen = {'chosen': chosen, 'blend': w, 'names': names, 'settings': {n: models[n][0] | {'w': None} for n in names}, 'wide': wide, 'auditor_cut': aud.cut, 'trust': aud.trust, 'one_video_only': aud.one, 'trend_moves_money': report['trend_moves_money'], 'kind_moves_money': report['kind_moves_money'], 'level': {n: x['second_month'] for n, x in report['level'].items()}, 'rising': report['rising']['mark_is_shown'], 'haircut': report['plans']['real_over_promised']}
+    report['plans'], report['auditor_moves_money'] = settle_plans(t, level_(fk), level_(f0), aud, report['trend_moves_money'], report['kind_moves_money'])
+    frozen = {'chosen': chosen, 'blend': w, 'names': names, 'settings': {n: models[n][0] | {'w': None} for n in names}, 'wide': wide, 'auditor_cut': aud.cut, 'trust': aud.trust, 'one_video_only': aud.one, 'trend_moves_money': report['trend_moves_money'], 'kind_moves_money': report['kind_moves_money'], 'auditor_moves_money': report['auditor_moves_money'], 'level': {n: x['second_month'] for n, x in report['level'].items()}, 'rising': report['rising']['mark_is_shown'], 'haircut': report['plans']['real_over_promised']}
     save(1, out, 'tune_report.json', report)
     save(1, out, 'frozen.json', frozen)
     say('FROZEN. Chosen:', chosen, '. Look at tune_report.json before running final')
+
+
+def finish(t, out):
+    """After the third tune run, where the auditor moved money and the plans got worse. Trains the frozen model again with its frozen settings,
+    makes only the tune plans again with an auditor that warns, and goes on to the final test only if every number that must not move is the same."""
+    f = lambda n: os.path.join(out, n)
+    old = {n: json.load(open(f(n), encoding='utf-8')) for n in ('frozen.json', 'tune_report.json')}
+    z, rep = old['frozen.json'], old['tune_report.json']
+    if os.path.exists(f('final_opened.txt')):
+        sys.exit('The final test was already opened.')
+    if 'auditor_moves_money' in z:
+        sys.exit('The plans were already made again. Nothing was changed.')
+    say('PLANS AGAIN on the tune dates. The final test is still shut')
+    aud = Auditor(t, GAP, len(GROUPS))
+    aud.cut, aud.trust, aud.one = z['auditor_cut'], z['trust'], z['one_video_only']
+    F = Forecaster(t)
+    use = [n for n, x in zip(z['names'], z['blend'][2:]) if z['chosen'] == n or (z['chosen'] == 'blend' and x)]
+    M, M0 = ({n: F.train(n, trend=k, p=z['settings'][n]) for n in use} for k in (True, False))
+    fk, f0 = (lambda q, m=m: predict(q, z['chosen'], z['blend'], z['names'], m) * z['level']['chosen'] for m in (M, M0))
+    q = rows(t, TUNE[0], TUNE[1], np.arange(t.n))
+    q = part(q, planned(q))
+    now = round(float(miss(fk(q) / z['level']['chosen'], q['y']).sum() / q['y'].sum()), 4)
+    was = next(x['miss'] for x in rep['table'] if x['name'] == z['chosen'])
+    P, on = settle_plans(t, fk, f0, aud, z['trend_moves_money'], z['kind_moves_money'])
+    same = {'miss of the forecast': (was, now)}
+    for k, v in rep['plans'].items():
+        if k.startswith('price power'):
+            same[f'{k}, plans without the auditor'] = (v['views_per_plan']['no_auditor'], P[k]['views_per_plan']['auditor_the_other_way' if on else 'sia'])
+            same[f'{k}, plans with it'] = (v['views_per_plan']['sia'], P[k]['views_per_plan']['sia' if on else 'auditor_the_other_way'])
+            same[f'{k}, most followed'] = tuple(x['views_per_plan']['most_followed'] for x in (v, P[k]))
+    for k, (a, b) in same.items():
+        say('SAME' if a == b else 'DIFFERENT', k, a, b)
+    save(1, out, 'plans_again.json', {'written': time.strftime('%Y-%m-%d %H:%M'), 'auditor_moves_money': on, 'same': same, 'plans': P, 'haircut_before': z['haircut']})
+    if on or any(a != b for a, b in same.values()):
+        sys.exit('STOPPED. Something moved that should not. The final test is still shut and nothing frozen was changed. Send plans_again.json')
+    for n, x in old.items():
+        save(1, out, n.replace('.json', '_third_run.json'), x)
+    save(1, out, 'tune_report.json', rep | {'plans': P, 'auditor_moves_money': on})
+    save(1, out, 'frozen.json', z | {'auditor_moves_money': on, 'haircut': P['real_over_promised']})
+    say('FROZEN again. Only the auditor and the cut for hope changed. The cut was', z['haircut'], 'and is', P['real_over_promised'])
+    final(t, out, False)
 
 
 def predict(q, chosen, w, names, models):
@@ -543,6 +593,8 @@ def final(t, out, again):
     path = os.path.join(out, 'final_opened.txt')
     if not os.path.exists(os.path.join(out, 'frozen.json')):
         sys.exit('Run tune first. Nothing is frozen yet.')
+    if 'auditor_moves_money' not in json.load(open(os.path.join(out, 'frozen.json'), encoding='utf-8')):
+        sys.exit('This was frozen by an older version. Run finish, not final.')
     if os.path.exists(path) and not again:
         sys.exit('The final test was already opened: ' + open(path).read())
     z = json.load(open(os.path.join(out, 'frozen.json'), encoding='utf-8'))
@@ -594,8 +646,9 @@ def final(t, out, again):
     sg = t.scout_groups.S[:, TRAIN_TO] - t.scout_groups.S[:, TRAIN_TO - 180] >= 300; sg[0] = False
     R['scout'] = {'topics': scout_test(t.scout, weeks, t.scout.S[:, TRAIN_TO] - t.scout.S[:, TRAIN_TO - 180] >= 300), 'groups': scout_test(t.scout_groups, weeks, sg, 4)}
     R['auditor_planted'] = aud.planted(TEST[0])
-    R['plans'] = plans(t, PLAN_TEST, fk, f0, aud, z['trend_moves_money'], z['kind_moves_money'])
+    R['plans'] = plans(t, PLAN_TEST, fk, f0, aud, z['trend_moves_money'], z['kind_moves_money'], z['auditor_moves_money'])
     R['haircut_used'] = z['haircut']
+    R['auditor_moves_money'] = z['auditor_moves_money']
     R['trend_moves_money'], R['kind_moves_money'], R['trust'], R['one_video_only'] = z['trend_moves_money'], z['kind_moves_money'], z['trust'], z['one_video_only']
     R['real_over_promised_after_the_cut'] = round(R['plans']['real_over_promised'] / min(1.0, z['haircut']), 3)
     save(1, out, 'results.json', R)
@@ -664,6 +717,7 @@ def export(t, out, z, fk, f0, band, aud, d0=None):
     blur = np.exp(np.clip(g.normal(0, h, len(who)), -1.75 * h, 1.75 * h))
     blurf = blur
     why, trust = aud.verdict(d0)
+    pays = z['auditor_moves_money']
     creators, outcomes, prints = [], {}, []
     for n, c in enumerate(who):
         sh = SHARES[c, d0]
@@ -693,8 +747,8 @@ def export(t, out, z, fk, f0, band, aud, d0=None):
         P = SET['price']
         pr = float(np.clip(P['rupees_for_3_lakh_views'] * (usual * b / 3e5) ** .9 * np.exp(g.normal(0, P['spread'])), P['lowest'], P['highest']))
         s = 500 if pr < 20000 else 1000 if pr < 100000 else 5000
-        creators.append(dict(code=code, followers=int(ROUND[np.argmin(np.abs(np.log(ROUND / (fol * blurf[n]))))]), topics={GROUPS[x]: max(.1, round(float(sh[x]) * 4) / 4) for x in gs + topics[-2:] if sh[x] >= (.1 if x in gs else .05)}, usualViews=int(two(usual * b)), forecasts=fc, trustFactor=float(trust[c]),
-                             audit=dict(state=state, note=THIN if state == 'thin' else REASONS.get(why[c], ''), proven=bool(trust[c] < 1), oneVideo=bool(why[c] in aud.one)),
+        creators.append(dict(code=code, followers=int(ROUND[np.argmin(np.abs(np.log(ROUND / (fol * blurf[n]))))]), topics={GROUPS[x]: max(.1, round(float(sh[x]) * 4) / 4) for x in gs + topics[-2:] if sh[x] >= (.1 if x in gs else .05)}, usualViews=int(two(usual * b)), forecasts=fc, trustFactor=float(trust[c]) if pays else 1.0,
+                             audit=dict(state=state, note=THIN if state == 'thin' else REASONS.get(why[c], ''), proven=bool(pays and trust[c] < 1), oneVideo=bool(pays and why[c] in aud.one)),
                              rising=dict(**{'is': bool(ratio >= 1.5 and fol < 1e5)}, proven=bool(z['rising']), ratio=round(max(1.0, ratio), 1)), startPrice=int(max(s, round(pr / s) * s))))
         prints.append((creators[-1], int(c)))
     # Growth is the scout's own forecast for the next four weeks, with its 80% range.
@@ -739,7 +793,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--share', required=True)
     ap.add_argument('--out', required=True)
-    ap.add_argument('stage', choices=['tune', 'final'])
+    ap.add_argument('stage', choices=['tune', 'final', 'finish'])
     ap.add_argument('--again', action='store_true', help='only to repeat a run that crashed before results.json was written')
     ap.add_argument('--rows', type=int, default=MOST_ROWS, help='fewer rows need less memory: 900000 takes about 3 GB')
     o = ap.parse_args()
@@ -747,7 +801,7 @@ def main():
     if o.again and os.path.exists(os.path.join(o.out, 'results.json')):
         sys.exit('results.json exists. The final test is not opened again.')
     t = Data(o.share, say)
-    tune(t, o.out) if o.stage == 'tune' else final(t, o.out, o.again)
+    {'tune': lambda: tune(t, o.out), 'final': lambda: final(t, o.out, o.again), 'finish': lambda: finish(t, o.out)}[o.stage]()
 
 
 if __name__ == '__main__':
