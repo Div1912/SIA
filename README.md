@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-The language model is optional. Put `GROQ_API_KEY=...` in `app/.env.local` to use it. Without it, plain rules read the messages and everything still works.
+The language model is optional. Put `GROQ_API_KEY=...` in `app/.env.local` to use it. `node scripts/check-key.mjs` says whether it works. Without it, plain rules read the messages and everything still works.
 
 `npm test` runs the checks. `npm run build` makes the site in `app/dist`.
 

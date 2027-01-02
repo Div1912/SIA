@@ -32,6 +32,9 @@ function tooMany(who: string): boolean {
   return recent.length > A_MINUTE
 }
 
+// The free plan gives 100 answers a day for each model, so the same question is answered once.
+const kept = new Map<string, object>()
+
 const say = (status: number, body: object) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
 
 export async function POST(req: Request): Promise<Response> {
@@ -51,6 +54,8 @@ export async function POST(req: Request): Promise<Response> {
   }
   const job = body?.job === 'hear' ? HEAR : body?.job === 'choose' ? CHOOSE : null
   if (!job || typeof body.said !== 'string') return say(400, {})
+  const before = kept.get(text)
+  if (before) return say(200, before)
   const { job: _, ...given } = body
 
   const end = Date.now() + 3500
@@ -66,7 +71,10 @@ export async function POST(req: Request): Promise<Response> {
       })
       if (!res.ok) continue
       const out = (await res.json()) as { choices?: { message?: { content?: string } }[] }
-      return say(200, JSON.parse(out.choices?.[0]?.message?.content ?? ''))
+      const answer = JSON.parse(out.choices?.[0]?.message?.content ?? '') as object
+      if (kept.size > 300) kept.clear()
+      kept.set(text, answer)
+      return say(200, answer)
     } catch {
       // Slow, away or not JSON: try the smaller model, then let the rules take over.
     }
