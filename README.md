@@ -4,7 +4,32 @@ Say what you are launching and your budget. Get one plan: who to back, and the m
 
 Our entry for EnCode 2027 (IIT Guwahati), problem "Spend It Right" by Live2.ai.
 
-**State:** being built. The app runs on `forecasts/sample.json`, which holds invented creators and is marked as sample on every screen. None of its numbers are results.
+## What we found
+
+We learned from 7 lakh YouTube videos of 2018 and 2019, fixed every choice on earlier dates, and opened the final test once. It holds 74,820 later videos by 5,613 creators. Brackets hold the 95% interval.
+
+| Question | Answer |
+| --- | --- |
+| Does it forecast better than the average of the last ten videos? | **Yes.** Its miss is 11.0% lower (7.3 to 14.2) |
+| Than the last five? | **Yes.** 16.2% lower (11.2 to 20.1) |
+| For creators it has never seen? | **Yes.** 15.6% lower than the last ten (2.4 to 24.9) |
+| Is the 80% range honest? | **Yes.** 79.6% of real results landed inside |
+| Do its plans beat the most followed creators? | **Yes.** About 3.0 times the views for the same money (2.4 to 3.6) |
+| Do they beat plans made from the last ten average? | **Yes.** 10.3% more views (3.5 to 17.7) |
+| Plans made from the last five average? | **Not proven.** 2.9% more (4.0 fewer to 11.1 more) |
+| Does a creator under "Pay up to" beat one over it, rupee for rupee? | **Not proven.** 1.08 times (0.76 to 1.49) |
+| Did plans bring the views they promised? | **No.** 74% of them. The app now promises less, and that new cut is not tested yet |
+| Is one single video easy to call? | **No.** We are typically 2.0 times off, the plain averages 1.85 and 1.89 |
+
+Prices in these tests are simulated, with two price rules. The second one gave the same answers. All figures are in `results/final.json`.
+
+**Why we keep "Pay up to".** It is the price at which our forecasts see as many views for the same money with someone else. It lets a manager answer a quote, and it moves with the plan. What held up in the test is the whole plan, not the promise that each single creator under the limit wins.
+
+## Who is in the app
+
+Without `forecasts/standin.json` the app runs on `forecasts/sample.json`: invented creators, marked as sample on every screen.
+
+We do not publish rows about one real creator. Our own test showed why: someone who holds the public source file could name two in three of them. So the public file holds stand-ins. Each one mixes five real creators with the same topic, a similar size and the same auditor mark. The results in the envelope are real results, each from one real video, scaled to the stand-in. `train.py standins` makes the file and attacks it again.
 
 ## Run it
 
@@ -31,13 +56,47 @@ The language model is optional. Put `GROQ_API_KEY=...` in `app/.env.local` to us
 | `app/src/words` | Reads money, creators and requests. Writes the sentences |
 | `app/src/data` | Loads and checks the forecast file |
 | `forecasts` | The forecast file. The app knows nothing else about the model |
-| `model` | The test dates, fixed before training, and the step that cleans the YouTube data |
+| `model/data` | Cleans the YouTube data and takes the names out |
+| `model/intel` | The three models, the trend scout, the auditor, the planner for the test, and the test itself |
+| `model/*.json` | Test dates and settings, fixed before training |
 | `scripts` | Makes the sample files |
 | `api` | The one server function. It holds the language model's key |
 | `results` | The test results the app shows. Written by the test script, never by hand |
 
+## Make the results again
+
+Needs Python 3.10 or newer with numpy, pandas, lightgbm, xgboost and catboost, about 3 GB of memory, and the YouNiverse files (Zenodo record 4650046) in `raw`.
+
+```
+python model/data/clean.py --raw raw --out data
+python model/intel/train.py --share data/share --out data/model tune
+python model/intel/train.py --share data/share --out data/model final
+python model/intel/train.py --share data/share --out data/model standins
+python model/intel/summary.py results/final.json results/summary.json
+```
+
+`tune` tries three kinds of model on earlier dates and freezes the best, about 11 minutes on a laptop. `final` opens the test and refuses a second time. We used the earlier dates four times: three full runs, and one that made only the plans again after the auditor turned out to make them worse.
+
+## How it fits together
+
+```
+YouTube posts, names taken out
+  > three models compete, one is frozen, tested once
+  > a forecast file, checked when the app loads it
+  > the app: planner, limits and sentences run in the browser
+  > one server function asks a language model to read hard messages. It never supplies a number
+```
+
+## What it cannot tell you
+
+* The posts are from 2019 and earlier, in English, from channels with over 10,000 followers.
+* Prices are simulated until you type a real quote.
+* Views are not sales, and the data has no age, city or gender.
+* The test videos were not ads. A paid video may do worse.
+
 ## Credits
 
+* Data: YouNiverse by Manoel Horta Ribeiro and Robert West, CC BY 4.0. We removed names, titles and links.
 * Built by Div and Ujjwal. The before and after comparison is ported from Ujjwal's repo, `ukcreations/Spend_IT_Right`.
 * Built with AI coding tools.
 * The look starts from an earlier app by Div and contributors, redrawn for this one.

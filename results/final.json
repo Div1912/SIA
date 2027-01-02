@@ -1,0 +1,363 @@
+{
+ "written": "2027-01-02 11:14",
+ "state": "final",
+ "chosen": "LightGBM",
+ "videos": 74820,
+ "creators": 5613,
+ "everyone": {
+  "as_is_over_last5": [
+   17.111,
+   15.1094,
+   19.1896
+  ],
+  "as_is_over_last10": [
+   9.8691,
+   6.5385,
+   12.9122
+  ],
+  "levelled_over_last5": [
+   17.0141,
+   15.0045,
+   19.1063
+  ],
+  "levelled_over_last10": [
+   9.4767,
+   6.1912,
+   12.4419
+  ]
+ },
+ "levelled_better_than_a5": [
+  16.0931,
+  11.0921,
+  19.9681
+ ],
+ "levelled_better_than_a5_unseen_creators": [
+  20.2973,
+  7.3527,
+  28.2618
+ ],
+ "levelled_better_than_a10": [
+  10.6305,
+  7.0607,
+  13.6979
+ ],
+ "levelled_better_than_a10_unseen_creators": [
+  14.6398,
+  1.7826,
+  23.6921
+ ],
+ "typical_miss_times": {
+  "sia": 2.0,
+  "last5": 1.85,
+  "last10": 1.89
+ },
+ "better_than_a5": [
+  16.1976,
+  11.1563,
+  20.0971
+ ],
+ "better_than_a5_unseen_creators": [
+  20.6153,
+  7.4918,
+  28.6079
+ ],
+ "better_than_a10": [
+  11.0346,
+  7.334,
+  14.2174
+ ],
+ "better_than_a10_unseen_creators": [
+  15.605,
+  2.3899,
+  24.8856
+ ],
+ "better_than_usual": [
+  23.6886,
+  19.8453,
+  27.4663
+ ],
+ "better_than_usual_unseen_creators": [
+  24.7201,
+  8.522,
+  34.702
+ ],
+ "by_group": {
+  "rising creators": {
+   "videos": 15585,
+   "over_last10": [
+    10.8416,
+    1.2791,
+    18.8786
+   ]
+  },
+  "falling creators": {
+   "videos": 20394,
+   "over_last10": [
+    10.8477,
+    6.8429,
+    14.712
+   ]
+  },
+  "one recent hit": {
+   "videos": 10912,
+   "over_last10": [
+    13.8995,
+    5.1175,
+    22.3337
+   ]
+  },
+  "new kind of video for them": {
+   "videos": 1261,
+   "over_last10": [
+    8.3268,
+    -5.973,
+    23.2895
+   ]
+  }
+ },
+ "better_than_a10_without_the_top_creator": [
+  10.3035,
+  6.9217,
+  12.9175
+ ],
+ "range": {
+  "inside": 0.796,
+  "by_category": {
+   "Howto & Style": 0.791,
+   "Autos & Vehicles": 0.793,
+   "People & Blogs": 0.801,
+   "Gaming": 0.799,
+   "Entertainment": 0.8,
+   "Travel & Events": 0.753,
+   "Comedy": 0.791,
+   "Nonprofits & Activism": 0.786,
+   "Education": 0.814,
+   "Science & Technology": 0.783,
+   "Sports": 0.779,
+   "Pets & Animals": 0.792
+  },
+  "too_low": 0.122,
+  "too_high": 0.082
+ },
+ "ten_groups": [
+  {
+   "videos": 7482,
+   "said": 14000,
+   "real": 13000,
+   "last10": 13000
+  },
+  {
+   "videos": 7482,
+   "said": 22000,
+   "real": 21000,
+   "last10": 19000
+  },
+  {
+   "videos": 7482,
+   "said": 30000,
+   "real": 30000,
+   "last10": 27000
+  },
+  {
+   "videos": 7482,
+   "said": 40000,
+   "real": 49000,
+   "last10": 36000
+  },
+  {
+   "videos": 7482,
+   "said": 54000,
+   "real": 51000,
+   "last10": 51000
+  },
+  {
+   "videos": 7482,
+   "said": 74000,
+   "real": 66000,
+   "last10": 70000
+  },
+  {
+   "videos": 7482,
+   "said": 110000,
+   "real": 97000,
+   "last10": 100000
+  },
+  {
+   "videos": 7482,
+   "said": 160000,
+   "real": 140000,
+   "last10": 150000
+  },
+  {
+   "videos": 7482,
+   "said": 270000,
+   "real": 250000,
+   "last10": 270000
+  },
+  {
+   "videos": 7482,
+   "said": 800000,
+   "real": 660000,
+   "last10": 840000
+  }
+ ],
+ "scout": {
+  "topics": {
+   "topics": 62,
+   "weeks": 8,
+   "right_in_top_10": {
+    "scout": 2.88,
+    "last month repeats": 2.12
+   },
+   "chance": 1.61,
+   "miss_lower_than_last_month_repeats": [
+    39.58,
+    33.34,
+    45.81
+   ],
+   "miss_lower_than_nothing_changes": [
+    8.0,
+    3.42,
+    12.97
+   ],
+   "inside_its_80_range": 0.817
+  },
+  "groups": {
+   "topics": 17,
+   "weeks": 8,
+   "right_in_top_4": {
+    "scout": 1.38,
+    "last month repeats": 0.62
+   },
+   "chance": 0.94,
+   "miss_lower_than_last_month_repeats": [
+    38.09,
+    26.34,
+    48.25
+   ],
+   "miss_lower_than_nothing_changes": [
+    4.0,
+    0.76,
+    7.67
+   ],
+   "inside_its_80_range": 0.787
+  }
+ },
+ "auditor_planted": {
+  "creators": 3000,
+  "clean_called_odd": 0.09,
+  "views_bought_2.5x": {
+   "caught": 0.712,
+   "simple_jump_rule": 0.267
+  },
+  "views_bought_6x": {
+   "caught": 0.927,
+   "simple_jump_rule": 0.599
+  },
+  "honest_hit_4.5x_wrongly_called": {
+   "auditor": 0.08,
+   "simple_jump_rule": 0.49
+  },
+  "followers_bought_20_percent": 0.853,
+  "followers_bought_50_percent": 0.874,
+  "honest_followers_after_a_hit_wrongly_called": 0.093,
+  "likes_cut_to_a_fifth": 0.252,
+  "hidden_likes_wrongly_called": 0.0,
+  "no_likes_shown": 0.026,
+  "new_subject": 0.207
+ },
+ "plans": {
+  "price power 1.0": {
+   "plans": 480,
+   "views_per_plan": {
+    "sia": 6415722,
+    "trend_the_other_way": 6412218,
+    "auditor_the_other_way": 6528486,
+    "last10": 5817788,
+    "last5": 6237225,
+    "most_followed": 2155778
+   },
+   "sia_over_trend_the_other_way": [
+    1.0005,
+    0.9873,
+    1.0159
+   ],
+   "sia_over_auditor_the_other_way": [
+    0.9827,
+    0.9359,
+    1.0318
+   ],
+   "sia_over_last10": [
+    1.1028,
+    1.0347,
+    1.1767
+   ],
+   "sia_over_last5": [
+    1.0286,
+    0.9601,
+    1.1112
+   ],
+   "sia_over_most_followed": [
+    2.9761,
+    2.4432,
+    3.6154
+   ]
+  },
+  "price power 0.75": {
+   "plans": 480,
+   "views_per_plan": {
+    "sia": 6406301,
+    "trend_the_other_way": 6330298,
+    "auditor_the_other_way": 6473551,
+    "last10": 5790434,
+    "last5": 6127347,
+    "most_followed": 2462192
+   },
+   "sia_over_trend_the_other_way": [
+    1.012,
+    0.9893,
+    1.0378
+   ],
+   "sia_over_auditor_the_other_way": [
+    0.9896,
+    0.9324,
+    1.0477
+   ],
+   "sia_over_last10": [
+    1.1064,
+    1.0412,
+    1.1795
+   ],
+   "sia_over_last5": [
+    1.0455,
+    0.9735,
+    1.1214
+   ],
+   "sia_over_most_followed": [
+    2.6019,
+    2.1558,
+    3.1098
+   ]
+  },
+  "real_over_promised": 0.618,
+  "real_over_forecast_of_everyone_who_fits": 0.714,
+  "planned_kind_really_posted": 0.662,
+  "under_limit_over_rest_views_per_rupee": [
+   1.0752,
+   0.7554,
+   1.4908
+  ],
+  "creators_under_their_limit": 0.087
+ },
+ "haircut_used": 0.831,
+ "auditor_moves_money": false,
+ "trend_moves_money": false,
+ "kind_moves_money": true,
+ "trust": {
+  "likes": 0.73
+ },
+ "one_video_only": [
+  "likes"
+ ],
+ "real_over_promised_after_the_cut": 0.744
+}

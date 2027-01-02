@@ -1,6 +1,132 @@
 {
   "version": 1,
-  "state": "waiting",
-  "note": "Filled by the test script. No figure is typed by hand.",
-  "checks": {}
+  "state": "final",
+  "note": "Made by model/intel/summary.py from the final test. Not typed by hand.",
+  "checks": {
+    "later": {
+      "say": "Yes. Its miss is 11% lower than the average of a creator’s last ten videos.",
+      "won": true,
+      "facts": [
+        "On 74,820 videos by 5,613 creators of a size a plan can buy.",
+        "A typical single video lands 2.0 times off our expected number, 1.85 times off the last five and 1.89 times off the last ten. There the plain averages win. Ours is made for total views, where hits count, and one video usually gets less."
+      ],
+      "lines": [
+        {
+          "label": "Against the last ten",
+          "value": 11.0,
+          "low": 7.3,
+          "high": 14.2,
+          "unit": "%"
+        },
+        {
+          "label": "Against the last five",
+          "value": 16.2,
+          "low": 11.2,
+          "high": 20.1,
+          "unit": "%"
+        },
+        {
+          "label": "Creators it had never seen, last ten",
+          "value": 15.6,
+          "low": 2.4,
+          "high": 24.9,
+          "unit": "%"
+        },
+        {
+          "label": "Every creator, any size, last ten",
+          "value": 9.9,
+          "low": 6.5,
+          "high": 12.9,
+          "unit": "%"
+        }
+      ]
+    },
+    "range": {
+      "say": "Yes. 80 in 100 real results landed inside. We promised about 80.",
+      "won": true,
+      "facts": [
+        "12 in 100 came in under it, and 8 went over.",
+        "The range is wide on purpose. One video is hard to call."
+      ],
+      "split": [
+        12,
+        80,
+        8
+      ],
+      "lines": []
+    },
+    "plan": {
+      "say": "Yes, against the most followed people and the average of the last ten. Against the last five it is not proven.",
+      "won": true,
+      "facts": [
+        "480 plans at each of two price rules. In the first, a price rises evenly with views. In the second, big names cost less per view.",
+        "The plans brought 74% of the views they promised, so the promise was too high.",
+        "Since the test, the app promises less: 62% of the plain forecast, not 83%. That new cut has not met a test of its own yet.",
+        "Creators under their Pay up to limit brought 1.08 times the views per rupee of those over it (0.76 to 1.49). So we have not proven that one creator under the limit beats one over it. What held up is the whole plan."
+      ],
+      "lines": [
+        {
+          "label": "Against the last ten, even prices",
+          "value": 10.3,
+          "low": 3.5,
+          "high": 17.7,
+          "unit": "%"
+        },
+        {
+          "label": "Against the last ten, big names cheaper",
+          "value": 10.6,
+          "low": 4.1,
+          "high": 17.9,
+          "unit": "%"
+        },
+        {
+          "label": "Against the last five, even prices",
+          "value": 2.9,
+          "low": -4.0,
+          "high": 11.1,
+          "unit": "%"
+        },
+        {
+          "label": "Against the last five, big names cheaper",
+          "value": 4.6,
+          "low": -2.6,
+          "high": 12.1,
+          "unit": "%"
+        },
+        {
+          "label": "Against the most followed, even prices",
+          "value": 197.6,
+          "low": 144.3,
+          "high": 261.5,
+          "unit": "%"
+        }
+      ]
+    },
+    "agents": {
+      "say": "Influencer Intel moves the money. The other two find real things, but have not earned a say on price.",
+      "won": false,
+      "facts": [
+        "Trend Scout: of its ten fastest topics, 2.88 were right, against 2.12 if last month repeats and 1.61 by chance. Over 8 weeks.",
+        "Campaign Auditor: we hid bought views in real histories. It caught 71 in 100 small cases and 93 in 100 large ones, and wrongly called 8 in 100 honest hits.",
+        "An agent moves money only after plans or forecasts got better with it on earlier dates. The others tell you what to ask and change no price.",
+        "In the final test the auditor made no clear difference either way: minus 2% (minus 6% to 3%)."
+      ],
+      "lines": [
+        {
+          "label": "This plan against one where the trend moves money",
+          "value": 0.0,
+          "low": -1.3,
+          "high": 1.6,
+          "unit": "%"
+        },
+        {
+          "label": "This plan against one where the auditor moves money",
+          "value": -1.7,
+          "low": -6.4,
+          "high": 3.2,
+          "unit": "%"
+        }
+      ]
+    }
+  }
 }

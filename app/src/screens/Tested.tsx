@@ -6,10 +6,10 @@ import type { useTheme } from '../useTheme'
 
 /** One measured line: how far we beat (or lost to) something, with its 95% interval. Filled only by the test script. */
 interface Line { label: string; value: number; low: number; high: number; unit: string }
-interface Result { say: string; won: boolean; facts?: string[]; lines: Line[] }
+interface Result { /** Of 100 real results: under, inside and over the range. */ split?: number[]; say: string; won: boolean; facts?: string[]; lines: Line[] }
 
 const CHECKS = [
-  { id: 'later', title: 'Can it guess the next videos?', how: 'Learn from older posts, then guess newer ones it has never seen. Beside it: the average of each creator’s last five and last ten videos, and a language model given the same facts.' },
+  { id: 'later', title: 'Can it guess the next videos?', how: 'Learn from older posts, then guess newer ones it has never seen. Beside it: the average of each creator’s last five and last ten videos.' },
   { id: 'range', title: 'Is the range honest?', how: 'We give a low and a high for every video. About eight in ten real results should land between them.' },
   { id: 'plan', title: 'Do the picks win?', how: 'The same budget and the same prices on five past Mondays. Our plan against the most followed people, and against the best recent averages.' },
   { id: 'agents', title: 'Does every agent earn its place?', how: 'Take one agent away at a time and plan again. An agent that does not help moves no money.' },
@@ -50,10 +50,11 @@ export function Tested({ theme }: { theme: ReturnType<typeof useTheme> }) {
             return (
               <section key={c.id} aria-label={c.title} className="card rise flex flex-col p-5 sm:p-7" style={{ animationDelay: `${i * 70}ms` }}>
                 <h2 className="display text-[27px]">{c.title}</h2>
-                <p className="mt-3 flex-1 text-[14.5px] leading-relaxed text-soft">{c.how}</p>
+                <p className="mt-3 text-[14.5px] leading-relaxed text-soft">{c.how}</p>
                 {r ? (
                   <div className="mt-5 border-t border-line pt-4">
                     <p className="flex gap-2.5 font-semibold"><Check size={18} className={`mt-0.5 shrink-0 ${r.won ? 'text-good' : 'text-soft'}`} aria-hidden />{r.say}</p>
+                    {r.split && <Split of={r.split} />}
                     {r.lines.length > 0 && <ul className="mt-4 space-y-4">{r.lines.map((l) => <Interval key={l.label} l={l} />)}</ul>}
                     {r.facts && <ul className="mt-4 space-y-2 text-[14px] leading-relaxed text-soft">{r.facts.map((f) => <li key={f}>{f}</li>)}</ul>}
                   </div>
@@ -74,6 +75,16 @@ export function Tested({ theme }: { theme: ReturnType<typeof useTheme> }) {
           <p className="mt-5 border-t border-line pt-4 text-[13.5px] text-soft">Data: YouNiverse by Ribeiro and West, CC BY 4.0. Creator names are hidden on purpose.</p>
         </section>
       </main>
+    </div>
+  )
+}
+
+/** Of 100 real results, how many landed inside the range. */
+function Split({ of: [under = 0, inside = 0, over = 0] }: { of: number[] }) {
+  return (
+    <div role="img" aria-label={`${under} under, ${inside} inside, ${over} over`} className="mt-5">
+      <div className="grid grid-cols-20 gap-1" aria-hidden>{Array.from({ length: 100 }, (_, i) => <i key={i} className={`aspect-square rounded-full ${i < under ? 'bg-warn' : i < under + inside ? 'bg-blue/45' : 'bg-good'}`} />)}</div>
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-soft">{([['bg-warn', `${under} under`], ['bg-blue/45', `${inside} inside`], ['bg-good', `${over} over`]] as const).map(([k, l]) => <span key={l} className="flex items-center gap-2"><i className={`size-2.5 rounded-full ${k}`} aria-hidden />{l}</span>)}</p>
     </div>
   )
 }
