@@ -31,9 +31,13 @@ Prices in these tests are simulated, with two price rules. The second one gave t
 
 ## Who is in the app
 
-Without `forecasts/standin.json` the app runs on `forecasts/sample.json`: invented creators, marked as sample on every screen.
+Today the app runs on `forecasts/sample.json`: invented creators, marked as sample on every screen. They leave when the cards below are ready.
 
-We do not publish rows about one real creator. Our own test showed why: someone who holds the public source file could name two in three of them. So the public file holds stand-ins. Each one mixes five real creators with the same topic, a similar size and the same auditor mark. The results in the envelope are real results, each from one real video, scaled to the stand-in. `train.py standins` makes the file and attacks it again.
+We do not publish rows about one real creator. Our own test showed why: someone who holds the public source file could name two in three of them. Each card will be built from 20 or more real creators with the same topic, a similar size and the same story, such as one big hit. Every number on it is a plain average over all of them. `train.py app` makes the cards.
+
+## Red Pen, tested before it is shown
+
+SIA will correct a list of creators for the same money. Whether that brings more views is not known yet. The rules and the pass marks are in `model/intel/redpen.py`, written before the first run on real videos. We will print the result here, good or bad.
 
 ## Run it
 
@@ -75,7 +79,8 @@ Needs Python 3.10 or newer with numpy, pandas, lightgbm, xgboost and catboost, a
 python model/data/clean.py --raw raw --out data
 python model/intel/train.py --share data/share --out data/model tune
 python model/intel/train.py --share data/share --out data/model final
-python model/intel/train.py --share data/share --out data/model standins
+python model/intel/train.py --share data/share --out data/model app
+python model/intel/train.py --share data/share --out data/model redpen
 python model/intel/summary.py results/final.json results/summary.json
 ```
 
