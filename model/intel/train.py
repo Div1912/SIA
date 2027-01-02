@@ -12,6 +12,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from table import CATS, GAP, GROUPS, KINDS, NAMES, SET, SPLIT, TREND, Data, day, describe, iso, shares  # noqa: E402
+from auditor import REASONS, THIN, Auditor  # noqa: E402
+from scout import test as scout_test  # noqa: E402
 from planner import limits, most_followed, solve  # noqa: E402
 
 SEED = SPLIT['seed']
@@ -119,8 +121,22 @@ def cat_fit(r, s, cols, p):
     return lambda q: start(q) * np.exp(m.predict(pool(q, False), prediction_type='RawFormulaVal')), m.tree_count_
 
 
-# What a big channel counts for. "views": a miss of one lakh views is a miss of one lakh, whoever made it. "even": closer to one creator, one vote.
-WEIGHT = {'views': lambda q: 1.0, 'even': lambda q: UNIT * 5 / np.sqrt(start(q) * UNIT)}
+# How much a big channel counts for. 0: a miss of one lakh views is a miss of one lakh, whoever made it. 1: one video, one vote.
+def weight(a):
+    return lambda q: (start(q) / 1e5) ** -a
+
+
+def learn(r):
+    """Training rows only: creators with at least 1,000 views, and a hit counts for at most 30 times the average, so a few freak videos do not steer the trees."""
+    r = part(r, start(r) >= SET['learn']['least_views'])
+    r['y'] = np.minimum(r['y'], SET['learn']['hit_cap'] * start(r))
+    return r
+
+
+def planned(q):
+    """Creators of a size that a plan can buy. Nobody can buy a channel that costs more than 35% of the budget."""
+    lo, hi = SET['sizes_a_plan_can_buy']
+    return (q['usual'] >= lo) & (q['usual'] <= hi)
 
 
 def quantile_fit(r, s, cols, a):
@@ -138,6 +154,10 @@ def miss(p, y):
     """Poisson deviance: zero for a perfect forecast, and hits count."""
     p = np.maximum(p, 1)
     return 2 * (y * np.log(y / p) - (y - p))
+
+
+def typical(p, y):
+    return round(float(np.exp(np.median(np.abs(np.log(y / np.maximum(p, 1)))))), 2)
 
 
 def by_creator(c, *cols):
@@ -161,78 +181,6 @@ def groups_of(r):
     x = r['X']
     f = lambda n: x[:, COL[n]]
     return {'rising creators': f('slope') > .25, 'falling creators': f('slope') < -.25, 'one recent hit': f('max5_share') > .6, 'new kind of video for them': (r['kind'] > 1) & (f('kind_n') < 3), 'under 20 earlier videos': f('n_hist') < 20}
-
-
-# ---- agents
-
-def audit(t, c, d0):
-    """clear, check (odd numbers) or thin (too few posts), and how odd. Uses only videos known on day d0."""
-    a = t.first[c]
-    k = np.searchsorted(t.d[a:t.first[c + 1]], d0 - GAP, 'right')
-    if k < 12:
-        return 'thin', 0.0
-    lv, like = np.log(t.v[a + k - 12:a + k]), np.nan_to_num(t.likes[a + k - 12:a + k] / t.v[a + k - 12:a + k])
-    return judge(lv, like, d0 - t.d[a + k - 3])
-
-
-def judge(lv, like, since):
-    was, now = lv[:-2], lv[-2:]
-    jump = (now.mean() - np.median(was)) / max(.25, was.std())
-    drop = np.log((like[-2:].mean() + 1e-4) / (np.median(like[:-2]) + 1e-4))
-    odd = max(0, jump) * max(0, -drop) * 2 + max(0, jump - 3)
-    if since > 75:
-        return 'thin', odd
-    return ('check' if odd > ODD[0] else 'clear'), odd
-
-
-ODD = [2.0]
-
-
-def planted(t, who, d0):
-    """Puts four known problems into clean histories and counts how many each rule finds, at the same number of false alarms."""
-    g = np.random.default_rng(SEED)
-    hist = []
-    for c in who:
-        a = t.first[c]
-        k = np.searchsorted(t.d[a:t.first[c + 1]], d0 - GAP, 'right')
-        if k >= 12:
-            s = slice(a + k - 12, a + k)
-            hist.append((np.log(t.v[s]), np.nan_to_num(t.likes[s] / t.v[s]), d0 - t.d[a + k - 3]))
-    hist = [hist[i] for i in g.permutation(len(hist))[:3000]]
-    jump_rule = lambda lv: (lv[-2:].mean() - lv[:-2].mean()) / max(.25, lv[:-2].std())
-    ours0 = np.array([judge(lv, lk, 0)[1] for lv, lk, _ in hist]); theirs0 = np.array([jump_rule(lv) for lv, *_ in hist])
-    rate = float((ours0 > ODD[0]).mean())
-    cut = np.quantile(theirs0, 1 - rate) if rate else np.inf
-    out = {'flagged_in_clean_histories': round(rate, 3)}
-    for name, lift, likes in (('bought views, small', .9, .4), ('bought views, large', 1.8, .2), ('likes fall away', 0.3, .3), ('honest hit', 1.5, 1.0)):
-        o = np.mean([judge(np.r_[lv[:-2], lv[-2:] + lift], np.r_[lk[:-2], lk[-2:] * likes], 0)[1] > ODD[0] for lv, lk, _ in hist])
-        s = np.mean([jump_rule(np.r_[lv[:-2], lv[-2:] + lift]) > cut for lv, *_ in hist])
-        out[name] = {'auditor': round(float(o), 3), 'jump_rule': round(float(s), 3)}
-    return out
-
-
-def scout(t, lo, hi):
-    """Topics: does our growth forecast name the fastest growers better than last month's growers do?"""
-    n = len(t.topic_names)
-    last = int(t.d.max()) + 1
-    C = np.zeros((n, last + 1))
-    m = t.top >= 0
-    np.add.at(C, (t.top[m], t.d[m]), 1)
-    S = np.concatenate([np.zeros((n, 1)), np.cumsum(C, 1)], 1)
-    share = lambda e, w: (S[:, e] - S[:, e - w] + 10) / ((S[:, e] - S[:, e - w]).sum() + 10 * n)
-    big = S[:, TRAIN_TO] - S[:, TRAIN_TO - 180] >= 300
-    F = lambda e: np.stack([np.log(share(e, 28) / share(e - 28, 28)), np.log(share(e, 7) / share(e - 7, 21)), np.log(share(e, 28) / share(e, 84)), np.log(share(e - 28, 28) / share(e - 56, 28))], 1)[big]
-    Y = lambda e: np.log(share(e + 28, 28) / share(e, 28))[big]
-    past = range(day('2018-02-01'), TRAIN_TO - 28, 7)
-    X, y = np.concatenate([F(e) for e in past]), np.concatenate([Y(e) for e in past])
-    w = np.linalg.solve(X.T @ X + len(X) * .002 * np.eye(4), X.T @ y)
-    hits = {'scout': [], 'last_month': []}
-    for e in range(lo, hi - 27, 7):
-        true = set(np.argsort(-Y(e))[:10])
-        hits['scout'].append(len(true & set(np.argsort(-(F(e) @ w))[:10])))
-        hits['last_month'].append(len(true & set(np.argsort(-F(e)[:, 0])[:10])))
-    k = int(big.sum())
-    return {'topics': k, 'weeks': len(hits['scout']), 'right_in_top_10': {a: round(float(np.mean(b)), 2) for a, b in hits.items()}, 'chance': round(100 / max(k, 1), 2), 'weights': [round(float(x), 3) for x in w]}
 
 
 # ---- plans
@@ -311,8 +259,9 @@ def really(t, c, d0, kind, group, n):
     return float(v[o].sum()), int(like[o].sum())
 
 
-def plans(t, dates, expected, no_trend, trust=1.0, seeds=6, want_limits=True):
-    """Buys plans on past Mondays and adds up what really came. Every method sees the same people and the same prices."""
+def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_seeds=3):
+    """Buys plans on past Mondays and adds up what really came. Every method sees the same people and the same prices.
+    SIA's money follows the trend, the kind of video and the auditor only where each was proven on the tune dates."""
     out, lim, promised, kinds_hit = {}, [], [], [0, 0]
     for power in SET['price']['powers']:
         rowsum = []
@@ -323,13 +272,17 @@ def plans(t, dates, expected, no_trend, trust=1.0, seeds=6, want_limits=True):
                 if len(who) < 12:
                     continue
                 q = ask(t, who, d0, gs)
+                if not kind_on:
+                    q = part(q, q['kind'] == 0)
                 e, e0 = expected(q), no_trend(q)
+                with_trend = e
+                if not trend_on:
+                    e = e0
                 plain = e
-                if trust < 1:
-                    odd = np.array([trust if audit(t, x, d0)[0] == 'check' else 1.0 for x in who])[np.searchsorted(who, q['c'])]
-                    e, e0 = e * odd, e0 * odd
+                trust = aud.verdict(d0)[1][q['c']]
+                e = e * trust
+                other = (with_trend if not trend_on else e0) * trust
                 i = best_option(q, e)
-                i0 = best_option(q, e0)
                 c = q['c'][i]
                 most = np.full(len(c), SET['videos_each'])
                 fol = np.exp(np.nan_to_num(q['X'][i, COL['followers']], nan=0))
@@ -337,7 +290,7 @@ def plans(t, dates, expected, no_trend, trust=1.0, seeds=6, want_limits=True):
                     g = np.random.default_rng([SEED, seed, d0])
                     clean = np.clip(SET['price']['rupees_for_3_lakh_views'] * (q['usual'][i] / 3e5) ** power, SET['price']['lowest'], SET['price']['highest'])
                     p = clean * np.exp(g.normal(0, SET['price']['spread'], len(c)))
-                    buys = {'sia': solve(p, e[i], most), 'no_trend': solve(p, e0[i0], most), 'no_auditor': solve(p, plain[i], most), 'last10': solve(p, q['a10'][i], most), 'last5': solve(p, q['a5'][i], most), 'most_followed': most_followed(p, fol)}
+                    buys = {'sia': solve(p, e[i], most), 'trend_moving_money': solve(p, other[best_option(q, other)], most), 'no_auditor': solve(p, plain[i], most), 'last10': solve(p, q['a10'][i], most), 'last5': solve(p, q['a5'][i], most), 'most_followed': most_followed(p, fol)}
                     got = {}
                     for m, n in buys.items():
                         got[m] = sum(really(t, c[x], d0, q['kind'][i][x], q['group'][i][x], n[x])[0] for x in np.flatnonzero(n))
@@ -348,7 +301,7 @@ def plans(t, dates, expected, no_trend, trust=1.0, seeds=6, want_limits=True):
                         for x in np.flatnonzero(n):
                             h = really(t, c[x], d0, q['kind'][i][x], q['group'][i][x], n[x])[1]
                             kinds_hit[0] += h; kinds_hit[1] += n[x]
-                    if want_limits and seed == 0 and power == 1.0:
+                    if seed < limit_seeds:
                         # Limits are costly, so only the 25 strongest and 15 others.
                         top = np.argsort(-e[i])[:25]
                         rest = g.permutation(np.setdiff1d(np.arange(len(c)), top))[:15]
@@ -357,7 +310,7 @@ def plans(t, dates, expected, no_trend, trust=1.0, seeds=6, want_limits=True):
                         for x, l in zip(idx, L):
                             lim.append((c[x], p[x] <= l, really(t, c[x], d0, q['kind'][i][x], q['group'][i][x], 1)[0], clean[x]))
         R = np.array(rowsum)
-        names = ['sia', 'no_trend', 'no_auditor', 'last10', 'last5', 'most_followed']
+        names = ['sia', 'trend_the_other_way', 'no_auditor', 'last10', 'last5', 'most_followed']
         res = {'plans': len(R), 'views_per_plan': {m: round(float(x)) for m, x in zip(names, R.mean(0))}}
         # Plans of one goal on one day share people, so they are drawn together.
         K = R.reshape(-1, seeds, len(names)).sum(1)
@@ -389,18 +342,18 @@ class Forecaster:
         say(f'describing training videos, {every:.0%} of {n:,}')
         r = rows(t, TRAIN_FROM, TRAIN_TO, self.seen, every, hide=.25, most=SET['most_rows_per_creator']['train'])
         stop = r['d'] >= STOP_FROM
-        self.r, self.s = part(r, ~stop), part(r, stop)
+        self.r, self.s = learn(part(r, ~stop)), learn(part(r, stop))
         say(f"{len(self.r['y']):,} rows to learn from, {len(self.s['y']):,} to decide when to stop, {len(NAMES)} facts each")
 
     def train(self, name, trend=True, p=None):
         cols = [i for i, n in enumerate(NAMES) if trend or n not in TREND]
-        p = dict(p); p['w'] = WEIGHT[p['weight']]
+        p = dict(p); p['w'] = weight(p['weight'])
         f, n = {'LightGBM': lgb_fit, 'XGBoost': xgb_fit, 'CatBoost': cat_fit}[name](self.r, self.s, cols, p)
-        say(f"{name}, {'big channels count more' if p['weight'] == 'views' else 'closer to one vote each'}, size {p['leaves'] if name != 'CatBoost' else p['depth']}{'' if trend else ', no trend facts'}: {n} trees")
+        say(f"{name}, weight {p['weight']}, size {p['leaves'] if name != 'CatBoost' else p['depth']}{'' if trend else ', no trend facts'}: {n} trees")
         return f
 
 
-TRIES = [dict(weight='views', rate=.05, leaves=31, depth=6), dict(weight='views', rate=.05, leaves=95, depth=8), dict(weight='even', rate=.05, leaves=63, depth=7)]
+TRIES = [dict(weight=0, rate=.05, leaves=31, depth=6), dict(weight=.5, rate=.05, leaves=63, depth=7), dict(weight=1, rate=.05, leaves=31, depth=6), dict(weight=1, rate=.05, leaves=95, depth=8)]
 MOST_ROWS = 900_000
 
 
@@ -431,20 +384,32 @@ def tune(t, out):
     F = Forecaster(t)
     q = rows(t, TUNE[0], TUNE[1], np.arange(t.n))
     say(f"{len(q['y']):,} videos on the tune dates")
-    seen = np.isin(q['c'], F.seen)
+    seen, can = np.isin(q['c'], F.seen), planned(q)
+    Q = part(q, can)
+    say(f"{can.sum():,} of them by {len(np.unique(Q['c'])):,} creators of a size a plan can buy. The choice is made on these")
     table, models = [], {}
+
     def line(name, p):
-        m = miss(p, q['y'])
-        table.append(dict(name=name, miss=round(float(m.sum() / q['y'].sum()), 4), better_than_last5=gain(q, p, q['a5']), better_than_last10=gain(q, p, q['a10']), real_over_forecast=round(float(q['y'].sum() / p.sum()), 3), typical_miss_times=round(float(np.exp(np.median(np.abs(np.log(q['y'] / np.maximum(p, 1)))))), 2)))
+        m, pc = miss(p, q['y']), p[can]
+        bands = {}
+        for lo, hi in ((0, 9e3), (9e3, 1e5), (1e5, 1.6e6), (1.6e6, 1e12)):
+            b = (q['usual'] >= lo) & (q['usual'] < hi)
+            if b.sum() > 200:
+                bands[f'{lo:.0f} to {hi:.0f}'] = dict(videos=int(b.sum()), over_last10=gain(part(q, b), p[b], q['a10'][b]), real_over_forecast=round(float(q['y'][b].sum() / p[b].sum()), 3), typical_miss_times=typical(p[b], q['y'][b]))
+        table.append(dict(name=name, miss=round(float(m[can].sum() / Q['y'].sum()), 4), better_than_last5=gain(Q, pc, Q['a5']), better_than_last10=gain(Q, pc, Q['a10']), real_over_forecast=round(float(Q['y'].sum() / pc.sum()), 3), typical_miss_times=typical(pc, Q['y']), everyone_over_last10=gain(q, p, q['a10']), by_usual_views=bands))
         say(json.dumps(table[-1]))
-    line('average of the last 5', q['a5']); line('average of the last 10', q['a10'])
+
+    line('average of the last 5', q['a5']); line('average of the last 10', q['a10']); line('usual', q['usual'])
+    tries_all = []
     for name in ('LightGBM', 'XGBoost', 'CatBoost'):
         tries = []
         for p in TRIES:
             try:
                 f = F.train(name, p=p)
                 x = f(q)
-                tries.append((miss(x, q['y']).sum(), p, f, x))
+                tries.append((miss(x[can], Q['y']).sum(), p, f, x))
+                tries_all.append(dict(name=name, **p, miss=round(float(tries[-1][0] / Q['y'].sum()), 4), everyone=round(float(miss(x, q['y']).sum() / q['y'].sum()), 4), typical_miss_times=typical(x[can], Q['y']), real_over_forecast=round(float(Q['y'].sum() / x[can].sum()), 3)))
+                say(json.dumps(tries_all[-1]))
             except Exception as e:  # one model failing must not lose the others, and is written down
                 say(name, 'FAILED', repr(e)[:300])
         if tries:
@@ -452,20 +417,31 @@ def tune(t, out):
             models[name] = (p, f, x)
             line(name, x)
     names = list(models)
-    w = choose_blend(q, [models[n][2] for n in names])
+    w = choose_blend(Q, [models[n][2][can] for n in names])
     mix = blend(w, q, [models[n][2] for n in names])
     line('blend', mix)
-    best_one = min(names, key=lambda n: miss(models[n][2], q['y']).sum()) if names else None
     singles = {'average of the last 5': q['a5'], 'average of the last 10': q['a10'], **{n: models[n][2] for n in names}}
-    win = min(singles, key=lambda n: miss(singles[n], q['y']).sum())
+    win = min(singles, key=lambda n: miss(singles[n][can], Q['y']).sum())
     # A blend is kept only when it is clearly better than the best single forecast.
-    edge = gain(q, mix, singles[win])
+    edge = gain(Q, mix[can], singles[win][can])
     say('blend against the best single one:', win, edge)
     chosen = 'blend' if edge[1] > 0 else win
     e = mix if chosen == 'blend' else singles[chosen]
-    report = {'written': time.strftime('%Y-%m-%d %H:%M'), 'state': 'tune', 'creators': t.n, 'tune_videos': len(q['y']), 'table': table, 'blend': dict(zip(['last5', 'last10'] + names, w)), 'blend_over_best_single': edge, 'chosen': chosen}
-    report['chosen_by_group'] = {g: dict(videos=int(m.sum()), over_last5=gain(part(q, m), e[m], q['a5'][m]), over_last10=gain(part(q, m), e[m], q['a10'][m])) for g, m in groups_of(q).items() if m.sum() > 200}
-    report['unseen_creators_over_last10'] = gain(part(q, ~seen), e[~seen], q['a10'][~seen])
+    report = {'written': time.strftime('%Y-%m-%d %H:%M'), 'state': 'tune', 'creators': t.n, 'tune_videos': len(q['y']), 'videos_a_plan_can_buy': int(can.sum()), 'tries': tries_all, 'table': table, 'blend': dict(zip(['last5', 'last10'] + names, w)), 'blend_over_best_single': edge, 'chosen': chosen}
+    ec = e[can]
+    report['chosen_by_group'] = {g: dict(videos=int(m.sum()), over_last5=gain(part(Q, m), ec[m], Q['a5'][m]), over_last10=gain(part(Q, m), ec[m], Q['a10'][m])) for g, m in groups_of(Q).items() if m.sum() > 200}
+    u = ~seen[can]
+    report['unseen_creators_over_last10'] = gain(part(Q, u), ec[u], Q['a10'][u])
+
+    # Views are counted in autumn 2019, so a newer video has had less time to grow than the older ones it is compared with.
+    # One factor per method, averages too, takes that out. Shown here on dates it was not measured on.
+    first = Q['d'] <= FIT[1]
+    level = lambda p, m: float(Q['y'][m].sum() / p[m].sum())
+    report['level'] = {n: dict(first_month=round(level(p[can], first), 4), second_month=round(level(p[can], ~first), 4)) for n, p in (('chosen', e), ('last5', q['a5']), ('last10', q['a10']))}
+    half = part(Q, ~first)
+    a = {n: p[can][~first] * level(p[can], first) for n, p in (('chosen', e), ('last5', q['a5']), ('last10', q['a10']))}
+    report['levelled_second_month'] = dict(over_last5=gain(half, a['chosen'], a['last5']), over_last10=gain(half, a['chosen'], a['last10']))
+    say('level', report['level'], report['levelled_second_month'])
 
     # Does knowing the kind help, and does the trend?
     use = names if chosen == 'blend' else [chosen] if chosen in names else []
@@ -473,38 +449,55 @@ def tune(t, out):
     h = dict(q); h['X'] = q['X'].copy()
     for n in ('kind', 'kind_n', 'kind_over', 'kind_share', 'both_n', 'both_over'):
         h['X'][:, COL[n]] = np.nan
-    known = q['kind'] > 1
+    known = (q['kind'] > 1) & can
     report['knowing_the_kind'] = gain(part(q, known), e[known], fk(h)[known]) if use else None
     flat = {}
     for n in use:
         flat[n] = F.train(n, trend=False, p=models[n][0])
     f0 = (lambda z: predict(z, chosen, w, names, flat)) if use else fk
-    report['trend_facts'] = gain(q, e, f0(q)) if use else None
+    report['trend_facts'] = gain(Q, ec, f0(Q)) if use else None
     report['trend_moves_money'] = bool(use and report['trend_facts'][1] > 0)
+    report['kind_moves_money'] = bool(use and report['knowing_the_kind'][1] > 0)
     say('kind helps:', report['knowing_the_kind'], ' trend helps:', report['trend_facts'])
 
     # The range: low, middle and high, widened until 80% land inside on the first month, then checked on the second
     allc = list(range(len(NAMES)))
-    qs = [quantile_fit(F.r, F.s, allc, a) for a in (.1, .5, .9)]
+    near = lambda z: part(z, planned(z))
+    qs = [quantile_fit(near(F.r), near(F.s), allc, a) for a in (.1, .5, .9)]
     z = np.log(q['y'] / start(q))
     lo, mid, hi = (f(q) for f in qs)
-    fit, chk = q['d'] <= FIT[1], q['d'] >= CHECK[0]
+    fit, chk = can & (q['d'] <= FIT[1]), can & (q['d'] >= CHECK[0])
     wide = float(np.quantile(np.maximum(lo - z, z - hi)[fit], .8))
     inside = (z >= lo - wide) & (z <= hi + wide)
-    report['range'] = {'widened_by': round(wide, 4), 'inside_first_month': round(float(inside[fit].mean()), 3), 'inside_second_month': round(float(inside[chk].mean()), 3), 'typical_width_times': round(float(np.exp(np.median(hi - lo + 2 * wide))), 1)}
+    report['range'] = {'widened_by': round(wide, 4), 'inside_first_month': round(float(inside[fit].mean()), 3), 'inside_second_month': round(float(inside[chk].mean()), 3), 'typical_width_times': round(float(np.exp(np.median((hi - lo)[can] + 2 * wide))), 1), 'typical_miss_of_the_middle': typical((start(q) * np.exp(mid))[can], Q['y'])}
     say('range', report['range'])
 
-    # Auditor: does money have to move, or only the number of videos?
-    # The cut is set so that about one in ten ordinary creators is flagged.
-    odd = np.array([audit(t, c, TUNE[0])[1] for c in range(t.n)])
-    ODD[0] = float(np.quantile(odd, .9))
-    flag = np.isin(q['c'], np.flatnonzero(odd > ODD[0]))
-    T = by_creator(q['c'], q['y'] * flag, e * flag, q['y'] * ~flag, e * ~flag)
-    r = interval(T, lambda s: (s[0] / s[1]) / (s[2] / s[3]))
-    report['auditor'] = {'cut': round(ODD[0], 3), 'flagged_real_over_forecast_against_the_rest': r, 'moves_money': bool(r[2] < 1), 'trust_factor': round(min(1, r[0]), 2) if r[2] < 1 else 1.0, 'planted': planted(t, np.arange(t.n), TUNE[0])}
-    say('auditor', report['auditor'])
-    report['scout'] = scout(t, TUNE[0], TUNE[1])
-    say('scout', report['scout'])
+    # Auditor: each reason moves money only if the creators it flags really got less than forecast, with the whole interval below 1
+    aud = Auditor(t, GAP, len(GROUPS))
+    aud.settle(TUNE[0])
+    why = np.empty(len(Q['y']), dtype=object)
+    for d0 in range(TUNE[0], TUNE[1] + 1, 14):
+        m = (Q['d'] >= d0) & (Q['d'] < d0 + 14)
+        why[m] = aud.verdict(d0)[0][Q['c'][m]]
+    clear, rep = why == '', {}
+    for x in list(REASONS) + ['thin']:
+        m = why == x
+        if m.sum() < 50:
+            rep[x] = dict(videos=int(m.sum()))
+            continue
+        ok = m | clear
+        T = by_creator(Q['c'][ok], *(z[ok] * f[ok] for f in (m, clear) for z in (Q['y'], ec)))
+        r = interval(T, lambda s: (s[0] / max(s[1], 1)) / (s[2] / s[3]))
+        rep[x] = dict(videos=int(m.sum()), creators=int(len(np.unique(Q['c'][m]))), real_over_forecast_against_clear=r, moves_money=bool(r[2] < 1 and x != 'thin'))
+        if rep[x]['moves_money']:
+            aud.trust[x] = round(min(1, r[0]), 2)
+    report['auditor'] = {'cuts': [round(x, 3) for x in aud.cut], 'by_reason': rep, 'trust': aud.trust, 'planted': aud.planted(TUNE[0])}
+    say('auditor', json.dumps(report['auditor']))
+    weeks = range(day('2019-03-11'), TUNE[1] - 27, 7)
+    sizes = lambda s, n: s.S[:, TRAIN_TO] - s.S[:, TRAIN_TO - 180] >= n
+    sg = sizes(t.scout_groups, 300); sg[0] = False
+    report['scout'] = {'topics': scout_test(t.scout, weeks, sizes(t.scout, 300)), 'groups': scout_test(t.scout_groups, weeks, sg, 4), 'heat_now': {GROUPS[x]: round(float(np.exp(t.heat.now(np.array([x]), np.array([TUNE[1]]))[0])), 3) for x in range(1, len(GROUPS))}}
+    say('scout', json.dumps(report['scout']))
 
     # Rising creators against others with the same recent average
     up = (q['X'][:, COL['half_year_over']] < -np.log(1.5) + (np.log(q['a5']) - np.log(q['a10']))) & (q['X'][:, COL['followers']] < np.log(1e5))
@@ -515,8 +508,10 @@ def tune(t, out):
     r = interval(T, lambda s: s[0] / s[1])
     report['rising'] = {'videos': int(up.sum()), 'real_views_over_same_usual': r, 'mark_is_shown': bool(r[1] > 1)}
     say('rising', report['rising'])
-    report['plans'] = plans(t, PLAN_TUNE, fk, f0, report['auditor']['trust_factor'])
-    frozen = {'chosen': chosen, 'blend': w, 'names': names, 'settings': {n: models[n][0] | {'w': None} for n in names}, 'wide': wide, 'odd_cut': ODD[0], 'trust': report['auditor']['trust_factor'], 'trend_moves_money': report['trend_moves_money'], 'rising': report['rising']['mark_is_shown'], 'haircut': report['plans']['real_over_promised'], 'scout_weights': report['scout']['weights']}
+    now = report['level']['chosen']['second_month']
+    level_ = lambda f: lambda z: f(z) * now
+    report['plans'] = plans(t, PLAN_TUNE, level_(fk), level_(f0), aud, report['trend_moves_money'], report['kind_moves_money'])
+    frozen = {'chosen': chosen, 'blend': w, 'names': names, 'settings': {n: models[n][0] | {'w': None} for n in names}, 'wide': wide, 'auditor_cut': aud.cut, 'trust': aud.trust, 'trend_moves_money': report['trend_moves_money'], 'kind_moves_money': report['kind_moves_money'], 'level': {n: x['second_month'] for n, x in report['level'].items()}, 'rising': report['rising']['mark_is_shown'], 'haircut': report['plans']['real_over_promised']}
     save(1, out, 'tune_report.json', report)
     save(1, out, 'frozen.json', frozen)
     say('FROZEN. Chosen:', chosen, '. Look at tune_report.json before running final')
@@ -542,16 +537,27 @@ def final(t, out, again):
     with open(path, 'a') as f:
         f.write(time.strftime('%Y-%m-%d %H:%M ') + json.dumps({k: z[k] for k in ('chosen', 'blend')}) + '\n')
     say('FINAL. Opening the test, with', z['chosen'])
-    ODD[0] = z['odd_cut']
+    aud = Auditor(t, GAP, len(GROUPS))
+    aud.cut, aud.trust = z['auditor_cut'], z['trust']
     F = Forecaster(t)
     use = [n for n, x in zip(z['names'], z['blend'][2:]) if z['chosen'] == n or (z['chosen'] == 'blend' and x)]
     M = {n: F.train(n, p=z['settings'][n]) for n in use}
     M0 = {n: F.train(n, trend=False, p=z['settings'][n]) for n in use}
-    fk, f0 = (lambda q, m=m: predict(q, z['chosen'], z['blend'], z['names'], m) for m in (M, M0))
+    fk, f0 = (lambda q, m=m: predict(q, z['chosen'], z['blend'], z['names'], m) * z['level']['chosen'] for m in (M, M0))
     q = rows(t, TEST[0], TEST[1], np.arange(t.n))
-    e = fk(q)
+    # The averages get their own factor, measured on the same tune dates, so nobody wins by that alone.
+    avg = {n: dict(q, a5=q['a5'] * z['level']['last5'], a10=q['a10'] * z['level']['last10'])[n] for n in ('a5', 'a10')}
+    e = fk(q) if z['trend_moves_money'] else f0(q)
+    R0 = {'everyone': {f'{k}_{n}': gain(q, e, v) for k, s in (('as_is', q), ('levelled', avg)) for n, v in (('over_last5', s['a5']), ('over_last10', s['a10']))}}
+    can = planned(q)
+    q, e, avg = part(q, can), e[can], {n: v[can] for n, v in avg.items()}
     seen = np.isin(q['c'], F.seen)
     R = {'written': time.strftime('%Y-%m-%d %H:%M'), 'state': 'final', 'chosen': z['chosen'], 'videos': len(q['y']), 'creators': int(len(np.unique(q['c'])))}
+    R.update(R0)
+    for n in ('a5', 'a10'):
+        R[f'levelled_better_than_{n}'] = gain(q, e, avg[n])
+        R[f'levelled_better_than_{n}_unseen_creators'] = gain(part(q, ~seen), e[~seen], avg[n][~seen])
+    R['typical_miss_times'] = {'sia': typical(e, q['y']), 'last5': typical(q['a5'], q['y']), 'last10': typical(q['a10'], q['y'])}
     for a in ('a5', 'a10', 'usual'):
         R[f'better_than_{a}'] = gain(q, e, q[a])
         R[f'better_than_{a}_unseen_creators'] = gain(part(q, ~seen), e[~seen], q[a][~seen])
@@ -559,7 +565,8 @@ def final(t, out, again):
     big = np.argmax(np.bincount(q['c'], miss(q['a10'], q['y']) - miss(e, q['y'])))
     R['better_than_a10_without_the_top_creator'] = gain(part(q, q['c'] != big), e[q['c'] != big], q['a10'][q['c'] != big])
     allc = list(range(len(NAMES)))
-    Q = [quantile_fit(F.r, F.s, allc, a) for a in (.1, .5, .9)]
+    near = lambda x: part(x, planned(x))
+    Q = [quantile_fit(near(F.r), near(F.s), allc, a) for a in (.1, .5, .9)]
     def band(x):
         lo, mid, hi = (f(x) for f in Q)
         lo, hi = lo - z['wide'], hi + z['wide']
@@ -570,13 +577,15 @@ def final(t, out, again):
     R['range'] = {'inside': round(float(ins.mean()), 3), 'by_category': {t.cats[int(c)]: round(float(ins[q['X'][:, COL['category']] == c].mean()), 3) for c in np.unique(q['X'][:, COL['category']])}, 'too_low': round(float((q['y'] < lo).mean()), 3), 'too_high': round(float((q['y'] > hi).mean()), 3)}
     R['ten_groups'] = by_size(q, e)
     say(json.dumps(R))
-    R['scout'] = scout(t, TEST[0] - 28, TEST[1] - 1)
-    R['auditor_planted'] = planted(t, np.arange(t.n), TEST[0])
-    R['plans'] = plans(t, PLAN_TEST, fk, f0, z['trust'])
+    weeks = range(TEST[0] - 27, TEST[1] - 27, 7)
+    sg = t.scout_groups.S[:, TRAIN_TO] - t.scout_groups.S[:, TRAIN_TO - 180] >= 300; sg[0] = False
+    R['scout'] = {'topics': scout_test(t.scout, weeks, t.scout.S[:, TRAIN_TO] - t.scout.S[:, TRAIN_TO - 180] >= 300), 'groups': scout_test(t.scout_groups, weeks, sg, 4)}
+    R['auditor_planted'] = aud.planted(TEST[0])
+    R['plans'] = plans(t, PLAN_TEST, fk, f0, aud, z['trend_moves_money'], z['kind_moves_money'])
     R['haircut_used'] = z['haircut']
     save(1, out, 'results.json', R)
     say('results.json written')
-    export(t, out, z, fk, f0, band)
+    export(t, out, z, fk, f0, band, aud)
     say('DONE')
 
 
@@ -601,7 +610,7 @@ APP_TOPICS = [g for g in SET['groups']]
 NAMES_OF = {'student': 'student life', 'tech': 'phones and gadgets', 'home': 'home and garden', 'fairness': 'fairness products', 'parenting': 'family and toys', 'cars': 'cars and bikes', 'books': 'books and art'}
 
 
-def export(t, out, z, fk, f0, band, d0=None):
+def export(t, out, z, fk, f0, band, aud, d0=None):
     """real.json and real-outcomes.json for the app. Renumbered in random order and rounded."""
     d0 = d0 or PLAN_TEST[0]
     g = np.random.default_rng()
@@ -625,6 +634,7 @@ def export(t, out, z, fk, f0, band, d0=None):
     h = SET['hide_sizes']
     blur = np.exp(np.clip(g.normal(0, h, len(who)), -1.75 * h, 1.75 * h))
     blurf = blur
+    why, trust = aud.verdict(d0)
     creators, outcomes, prints = [], {}, []
     for n, c in enumerate(who):
         sh = SHARES[c, d0]
@@ -642,7 +652,7 @@ def export(t, out, z, fk, f0, band, d0=None):
         if not fol:
             continue
         usual = float(q['usual'][0])
-        state, _ = audit(t, c, d0)
+        state = {'': 'clear', 'thin': 'thin'}.get(why[c], 'check')
         half = q['X'][0, COL['half_year_over']]
         ratio = float(np.exp(np.log(q['a5'][0]) - np.log(q['a10'][0]) - half)) if np.isfinite(half) else 1.0
         fc = []
@@ -654,16 +664,14 @@ def export(t, out, z, fk, f0, band, d0=None):
         P = SET['price']
         pr = float(np.clip(P['rupees_for_3_lakh_views'] * (usual * b / 3e5) ** .9 * np.exp(g.normal(0, P['spread'])), P['lowest'], P['highest']))
         s = 500 if pr < 20000 else 1000 if pr < 100000 else 5000
-        creators.append(dict(code=code, followers=int(ROUND[np.argmin(np.abs(np.log(ROUND / (fol * blurf[n]))))]), topics={GROUPS[x]: max(.1, round(float(sh[x]) * 4) / 4) for x in gs + topics[-2:] if sh[x] >= (.1 if x in gs else .05)}, usualViews=int(two(usual * b)), forecasts=fc, trustFactor=z['trust'] if state == 'check' else 1,
-                             audit=dict(state=state, note={'check': 'their last two videos jumped with fewer likes than usual', 'thin': 'they have posted only a few videos lately', 'clear': ''}[state], proven=z['trust'] < 1),
+        creators.append(dict(code=code, followers=int(ROUND[np.argmin(np.abs(np.log(ROUND / (fol * blurf[n]))))]), topics={GROUPS[x]: max(.1, round(float(sh[x]) * 4) / 4) for x in gs + topics[-2:] if sh[x] >= (.1 if x in gs else .05)}, usualViews=int(two(usual * b)), forecasts=fc, trustFactor=float(trust[c]),
+                             audit=dict(state=state, note=THIN if state == 'thin' else REASONS.get(why[c], ''), proven=bool(trust[c] < 1)),
                              rising=dict(**{'is': bool(ratio >= 1.5 and fol < 1e5)}, proven=bool(z['rising']), ratio=round(max(1.0, ratio), 1)), startPrice=int(max(s, round(pr / s) * s))))
         prints.append((creators[-1], int(c)))
-    grow = []
-    for x in topics:
-        # The range is how much this number moved from month to month over the last year.
-        past = [float(t.trend.growth(np.array([x]), np.array([d0 - 28 * m]))[0]) for m in range(13)]
-        grow.append((GROUPS[x], *(float(np.exp(past[0] + s * np.std(past[1:])) - 1) for s in (0, -1.28, 1.28))))
-    file = dict(version=1, mode='real', today=iso(d0), haircut=min(1.0, z['haircut']), correlation=0, topics=[dict(id=k, name=NAMES_OF.get(k, k), growth=round(v, 2), low=round(l, 2), high=round(h, 2), proven=z['trend_moves_money']) for k, v, l, h in grow], creators=creators)
+    # Growth is the scout's own forecast for the next four weeks, with its 80% range.
+    g_, sd = t.scout_groups.next(d0)
+    grow = [(GROUPS[x], *(float(np.exp(g_[x] + s * sd) - 1) for s in (0, -1.28, 1.28)), round(float(np.exp(t.heat.now(np.array([x]), np.array([d0]))[0])), 2)) for x in topics]
+    file = dict(version=1, mode='real', today=iso(d0), haircut=min(1.0, z['haircut']), correlation=0, topics=[dict(id=k, name=NAMES_OF.get(k, k), growth=round(v, 2), low=round(l, 2), high=round(h, 2), heat=w, proven=z['trend_moves_money']) for k, v, l, h, w in grow], creators=creators)
     save(None, out, 'real.json', file)
     save(None, out, 'real-outcomes.json', dict(version=1, mode='real', until=iso(d0 + 28), creators=outcomes))
     # Play the attacker: someone holding the whole source file, who ranks every creator by how well they fit the public row.

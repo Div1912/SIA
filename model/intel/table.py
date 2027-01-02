@@ -4,6 +4,8 @@ from array import array
 from datetime import date, timedelta
 import numpy as np
 
+from scout import Heat, Scout
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPLIT = json.load(open(os.path.join(HERE, '..', 'splits.json'), encoding='utf-8'))
 SET = json.load(open(os.path.join(HERE, '..', 'settings.json'), encoding='utf-8'))
@@ -65,6 +67,11 @@ class Data:
         self.wfirst = np.searchsorted(wc[o], np.arange(self.n + 1))
         say(f'{self.n:,} creators, {len(self.d):,} videos, {len(self.wd):,} weeks')
         self.trend = Trend(self)
+        self.heat = Heat(self, len(GROUPS), GAP)
+        # Older videos are only kept for some creators, so the scout starts where every video is in, with twelve weeks behind it.
+        first = day('2018-12-26')
+        self.scout = Scout(self.top, self.d, self.topic_names, first)
+        self.scout_groups = Scout(self.g[:, 0].astype(int), self.d, GROUPS, first)
 
 
 class Trend:
@@ -90,9 +97,9 @@ class Trend:
 NAMES = ['a10_log', 'a5_over', 'a3_over', 'a30_over', 'med_over', 'last_over', 'max5_share', 'sd10', 'slope', 'n_hist', 'half_year_over', 'hist_age',
          'gap', 'posts28', 'posts90', 'secs10', 'like10', 'like_jump', 'followers', 'views_per_follower', 'fgrow4', 'fgrow12', 'chan_views4_over', 'chan_views_trend',
          'category', 'kind', 'kind_n', 'kind_over', 'kind_share', 'group', 'group_n', 'group_over', 'group_share', 'both_n', 'both_over',
-         'topic_growth', 'topic_growth_before']
+         'topic_growth', 'topic_growth_before', 'topic_next', 'topic_heat', 'topic_heat_before']
 CATS = ['category', 'kind', 'group']
-TREND = ['topic_growth', 'topic_growth_before']
+TREND = ['topic_growth', 'topic_growth_before', 'topic_next', 'topic_heat', 'topic_heat_before']
 
 
 def describe(t, c, days, kinds, groups):
@@ -173,6 +180,10 @@ def describe(t, c, days, kinds, groups):
                 if y:
                     like_this(on & (kd == y), 'both_n', 'both_over', None, (groups == x) & (kinds == y))
     put('topic_growth', np.where(groups > 0, t.trend.growth(groups, days), 0)); put('topic_growth_before', np.where(groups > 0, t.trend.growth(groups, days, 28), 0))
+    put('topic_heat', np.where(groups > 0, t.heat.now(groups, days), 0)); put('topic_heat_before', np.where(groups > 0, t.heat.now(groups, days, 28), 0))
+    weeks, back = np.unique(days // 7, return_inverse=True)
+    grow = np.stack([t.scout_groups.next(int(w * 7))[0] for w in weeks])
+    put('topic_next', np.where(groups > 0, grow[back, groups], 0))
     X[~ok] = np.nan
     return X, np.where(ok, a5, np.nan), np.where(ok, a10, np.nan), np.where(ok, np.exp(med), np.nan)
 

@@ -1,10 +1,12 @@
 {
-  "written": "2027-01-02, before any training",
+  "written": "2027-01-02, before any training. learn and sizes_a_plan_can_buy were added after the first tune run, before the final test",
   "budget": 1000000,
   "price": { "rupees_for_3_lakh_views": 100000, "powers": [1.0, 0.75], "spread": 0.35, "lowest": 3000, "highest": 800000 },
   "share": 0.35, "creators": [4, 8], "videos_each": 3,
   "leave_at": 1.5,
   "most_rows_per_creator": { "train": 150, "test": 40, "why": "one channel has 55,281 videos. Nobody may count for more than this many" },
+  "learn": { "least_views": 1000, "hit_cap": 30 },
+  "sizes_a_plan_can_buy": [9000, 1600000],
   "hide_sizes": 0,
   "too_many_videos_in_28_days": 120,
   "groups": {
