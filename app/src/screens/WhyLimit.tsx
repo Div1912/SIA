@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { ForecastFile } from '../data/types'
-import { whyLimit, type Choices, type Row } from '../plan/session'
+import { oneOnly, whyLimit, type Choices, type Row } from '../plan/session'
 import { rupees, views } from '../words/money'
 import { kinds, topicName } from '../words/say'
 
@@ -14,7 +14,7 @@ export function WhyLimit({ r, file, choices }: { r: Row; file: ForecastFile; cho
     { who: 'Their usual views', why: `${views(r.creator.usualViews)} on a normal video`, from: 0, to: s.usual },
     { who: 'Influencer Intel', why: f.kind === 'any' || lift === 1 ? 'their next videos look like their usual ones' : `their ${kinds(f.kind)} get ${lift} times that${f.videos < 8 ? `, from only ${f.videos}` : ''}`, from: s.usual, to: s.forecast },
     { who: 'Trend Scout', why: topic.proven ? `${topicName(file, topic.id)} is ${topic.growth >= 0 ? 'growing' : 'slowing'}` : `${topicName(file, topic.id)} ${topic.growth >= 0.1 ? 'looks to be growing' : 'is steady'}, but not proven to move views`, from: s.forecast, to: s.trend },
-    { who: 'Campaign Auditor', why: r.creator.audit.state === 'clear' ? 'nothing odd in their numbers' : `one video only, ${r.creator.audit.note}`, from: s.trend, to: s.trust },
+    { who: 'Campaign Auditor', why: r.creator.audit.state === 'clear' ? 'nothing odd in their numbers' : `${oneOnly(r.creator) ? 'one video only, ' : ''}${r.creator.audit.note}${s.trust === s.trend && !oneOnly(r.creator) ? ', but that did not lower views in our test' : ''}`, from: s.trend, to: s.trust },
   ]
   // The step on which the 35% rule cut the limit short.
   const cut = r.limit.atShare ? steps.findLastIndex((x) => x.to > x.from) : -1

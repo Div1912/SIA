@@ -1,7 +1,7 @@
 import { ChevronDown, Radar, ShieldCheck, TrendingUp, UsersRound, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ForecastFile } from '../data/types'
-import { fitting, forecastFor, type Choices, type Plan } from '../plan/session'
+import { fitting, forecastFor, oneOnly, type Choices, type Plan } from '../plan/session'
 import { rupees, views } from '../words/money'
 import { clash, kinds, list, topicName } from '../words/say'
 import { say as name } from '../words/codes'
@@ -26,10 +26,15 @@ function found(file: ForecastFile, plan: Plan, ch: Choices): { who: string; did:
   const rising = plan.rows.filter((r) => r.creator.rising.is && r.creator.rising.proven).map((r) => name(r.creator.code))
   const kindsUsed = [...new Set(plan.rows.map((r) => forecastFor(r.creator, ch.goal!, file)!.kind))].filter((k) => k !== 'any').map((k) => kinds(k))
   const grows = topics.filter((t) => t.growth >= 0.1)
+  const pct = (x: number) => `${Math.round(Math.abs(x) * 100)}%`
+  const way = (t: (typeof topics)[number]) => `${topicName(file, t.id)}: about ${pct(t.growth)} ${t.growth < 0 ? 'fewer' : 'more'} videos in the next four weeks, likely ${Math.round(t.low * 100)}% to ${Math.round(t.high * 100)}%.`.replace(/-/g, 'minus ')
+  const warm = topics.flatMap((t) => (t.heat ? [`Videos on ${topicName(file, t.id)} now get ${t.heat.toFixed(2)} times what their creators usually get.`] : []))
+  const moved = fits.some((c) => c.trustFactor < 1)
+  const one = fits.some(oneOnly)
   return [
-    { who: 'Trend Scout', did: grows.length ? `${list(grows.map((t) => topicName(file, t.id)))} ${grows.every((t) => t.proven) ? 'growing' : 'may be growing'}` : 'Nothing growing fast here', lines: topics.map((t) => `${topicName(file, t.id)}: ${t.growth >= 0.1 ? 'up' : t.growth <= -0.1 ? 'down' : 'steady'}, ${Math.round(Math.abs(t.growth) * 100)}% ${t.growth < 0 ? 'less' : 'more'} than before.`) },
+    { who: 'Trend Scout', did: grows.length ? `${list(grows.map((t) => topicName(file, t.id)))} ${grows.every((t) => t.proven) ? 'growing' : 'may be growing'}` : 'Nothing growing fast here', lines: [...topics.map(way), ...warm, topics.some((t) => t.proven) ? 'This moves money, because it made forecasts better in our test.' : 'This moves no money yet. It has not made forecasts better in a test.'] },
     { who: 'Influencer Intel', did: `${fits.length} creators forecast`, lines: [`The plan should get about ${views(plan.views)} views.`, kindsUsed.length ? `Each forecast is for one kind of video: ${list(kindsUsed)}.` : 'Each forecast uses their usual videos.', ...(rising.length ? [`Rising: ${list(rising)}.`] : [])] },
-    { who: 'Campaign Auditor', did: odd.length ? `${odd.length} to check before you pay` : 'Nothing odd in the numbers', lines: [...odd.map((c) => `${name(c.code)}: ${c.audit.note}.`), ...(thin.length ? [`Too little to judge: ${list(thin.map((c) => name(c.code)))}.`] : [])] },
+    { who: 'Campaign Auditor', did: odd.length ? `${odd.length} to check before you pay` : 'Nothing odd in the numbers', lines: [...odd.map((c) => `${name(c.code)}: ${c.audit.note}.`), ...(thin.length ? [`Too little to judge: ${list(thin.map((c) => name(c.code)))}.`] : []), moved ? 'Flagged creators got fewer views than forecast in our test, so their limit is lower.' : one ? 'A flag lowers no price. It keeps the plan to one video from them.' : 'A flag moves no money. It tells you what to ask before you pay.'] },
   ]
 }
 

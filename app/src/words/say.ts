@@ -1,7 +1,7 @@
 // Sentences. Templates with numbers from the plan. Nothing here makes up a number.
 import type { Creator, Forecast, ForecastFile } from '../data/types'
 import { RULES } from '../plan/solve'
-import { difference, type Choices, type Clash, type Note, type Plan, type Row, type WhyNot } from '../plan/session'
+import { difference, oneOnly, type Choices, type Clash, type Note, type Plan, type Row, type WhyNot } from '../plan/session'
 import { say as name } from './codes'
 import { rupees, views } from './money'
 
@@ -28,7 +28,8 @@ export function reason(r: Row, file: ForecastFile): string {
   if (c.rising.is && c.rising.proven) out.push(`Rising: ${times(c.rising.ratio)} times the views of six months ago.`)
   const t = file.topics.find((x) => x.id === f.topic)!
   if (t.growth >= 0.1) out.push(t.proven ? `${cap(t.name)} is growing.` : `${cap(t.name)} looks to be growing.`)
-  if (c.audit.state !== 'clear') out.push(`One video only, because ${c.audit.note}.`)
+  if (oneOnly(c)) out.push(`One video only, because ${c.audit.note}.`)
+  else if (c.audit.state === 'check') out.push(`Ask before you pay: ${c.audit.note}.`)
   return out.join(' ')
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)

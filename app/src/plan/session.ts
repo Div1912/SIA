@@ -79,6 +79,9 @@ export type Outcome = { kind: 'plan'; plan: Plan } | { kind: 'none'; why: 'goal'
 
 const GROWING = 0.1
 /** What counts as a small creator when the manager asks for one. */
+/** One video only, when the auditor found something and that kind of flag has earned it. */
+export const oneOnly = (c: Creator) => c.audit.state !== 'clear' && c.audit.oneVideo !== false
+
 export const SMALL = 100_000
 const topicOf = (f: ForecastFile, id: string) => f.topics.find((t) => t.id === id)!
 
@@ -128,7 +131,7 @@ function board(ch: Choices, file: ForecastFile, free?: string): Board {
   const plain = list.filter((c) => !ch.removed.includes(c.code)).map((c): Candidate => {
     const q = ch.quotes[c.code]
     const keep = ch.locked[c.code]
-    const max = c.audit.state === 'clear' || c.code === free ? 3 : 1
+    const max = !oneOnly(c) || c.code === free ? 3 : 1
     return {
       code: c.code,
       value: valueOf.get(c.code)!,
@@ -396,7 +399,7 @@ export function act(ch: Choices, actions: Action[], file: ForecastFile): { next:
       notes.push({ say: 'not_this_goal', code })
       return c
     }
-    const allowed = creator.audit.state === 'clear' ? 3 : 1
+    const allowed = oneOnly(creator) ? 1 : 3
     if (said !== null && (said < 1 || said > allowed)) {
       notes.push({ say: 'quote_videos', code, allowed })
       return c
@@ -498,7 +501,7 @@ export function act(ch: Choices, actions: Action[], file: ForecastFile): { next:
           break
         }
         if (a.do === 'lock' && a.videos !== undefined) {
-          const allowed = known(a.code)!.audit.state === 'clear' ? 3 : 1
+          const allowed = oneOnly(known(a.code)!) ? 1 : 3
           if (a.videos < 1 || a.videos > allowed) {
             notes.push({ say: 'quote_videos', code: a.code, allowed })
             break

@@ -7,6 +7,8 @@ export interface Topic {
   growth: number
   low: number
   high: number
+  /** Views that videos on this topic get now, against what their creators usually get. 1.1 is a tenth more. */
+  heat?: number
   /** True only when older posts showed that this growth moves views. */
   proven: boolean
 }
@@ -33,7 +35,9 @@ export interface Creator {
   usualViews: number
   forecasts: Forecast[]
   trustFactor: number
-  audit: { state: 'clear' | 'check' | 'thin'; note: string; proven: boolean }
+  audit: { state: 'clear' | 'check' | 'thin'; note: string; proven: boolean
+    /** True when tests showed that creators flagged for this reason flop more often, so a plan buys only one video. Missing means yes, to be careful. */
+    oneVideo?: boolean }
   rising: { is: boolean; proven: boolean; ratio: number }
   /** Simulated price of one video. */
   startPrice: number
