@@ -588,6 +588,7 @@ def final(t, out, again):
     ins = (q['y'] >= lo) & (q['y'] <= hi)
     R['range'] = {'inside': round(float(ins.mean()), 3), 'by_category': {t.cats[int(c)]: round(float(ins[q['X'][:, COL['category']] == c].mean()), 3) for c in np.unique(q['X'][:, COL['category']])}, 'too_low': round(float((q['y'] < lo).mean()), 3), 'too_high': round(float((q['y'] > hi).mean()), 3)}
     R['ten_groups'] = by_size(q, e)
+    guess_rows(t, q, e, out)
     say(json.dumps(R))
     weeks = range(TEST[0] - 27, TEST[1] - 27, 7)
     sg = t.scout_groups.S[:, TRAIN_TO] - t.scout_groups.S[:, TRAIN_TO - 180] >= 300; sg[0] = False
@@ -609,6 +610,20 @@ def two(x):
     x = np.maximum(np.asarray(x, float), 1)
     p = 10 ** np.floor(np.log10(x) - 1)
     return np.round(np.round(x / p) * p).astype(np.int64)
+
+
+def guess_rows(t, q, e, out):
+    """200 test videos for the language model to guess, one per creator, with the same facts our model had. New random codes."""
+    g = np.random.default_rng()
+    order = g.permutation(len(q['y']))
+    _, first = np.unique(q['c'][order], return_index=True)
+    X, L = q['X'], []
+    for n, i in enumerate(g.permutation(order[first])[:200]):
+        a, f = t.first[q['c'][i]], lambda k: float(X[i, COL[k]])
+        k = a + np.searchsorted(t.d[a:t.first[q['c'][i] + 1]], q['d'][i] - GAP, 'right')
+        L.append(dict(code=f'V{n + 1:03d}', facts=dict(topic=GROUPS[q['group'][i]], kind=KINDS[q['kind'][i]], category=t.cats[int(f('category'))], last_ten_videos_views=[int(x) for x in two(t.v[max(a, k - 10):k])], followers=int(two(np.exp(f('followers')))) if np.isfinite(f('followers')) else None, videos_in_last_28_days=int(f('posts28')), days_since_last_video=int(f('gap'))),
+                      real=int(two(q['y'][i])), sia=int(two(e[i])), last5=int(two(q['a5'][i])), last10=int(two(q['a10'][i]))))
+    save(None, out, 'guess_rows.json', L)
 
 
 def by_size(q, e):
