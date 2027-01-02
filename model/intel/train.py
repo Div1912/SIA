@@ -262,7 +262,7 @@ def really(t, c, d0, kind, group, n):
 def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_seeds=3):
     """Buys plans on past Mondays and adds up what really came. Every method sees the same people and the same prices.
     SIA's money follows the trend, the kind of video and the auditor only where each was proven on the tune dates."""
-    out, lim, promised, kinds_hit = {}, [], [], [0, 0]
+    out, lim, promised, kinds_hit, pool = {}, [], [], [0, 0], []
     for power in SET['price']['powers']:
         rowsum = []
         for goal in SET['goals']:
@@ -299,6 +299,8 @@ def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_s
                     n = buys['sia']
                     if n.any():
                         promised.append(((e[i] * n).sum(), got['sia']))
+                        if seed == 0 and power == 1.0:
+                            pool.append((e[i].sum(), sum(really(t, c[x], d0, q['kind'][i][x], q['group'][i][x], 1)[0] for x in range(len(c)))))
                         for x in np.flatnonzero(n):
                             h = really(t, c[x], d0, q['kind'][i][x], q['group'][i][x], n[x])[1]
                             kinds_hit[0] += h; kinds_hit[1] += n[x]
@@ -321,6 +323,9 @@ def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_s
         say(f'plans, price power {power}:', json.dumps({k: v for k, v in res.items() if k.startswith('sia')}))
     P = np.array(promised)
     out['real_over_promised'] = round(float(P[:, 1].sum() / P[:, 0].sum()), 3)
+    # Everyone who could have been picked against those who were. A plan picks the highest forecasts, and the highest are more often too high.
+    W = np.array(pool)
+    out['real_over_forecast_of_everyone_who_fits'] = round(float(W[:, 1].sum() / W[:, 0].sum()), 3)
     out['planned_kind_really_posted'] = round(kinds_hit[0] / max(1, kinds_hit[1]), 3)
     if lim:
         L = np.array(lim, float)
@@ -590,6 +595,8 @@ def final(t, out, again):
     R['auditor_planted'] = aud.planted(TEST[0])
     R['plans'] = plans(t, PLAN_TEST, fk, f0, aud, z['trend_moves_money'], z['kind_moves_money'])
     R['haircut_used'] = z['haircut']
+    R['trend_moves_money'], R['kind_moves_money'], R['trust'], R['one_video_only'] = z['trend_moves_money'], z['kind_moves_money'], z['trust'], z['one_video_only']
+    R['real_over_promised_after_the_cut'] = round(R['plans']['real_over_promised'] / min(1.0, z['haircut']), 3)
     save(1, out, 'results.json', R)
     say('results.json written')
     export(t, out, z, fk, f0, band, aud)
