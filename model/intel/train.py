@@ -284,13 +284,14 @@ def plans(t, dates, expected, no_trend, aud, trend_on, kind_on, seeds=6, limit_s
                 other = (with_trend if not trend_on else e0) * trust
                 i = best_option(q, e)
                 c = q['c'][i]
-                most = np.full(len(c), SET['videos_each'])
+                three = np.full(len(c), SET['videos_each'])
+                most = np.where(np.isin(aud.verdict(d0)[0][c], aud.one), 1, three)
                 fol = np.exp(np.nan_to_num(q['X'][i, COL['followers']], nan=0))
                 for seed in range(seeds):
                     g = np.random.default_rng([SEED, seed, d0])
                     clean = np.clip(SET['price']['rupees_for_3_lakh_views'] * (q['usual'][i] / 3e5) ** power, SET['price']['lowest'], SET['price']['highest'])
                     p = clean * np.exp(g.normal(0, SET['price']['spread'], len(c)))
-                    buys = {'sia': solve(p, e[i], most), 'trend_moving_money': solve(p, other[best_option(q, other)], most), 'no_auditor': solve(p, plain[i], most), 'last10': solve(p, q['a10'][i], most), 'last5': solve(p, q['a5'][i], most), 'most_followed': most_followed(p, fol)}
+                    buys = {'sia': solve(p, e[i], most), 'trend_moving_money': solve(p, other[best_option(q, other)], most), 'no_auditor': solve(p, plain[i], three), 'last10': solve(p, q['a10'][i], most), 'last5': solve(p, q['a5'][i], most), 'most_followed': most_followed(p, fol)}
                     got = {}
                     for m, n in buys.items():
                         got[m] = sum(really(t, c[x], d0, q['kind'][i][x], q['group'][i][x], n[x])[0] for x in np.flatnonzero(n))
@@ -480,6 +481,7 @@ def tune(t, out):
         m = (Q['d'] >= d0) & (Q['d'] < d0 + 14)
         why[m] = aud.verdict(d0)[0][Q['c'][m]]
     clear, rep = why == '', {}
+    under = (z < lo - wide)[can].astype(float)
     for x in list(REASONS) + ['thin']:
         m = why == x
         if m.sum() < 50:
@@ -488,10 +490,15 @@ def tune(t, out):
         ok = m | clear
         T = by_creator(Q['c'][ok], *(z[ok] * f[ok] for f in (m, clear) for z in (Q['y'], ec)))
         r = interval(T, lambda s: (s[0] / max(s[1], 1)) / (s[2] / s[3]))
-        rep[x] = dict(videos=int(m.sum()), creators=int(len(np.unique(Q['c'][m]))), real_over_forecast_against_clear=r, moves_money=bool(r[2] < 1 and x != 'thin'))
+        # Do their videos fall under the low end of the range more often? If so the plan buys one video from them, not three.
+        T = by_creator(Q['c'][ok], m[ok] * under[ok], m[ok] * 1.0, clear[ok] * under[ok], clear[ok] * 1.0)
+        f = interval(T, lambda s: (s[0] / max(s[1], 1)) / max(s[2] / s[3], 1e-9))
+        rep[x] = dict(videos=int(m.sum()), creators=int(len(np.unique(Q['c'][m]))), real_over_forecast_against_clear=r, moves_money=bool(r[2] < 1 and x != 'thin'), flops_against_clear=f, one_video_only=bool(f[1] > 1))
+        if f[1] > 1:
+            aud.one.append(x)
         if rep[x]['moves_money']:
             aud.trust[x] = round(min(1, r[0]), 2)
-    report['auditor'] = {'cuts': [round(x, 3) for x in aud.cut], 'by_reason': rep, 'trust': aud.trust, 'planted': aud.planted(TUNE[0])}
+    report['auditor'] = {'cuts': [round(x, 3) for x in aud.cut], 'by_reason': rep, 'trust': aud.trust, 'one_video_only': aud.one, 'planted': aud.planted(TUNE[0])}
     say('auditor', json.dumps(report['auditor']))
     weeks = range(day('2019-03-11'), TUNE[1] - 27, 7)
     sizes = lambda s, n: s.S[:, TRAIN_TO] - s.S[:, TRAIN_TO - 180] >= n
@@ -511,7 +518,7 @@ def tune(t, out):
     now = report['level']['chosen']['second_month']
     level_ = lambda f: lambda z: f(z) * now
     report['plans'] = plans(t, PLAN_TUNE, level_(fk), level_(f0), aud, report['trend_moves_money'], report['kind_moves_money'])
-    frozen = {'chosen': chosen, 'blend': w, 'names': names, 'settings': {n: models[n][0] | {'w': None} for n in names}, 'wide': wide, 'auditor_cut': aud.cut, 'trust': aud.trust, 'trend_moves_money': report['trend_moves_money'], 'kind_moves_money': report['kind_moves_money'], 'level': {n: x['second_month'] for n, x in report['level'].items()}, 'rising': report['rising']['mark_is_shown'], 'haircut': report['plans']['real_over_promised']}
+    frozen = {'chosen': chosen, 'blend': w, 'names': names, 'settings': {n: models[n][0] | {'w': None} for n in names}, 'wide': wide, 'auditor_cut': aud.cut, 'trust': aud.trust, 'one_video_only': aud.one, 'trend_moves_money': report['trend_moves_money'], 'kind_moves_money': report['kind_moves_money'], 'level': {n: x['second_month'] for n, x in report['level'].items()}, 'rising': report['rising']['mark_is_shown'], 'haircut': report['plans']['real_over_promised']}
     save(1, out, 'tune_report.json', report)
     save(1, out, 'frozen.json', frozen)
     say('FROZEN. Chosen:', chosen, '. Look at tune_report.json before running final')
@@ -538,7 +545,7 @@ def final(t, out, again):
         f.write(time.strftime('%Y-%m-%d %H:%M ') + json.dumps({k: z[k] for k in ('chosen', 'blend')}) + '\n')
     say('FINAL. Opening the test, with', z['chosen'])
     aud = Auditor(t, GAP, len(GROUPS))
-    aud.cut, aud.trust = z['auditor_cut'], z['trust']
+    aud.cut, aud.trust, aud.one = z['auditor_cut'], z['trust'], z['one_video_only']
     F = Forecaster(t)
     use = [n for n, x in zip(z['names'], z['blend'][2:]) if z['chosen'] == n or (z['chosen'] == 'blend' and x)]
     M = {n: F.train(n, p=z['settings'][n]) for n in use}
@@ -665,7 +672,7 @@ def export(t, out, z, fk, f0, band, aud, d0=None):
         pr = float(np.clip(P['rupees_for_3_lakh_views'] * (usual * b / 3e5) ** .9 * np.exp(g.normal(0, P['spread'])), P['lowest'], P['highest']))
         s = 500 if pr < 20000 else 1000 if pr < 100000 else 5000
         creators.append(dict(code=code, followers=int(ROUND[np.argmin(np.abs(np.log(ROUND / (fol * blurf[n]))))]), topics={GROUPS[x]: max(.1, round(float(sh[x]) * 4) / 4) for x in gs + topics[-2:] if sh[x] >= (.1 if x in gs else .05)}, usualViews=int(two(usual * b)), forecasts=fc, trustFactor=float(trust[c]),
-                             audit=dict(state=state, note=THIN if state == 'thin' else REASONS.get(why[c], ''), proven=bool(trust[c] < 1)),
+                             audit=dict(state=state, note=THIN if state == 'thin' else REASONS.get(why[c], ''), proven=bool(trust[c] < 1), oneVideo=bool(why[c] in aud.one)),
                              rising=dict(**{'is': bool(ratio >= 1.5 and fol < 1e5)}, proven=bool(z['rising']), ratio=round(max(1.0, ratio), 1)), startPrice=int(max(s, round(pr / s) * s))))
         prints.append((creators[-1], int(c)))
     # Growth is the scout's own forecast for the next four weeks, with its 80% range.

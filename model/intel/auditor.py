@@ -41,7 +41,7 @@ def moved(now, was):
 
 class Auditor:
     def __init__(self, t, gap, groups):
-        self.t, self.gap, self.groups, self.days, self.cut, self.trust = t, gap, groups, {}, None, {}
+        self.t, self.gap, self.groups, self.days, self.cut, self.trust, self.one = t, gap, groups, {}, None, {}, []
 
     def history(self, c, d0):
         t = self.t
@@ -89,7 +89,7 @@ class Auditor:
 
     def settle(self, d0):
         X, thin, _ = self.day(d0)
-        self.cut = [max(float(np.quantile(X[~thin, i], KEEP[r])), 1e-6) for i, r in enumerate(REASONS)]
+        self.cut = [max(float(np.quantile(X[~thin, i], KEEP[r])), .15) for i, r in enumerate(REASONS)]
 
     def verdict(self, d0):
         """One reason per creator: '' clear, 'thin', or the reason that is furthest over its cut. And the trust factor."""
