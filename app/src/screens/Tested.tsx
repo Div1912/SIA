@@ -6,7 +6,7 @@ import type { useTheme } from '../useTheme'
 
 /** One measured line: how far we beat (or lost to) something, with its 95% interval. Filled only by the test script. */
 interface Line { label: string; value: number; low: number; high: number; unit: string }
-interface Result { say: string; won: boolean; lines: Line[] }
+interface Result { say: string; won: boolean; facts?: string[]; lines: Line[] }
 
 const CHECKS = [
   { id: 'later', title: 'Can it guess the next videos?', how: 'Learn from older posts, then guess newer ones it has never seen. Beside it: the average of each creator’s last five and last ten videos, and a language model given the same facts.' },
@@ -54,7 +54,8 @@ export function Tested({ theme }: { theme: ReturnType<typeof useTheme> }) {
                 {r ? (
                   <div className="mt-5 border-t border-line pt-4">
                     <p className="flex gap-2.5 font-semibold"><Check size={18} className={`mt-0.5 shrink-0 ${r.won ? 'text-good' : 'text-soft'}`} aria-hidden />{r.say}</p>
-                    <ul className="mt-4 space-y-4">{r.lines.map((l) => <Interval key={l.label} l={l} />)}</ul>
+                    {r.lines.length > 0 && <ul className="mt-4 space-y-4">{r.lines.map((l) => <Interval key={l.label} l={l} />)}</ul>}
+                    {r.facts && <ul className="mt-4 space-y-2 text-[14px] leading-relaxed text-soft">{r.facts.map((f) => <li key={f}>{f}</li>)}</ul>}
                   </div>
                 ) : null}
               </section>
