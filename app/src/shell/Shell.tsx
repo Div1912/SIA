@@ -4,13 +4,14 @@ import type { ForecastFile } from '../data/types'
 import { fitting } from '../plan/session'
 import { Home } from '../screens/Home'
 import { Plan } from '../screens/Plan'
+import { Prices } from '../screens/Prices'
 import { Logo } from '../ui/Mark'
 import { Wave } from '../ui/Wave'
 import { useTalk } from '../useTalk'
 import type { useTheme } from '../useTheme'
 import { leftOut } from '../words/say'
 import { AgentPanel } from './Agents'
-import { Dock } from './Dock'
+import { Dock, PriceDock } from './Dock'
 import { Sidebar } from './Sidebar'
 
 /** The frame: menu on the left, a thin bar on top, the work in the middle, the ask box below. */
@@ -20,9 +21,10 @@ export function Shell({ file, theme }: { file: ForecastFile; theme: ReturnType<t
   const [drawer, setDrawer] = useState(false)
   const [agents, setAgents] = useState(false)
   const plan = talk.result.kind === 'plan' ? talk.result.plan : null
+  const pricing = talk.result.kind === 'none' && talk.result.why === 'prices'
   const out = useMemo(() => (plan ? leftOut(talk.choices, plan, fitting(talk.choices.goal!, file).list) : []), [plan, talk.choices, file])
   const scroll = useRef<HTMLDivElement>(null)
-  useEffect(() => { scroll.current?.scrollTo(0, 0) }, [talk.id, !plan])
+  useEffect(() => { scroll.current?.scrollTo(0, 0) }, [talk.id, !plan, pricing])
   const opener = useRef<HTMLButtonElement>(null)
   const shutAgents = () => setAgents((was) => (was && opener.current?.focus(), false))
   useEffect(() => {
@@ -56,9 +58,10 @@ export function Shell({ file, theme }: { file: ForecastFile; theme: ReturnType<t
         <div className="prints flex min-h-0 flex-1">
           <div className="prints flex min-w-0 flex-1 flex-col">
             <div ref={scroll} className="prints min-h-0 flex-1 overflow-y-auto">
-            {plan ? <Plan talk={talk} file={file} plan={plan} out={out} /> : <Home talk={talk} file={file} />}
+            {plan ? <Plan talk={talk} file={file} plan={plan} out={out} /> : pricing ? <Prices key={talk.id} talk={talk} file={file} /> : <Home talk={talk} file={file} />}
             </div>
             {plan && <Dock talk={talk} plan={plan} />}
+            {pricing && <PriceDock talk={talk} file={file} />}
           </div>
           {plan && agents && <AgentPanel file={file} plan={plan} choices={talk.choices} onClose={shutAgents} />}
         </div>

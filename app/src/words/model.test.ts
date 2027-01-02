@@ -3,10 +3,12 @@ import sample from '../../../forecasts/sample.json'
 import type { ForecastFile } from '../data/types'
 import { outcome } from '../plan/session'
 import { questions } from '../plan/question'
-import { EMPTY, lost, step, understand } from '../talk'
+import asked from '../test-prices.json'
+import { EMPTY as NONE, lost, step, understand } from '../talk'
 import { checked, facts, fill } from './model'
 
 const file = sample as unknown as ForecastFile
+const EMPTY = { ...NONE, now: { ...NONE.now, prices: asked, ready: true } }
 const GOAL = 'We are launching a sunscreen for college students and we have ₹10 lakh.'
 const s = step(EMPTY, GOAL, understand(GOAL, EMPTY, file), file)
 const o = outcome(s.now, file)

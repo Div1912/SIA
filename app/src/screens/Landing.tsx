@@ -1,20 +1,18 @@
 import { ArrowRight, Ban, Banknote, CircleSlash, Megaphone, MessageCircle, Moon, Radar, Scale, ShieldCheck, Sun, TrendingUp, TriangleAlert, UsersRound, Wallet } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import summary from '../../../results/summary.json'
 import { source } from '../data/load'
 import type { ForecastFile } from '../data/types'
-import { difference, outcome } from '../plan/session'
-import { EMPTY, planIn, step, understand, type State } from '../talk'
+import { forecastFor, shortlist, START } from '../plan/session'
 import { Logo } from '../ui/Mark'
-import { Track } from '../ui/Track'
 import { Wave } from '../ui/Wave'
 import type { useTheme } from '../useTheme'
 import { say as name } from '../words/codes'
-import { rupees, views } from '../words/money'
-import { clash, whyNotText } from '../words/say'
-import { whyNot } from '../plan/session'
-import { Ruler } from './Ruler'
+import { views } from '../words/money'
+import { topicName } from '../words/say'
+import { Quotes } from './Quotes'
 
-const GOAL = 'We are launching a sunscreen for college students and we have ₹10 lakh.'
+const GOAL = { topics: ['skincare', 'student'], main: 'skincare', avoid: ['fairness', 'betting'], assumed: [], text: '' }
 const go = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 const Start = ({ big }: { big?: boolean }) => (
   <a href="#app" className={`group inline-flex items-center gap-4 rounded-full bg-main font-medium text-onmain transition-all hover:-translate-y-0.5 hover:shadow-lg ${big ? 'py-2 pl-7 pr-2 text-[17px]' : 'min-h-11 px-5 text-[14.5px]'}`}>
@@ -38,17 +36,24 @@ const Flow = ({ out }: { out?: boolean }) => (
 )
 
 export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType<typeof useTheme> }) {
-  // Every number below comes from the same planner as the app, on the same forecast file.
-  const first = useMemo(() => step(EMPTY, GOAL, understand(GOAL, EMPTY, file), file), [file])
-  const plan = planIn(outcome(first.now, file))!
-  const hero = plan.rows.find((r) => r.videos === 1 && r.price > 90_000) ?? plan.rows[0]!
+  // Real forecasts from the same file as the app. No price is shown, because every price is the visitor's.
+  const people = useMemo(() => {
+    const goal = { ...GOAL, topics: GOAL.topics.filter((t) => file.topics.some((x) => x.id === t)) }
+    return shortlist({ ...START, goal, budget: 1_000_000 }, file).map((creator) => ({ creator, forecast: forecastFor(creator, goal, file)! }))
+  }, [file])
+  const two = useMemo(() => {
+    const near = people.slice(2, 7).sort((a, b) => b.forecast.expected / b.creator.usualViews - a.forecast.expected / a.creator.usualViews)
+    return [near[0]!, near.at(-1)!]
+  }, [people])
+  const odd = useMemo(() => file.creators.find((c) => c.audit.state === 'check' && c.forecasts.some((f) => file.topics.find((t) => t.id === f.topic)!.growth >= 0.1)), [file])
+  const grows = odd && file.topics.find((t) => t.growth >= 0.1 && odd.forecasts.some((f) => f.topic === t.id))
   return (
     <div className="relative">
       <header className="fixed inset-x-0 top-4 z-40 px-5 sm:top-6 sm:px-9">
         <div className="crystal mx-auto flex h-[60px] max-w-[1400px] items-center justify-between rounded-full pl-5 pr-2">
           <a href="#" aria-label="SIA"><Logo size={22} /></a>
           <nav aria-label="On this page" className="flex gap-1 text-[14.5px] max-md:hidden">
-            {[['How it works', 'how'], ['The agents', 'agents'], ['Push back', 'push']].map(([l, id]) => <button key={id} type="button" className="rounded-full px-4 py-2 transition-colors hover:bg-ink/5" onClick={go(id!)}>{l}</button>)}
+            {[['How it works', 'how'], ['The agents', 'agents'], ['The test', 'test']].map(([l, id]) => <button key={id} type="button" className="rounded-full px-4 py-2 transition-colors hover:bg-ink/5" onClick={go(id!)}>{l}</button>)}
           </nav>
           <div className="flex items-center gap-1.5">
             <button type="button" className="btn-icon rounded-full!" aria-label={theme.dark ? 'Use light colours' : 'Use dark colours'} onClick={theme.flip}>{theme.dark ? <Sun size={17} /> : <Moon size={17} />}</button>
@@ -61,17 +66,17 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
         <section className="p-2.5 sm:p-4">
           <div className="grain relative flex min-h-[calc(100svh-20px)] items-center overflow-hidden rounded-[28px] sm:min-h-[calc(100svh-32px)] sm:rounded-[36px]">
             <Wave still />
-            <div className="relative z-10 mx-auto grid w-full max-w-[1400px] items-center gap-12 px-5 pb-14 pt-28 sm:px-10 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
+            <div className="relative z-10 mx-auto grid w-full max-w-[1400px] grid-cols-1 items-center gap-12 px-5 pb-14 pt-28 sm:px-10 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
               <div className="rise">
-                <p className="inline-flex items-center gap-2.5 rounded-full border border-rim bg-clear px-4 py-1.5 text-[13.5px]"><Scale size={15} className="text-blue" aria-hidden /> For when they say “1.2L final”</p>
+                <p className="inline-flex items-center gap-2.5 rounded-full border border-rim bg-clear px-4 py-1.5 text-[13.5px]"><Scale size={15} className="text-blue" aria-hidden /> For when they say “this is final”</p>
                 <h1 className="display mt-7 text-balance text-[46px] sm:text-[72px] lg:text-[60px] xl:text-[84px]">Know the most to pay.<br /><span className="quiet block text-balance">Before you say yes.</span></h1>
-                <p className="mt-7 max-w-[46ch] text-[18px] leading-relaxed text-soft sm:text-[20px]">Say what you’re launching and your budget. SIA picks the creators, puts a limit on every price, and changes the whole plan when you push back.</p>
+                <p className="mt-7 max-w-[46ch] text-[18px] leading-relaxed text-soft sm:text-[20px]">Say what you’re launching and your budget. SIA finds who to ask. Type what they quote, and it picks who to back and the most to pay each.</p>
                 <div className="mt-9 flex flex-wrap items-center gap-6">
                   <Start big />
                   <button type="button" className="border-b border-ink/30 pb-0.5 text-[16px] font-medium" onClick={go('how')}>See how it works</button>
                 </div>
               </div>
-              <div className="rise mx-auto w-full max-w-[500px]" style={{ animationDelay: '140ms' }}><Ruler who={name(hero.creator.code)} limit={hero.limit.shown} /></div>
+              <div className="rise mx-auto w-full max-w-[500px]" style={{ animationDelay: '140ms' }}><Quotes two={two} tag={file.mode === 'sample' ? 'Sample' : ''} /></div>
             </div>
           </div>
         </section>
@@ -80,20 +85,20 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
           <Two a="One messy sentence in." b="One clear plan out." />
           <div className="mt-12 grid items-center gap-5 lg:grid-cols-[1fr_72px_1.75fr_72px_1fr] lg:gap-0">
             <ul className="flex flex-col gap-3">
-              {([[Megaphone, '“sunscreen for college students”'], [Wallet, '“we have ₹10 lakh”'], [Ban, '“no one who does fairness products”'], [MessageCircle, '“Creator 45 wants 1.4L”']] as const).map(([Icon, t], i) => <li key={t} className="card flex min-h-[76px] items-center lg:h-[82px] gap-3.5 px-4 py-3 text-[15px] leading-snug"><Tile i={i}><Icon size={18} aria-hidden /></Tile>{t}</li>)}
+              {([[Megaphone, '“sunscreen for college students”'], [Wallet, '“we have ₹10 lakh”'], [Ban, '“no one who does fairness products”'], [MessageCircle, 'the prices they quote you']] as const).map(([Icon, t], i) => <li key={t} className="card flex min-h-[76px] items-center lg:h-[82px] gap-3.5 px-4 py-3 text-[15px] leading-snug"><Tile i={i}><Icon size={18} aria-hidden /></Tile>{t}</li>)}
             </ul>
             <Flow />
             <div className="[perspective:1400px]">
               <div className="card p-5 [transform:rotateY(-3deg)_rotateX(2deg)] sm:p-7">
-                <p className="display text-balance text-[28px] sm:text-[36px]">Back {plan.rows.length} creators for {rupees(plan.spent)}.<br /><span className="quiet">Expect about {`${views(plan.views)} views.`.replaceAll(' ', '\u00a0')}</span></p>
+                <p className="display text-balance text-[28px] sm:text-[36px]">{people.length} fit this launch best.<br /><span className="quiet">What does each one ask?</span></p>
                 <ul className="mt-5 divide-y divide-line">
-                  {plan.rows.slice(0, 4).map((r) => (
-                    <li key={r.creator.code} className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2.5 text-[14.5px] sm:grid-cols-[88px_1fr_84px]">
-                      <b className="font-semibold">{name(r.creator.code)}</b><div className="max-sm:order-3 max-sm:col-span-2"><Track price={r.price} limit={r.limit.shown} verdict={null} asked={false} /></div><b className="text-right font-semibold text-blue">{rupees(r.limit.shown)}</b>
+                  {people.slice(0, 4).map(({ creator: c, forecast: f }) => (
+                    <li key={c.code} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-2.5 text-[14.5px] sm:grid-cols-[88px_1fr_104px]">
+                      <b className="font-semibold">{name(c.code)}</b><span className="whitespace-nowrap text-soft max-sm:order-3 max-sm:col-span-2">{views(f.low)} to {views(f.high)} views</span><span className="rounded-xl border border-dashed border-edge px-3 py-1.5 text-soft">₹ you type</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[13.5px] text-soft">The dot is their price. The blue mark is the most to pay. Sample numbers.</p>
+                <p className="mt-3 text-[13.5px] text-soft">The views are our forecasts. The prices are only ever yours.{file.mode === 'sample' ? ' Sample creators.' : ''}</p>
               </div>
             </div>
             <Flow out />
@@ -109,20 +114,20 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
           <Two a="Three agents." b="They don’t always agree." />
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             <Agent icon={TrendingUp} tone="text-blue" who="Trend Scout" does="Which topics are about to grow."><svg viewBox="0 0 260 90" className="w-full" aria-hidden><path d="M8 74C60 70 90 62 130 52S210 28 252 12" fill="none" stroke="var(--color-blue)" strokeWidth="3" strokeLinecap="round" /><path d="M8 74C60 70 90 62 130 52S210 28 252 12V90H8Z" fill="var(--color-blue)" opacity=".14" /><circle cx="252" cy="12" r="5" fill="var(--color-blue)" /></svg></Agent>
-            <Agent icon={Radar} tone="text-violet" who="Influencer Intel" does="How their next videos will do, as a range."><div className="space-y-3 py-2" aria-hidden>{plan.rows.slice(0, 3).map((r) => { const top = Math.max(...plan.rows.slice(0, 3).map((x) => x.forecast.high)); return <div key={r.creator.code} className="relative h-3 rounded-full bg-white/10"><i className="absolute h-3 rounded-full bg-violet/70" style={{ left: `${(100 * r.forecast.low) / top}%`, width: `${(100 * (r.forecast.high - r.forecast.low)) / top}%` }} /><i className="absolute -top-1 h-5 w-[3px] rounded-full bg-white" style={{ left: `${(100 * r.forecast.expected) / top}%` }} /></div> })}</div></Agent>
+            <Agent icon={Radar} tone="text-violet" who="Influencer Intel" does="How their next videos will do, as a range."><div className="space-y-3 py-2" aria-hidden>{people.slice(0, 3).map((r) => { const top = Math.max(...people.slice(0, 3).map((x) => x.forecast.high)); return <div key={r.creator.code} className="relative h-3 rounded-full bg-white/10"><i className="absolute h-3 rounded-full bg-violet/70" style={{ left: `${(100 * r.forecast.low) / top}%`, width: `${(100 * (r.forecast.high - r.forecast.low)) / top}%` }} /><i className="absolute -top-1 h-5 w-[3px] rounded-full bg-white" style={{ left: `${(100 * r.forecast.expected) / top}%` }} /></div> })}</div></Agent>
             <Agent icon={ShieldCheck} tone="text-warn" who="Campaign Auditor" does="Whose numbers need a second look."><div className="flex h-[74px] items-end gap-2" aria-hidden>{[26, 30, 24, 28, 32, 27, 70, 74].map((h, i) => <i key={i} className={`flex-1 rounded-t-md ${i > 5 ? 'bg-warn' : 'bg-white/20'}`} style={{ height: h }} />)}</div></Agent>
           </div>
-          {plan.clash && (
+          {odd && grows && (
             <div className="card mt-4 p-6">
-            <h3 className="text-[18px] font-semibold tracking-tight">What they said about {name(plan.clash.creator.code)}</h3>
-            <ol className="mt-4 grid gap-5 md:grid-cols-3 md:gap-8">
-              {clash(plan.clash).map((x) => <li key={x.who}><b className="font-semibold">{x.who}</b><p className="mt-1 leading-relaxed text-soft">{x.said}</p></li>)}
-            </ol>
+              <h3 className="text-[18px] font-semibold tracking-tight">What they said about {name(odd.code)}</h3>
+              <ol className="mt-4 grid gap-5 md:grid-cols-3 md:gap-8">
+                {[['Trend Scout', `${topicName(file, grows.id).replace(/^./, (x) => x.toUpperCase())} looks to be growing, so back them more.`], ['Campaign Auditor', `Careful. ${odd.audit.note.replace(/^./, (x) => x.toUpperCase())}.`], ['Planner', 'In our test neither of these moved views, so neither moves money. Ask to see those numbers before you pay.']].map(([who, said]) => <li key={who}><b className="font-semibold">{who}</b><p className="mt-1 leading-relaxed text-soft">{said}</p></li>)}
+              </ol>
             </div>
           )}
         </Frame>
 
-        <Frame id="push" tone="bg-linear-to-br from-sky via-sky/40 to-lilac"><Push file={file} first={first} /></Frame>
+        <Frame id="test" tone="bg-linear-to-br from-sky via-sky/40 to-lilac"><Proof /></Frame>
 
         <section className="scene px-2.5 pb-2.5 sm:px-4 sm:pb-4">
           <div className="grain relative grid min-h-[560px] place-items-center overflow-hidden rounded-[28px] p-5 sm:min-h-[680px] sm:rounded-[36px]">
@@ -153,43 +158,24 @@ function Agent({ icon: Icon, tone, who, does, children }: { icon: typeof Radar; 
   )
 }
 
-/** The real planner, answering real pushback. */
-function Push({ file, first }: { file: ForecastFile; first: State }) {
-  const plan = planIn(outcome(first.now, file))!
-  const out = useMemo(() => file.creators.filter((c) => !plan.rows.some((r) => r.creator.code === c.code) && whyNot(c.code, first.now, file, plan)?.hers).sort((a, b) => b.followers - a.followers)[0], [file, first, plan])
-  const one = plan.rows.find((r) => r.videos === 1 && r.price > 90_000) ?? plan.rows[0]!
-  const says = ['Cut the budget to ₹6,00,000', ...(out ? [`Why not ${name(out.code)}?`] : []), `${name(one.creator.code)} wants ${(one.limit.shown + 20_000) / 1e5}L for 1 video`, 'What is the riskiest part?']
-  const [at, set] = useState(0)
-  const now = useMemo(() => step(first, says[at]!, understand(says[at]!, first, file), file), [at, file, first])
-  const p = planIn(outcome(now.now, file))!
-  const moved = difference(plan, p)
-  const chips = [...p.rows.map((r) => r.creator.code), ...moved.left]
-  const w = now.why ? whyNot(now.why, now.now, file, p) : null
+const line = (check: 'later' | 'plan', label: string) => summary.checks[check].lines.find((l) => l.label === label)!
+/** What the one final test found, the bad part beside the good. */
+function Proof() {
+  const miss = line('later', 'Against the last ten')
+  const plans = line('plan', 'Against the last ten, even prices')
+  const promise = summary.checks.plan.facts.join(' ').match(/brought (\d+)% of the views they promised/)![1]
+  const cells = [
+    { n: `${Math.round(miss.value)}%`, t: 'smaller miss', d: 'than the average of a creator’s last ten videos, on 74,820 videos it had never seen.', tone: 'text-good' },
+    { n: `${Math.round(plans.value)}%`, t: 'more real views', d: 'from whole plans, for the same money, than plans made on that average.', tone: 'text-good' },
+    { n: `${promise}%`, t: 'of the promise', d: 'is what those plans really brought. We promised too much, so the app now promises less.', tone: 'text-warn' },
+  ]
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
-      <div>
-        <Two a="Push back." b="The plan moves." />
-        <p className="mt-6 max-w-[42ch] text-[18px] leading-relaxed text-soft">Say it the way you’d say it to a colleague. Press one, the planner answers live.</p>
-        <div className="mt-7 flex flex-wrap gap-2.5">{says.map((s, i) => <button key={s} type="button" aria-pressed={i === at} className={i === at ? 'btn-primary' : 'btn-glass'} onClick={() => set(i)}>{s}</button>)}</div>
-      </div>
-      <div className="crystal p-6 sm:p-8" role="status">
-        <p className="ml-auto w-fit rounded-2xl bg-ink/[0.07] px-4 py-2 text-[15px]">{says[at]}</p>
-        <p key={at} className="arrive mt-4 text-[17px] leading-relaxed">{w ? whyNotText(w, file, now.now) : now.turns.at(-1)!.us}</p>
-        <ul className="mt-6 flex flex-wrap gap-2" aria-label="The plan now">
-          {chips.map((c, i) => {
-            const gone = moved.left.includes(c)
-            const isNew = moved.joined.includes(c)
-            return (
-              <li key={`${at}${c}`} className={`rise flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[14px] ${gone ? 'border-line bg-transparent text-soft line-through' : isNew ? 'border-good/40 bg-good/10 font-medium text-good' : 'border-rim bg-surface shadow-sm'}`} style={{ animationDelay: `${i * 45}ms` }}>
-                {name(c)}{(gone || isNew) && <span className="text-[12px] no-underline">{gone ? 'out' : 'in'}</span>}
-              </li>
-            )
-          })}
-        </ul>
-        <div className="mt-6 flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-5">
-          {[['Creators', String(p.rows.length)], ['Spend', rupees(p.spent)], ['Likely views', views(p.views)]].map(([l, v]) => <p key={l} className="text-[13.5px] text-soft">{l}<b key={v} className="display roll !block text-[34px] text-ink">{v}</b></p>)}
-        </div>
-      </div>
-    </div>
+    <>
+      <Two a="Tested on real videos." b="The misses shown too." />
+      <ul className="mt-12 grid gap-4 md:grid-cols-3">
+        {cells.map((c, i) => <li key={c.t} className="crystal rise p-6 sm:p-8" style={{ animationDelay: `${i * 80}ms` }}><p className={`display text-[72px] sm:text-[92px] ${c.tone}`}>{c.n}</p><p className="mt-3 text-[20px] font-semibold tracking-tight">{c.t}</p><p className="mt-1.5 max-w-[34ch] text-[15.5px] leading-relaxed text-soft">{c.d}</p></li>)}
+      </ul>
+      <p className="mt-6 max-w-[70ch] text-[15px] text-soft">Real YouTube videos from 2019. The plan tests used simulated prices, because the data has none. <a href="#tested" className="font-medium text-blue underline underline-offset-4">See every result, won and lost</a></p>
+    </>
   )
 }

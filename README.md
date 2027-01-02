@@ -1,6 +1,8 @@
 # SIA
 
-Say what you are launching and your budget. Get one plan: who to back, and the most to pay each. Push back in plain words and the plan changes.
+Say what you are launching and your budget. SIA finds who fits and asks what each one charges. Type their prices and get one plan: who to back, and the most to pay each. Push back in plain words and the plan changes.
+
+SIA never guesses a price. A creator with no typed price stays out of the plan.
 
 **Live:** [sia-murex.vercel.app](https://sia-murex.vercel.app), no sign in needed. The creators there are still samples and marked so.
 
@@ -92,7 +94,7 @@ YouTube posts, names taken out
 ## What it cannot tell you
 
 * The posts are from 2019 and earlier, in English, from channels with over 10,000 followers.
-* Prices are simulated until you type a real quote.
+* It has no prices of its own. The tests above used simulated ones, and in the app every price is typed by you.
 * Views are not sales, and the data has no age, city or gender.
 * The test videos were not ads. A paid video may do worse.
 

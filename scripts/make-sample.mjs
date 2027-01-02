@@ -72,6 +72,7 @@ const creators = order.map((home, i) => {
       oneVideo: false,
     },
     rising: { is: rising, proven: rising, ratio: rising ? +(1.5 + rnd() * 0.8).toFixed(1) : 1 },
+    // For the tests only: what a manager might type. The app never shows a price of its own.
     startPrice: price(72000 * (usual / 100000) ** 0.9 * Math.exp(normal() * 0.35)),
   }
 })
@@ -80,6 +81,11 @@ const creators = order.map((home, i) => {
 // a strong price, a growing topic, and numbers that need a check.
 const fight = creators.find((c) => c.audit.state === 'check' && c.topics.skincare > 0.5)
 fight.startPrice = price(fight.usualViews * 0.32)
+
+// Prices go to the tests, never into the forecast file.
+const typed = Object.fromEntries(creators.map((c) => [c.code, c.startPrice]))
+for (const c of creators) delete c.startPrice
+writeFileSync(new URL('../app/src/test-prices.json', import.meta.url), JSON.stringify(typed) + '\n')
 
 const file = { version: 1, mode: 'sample', note: 'INVENTED numbers for building the app. Not real creators and not results.', today: '2019-08-05', haircut: 0.85, correlation: 0, topics, creators }
 writeFileSync(new URL('../forecasts/sample.json', import.meta.url), JSON.stringify(file, null, 1) + '\n')

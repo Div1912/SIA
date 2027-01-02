@@ -2,7 +2,7 @@
 import type { ForecastFile } from './data/types'
 import { verdict } from './plan/limits'
 import { RULES } from './plan/solve'
-import { act, outcome, START, whyNot, type Choices, type Outcome, type Plan } from './plan/session'
+import { act, outcome, shortlist, START, whyNot, type Choices, type Outcome, type Plan } from './plan/session'
 import { explain } from './words/explain'
 import { rupees, views } from './words/money'
 import { read, type Action } from './words/read'
@@ -32,6 +32,7 @@ export function understand(text: string, s: State, file: ForecastFile): Action[]
   return read(text, {
     known: (t) => file.topics.some((x) => x.id === t),
     hasPlan: !!p,
+    pricing: !p && !!s.now.goal?.topics.length && !!s.now.budget,
     plan: p ? [...p.rows].sort((a, b) => b.cost - a.cost).map((r) => r.creator.code) : [],
     last: s.now.last,
     removed: s.now.removed,
@@ -74,7 +75,7 @@ export function step(old: State, you: string, actions: Action[], file: ForecastF
   const changed = plain(next) !== plain(old.now)
 
   // A change that leaves no plan is not made. The manager keeps what they had and hears why.
-  if (was && after.kind === 'none' && !useful.some((a) => a.do === 'set_goal')) {
+  if (was && after.kind === 'none' && !useful.some((a) => a.do === 'set_goal' || a.do === 'open_prices')) {
     return { ...old, now: { ...old.now, asked: null, last: next.last }, turns: turn(`${blocked(next, was, file) ?? missing(after, next, file, true)} I left the plan as it was.`) }
   }
 
@@ -131,8 +132,8 @@ function blocked(c: Choices, was: Plan, file: ForecastFile): string | null {
     const v = verdict(price, row.limit.shown)
     if (v !== 'pay') return `${v === 'bargain' ? 'Bargain' : 'Leave it'}. ${name(code!)} is good only up to ${rupees(row.limit.shown)}${q.videos > 1 ? ' a video' : ''}. At ${rupees(price)} there is no plan of 4 creators in this budget.`
   }
-  const big = Object.keys(c.locked).map((k) => file.creators.find((x) => x.code === k)!).find((x) => x.startPrice > RULES.share * c.budget! && !c.over.includes(x.code))
-  return big ? `You kept ${name(big.code)}. ${noRoom(big, big.startPrice, c.budget!)}. Drop them first, or choose a bigger budget.` : null
+  const big = Object.keys(c.locked).map((k) => file.creators.find((x) => x.code === k)!).find((x) => (c.prices[x.code] ?? 0) > RULES.share * c.budget! && !c.over.includes(x.code))
+  return big ? `You kept ${name(big.code)}. ${noRoom(big, c.prices[big.code]!, c.budget!)}. Drop them first, or choose a bigger budget.` : null
 }
 
 /** What is stopping a plan, in one sentence, with the way out. */
@@ -145,6 +146,13 @@ function missing(o: Extract<Outcome, { kind: 'none' }>, c: Choices, file: Foreca
       return c.goal?.topics.length
         ? `I have only ${o.found ?? 0} ${o.found === 1 ? 'creator' : 'creators'} who post mostly about ${list(c.goal.topics.map((t) => topicName(file, t)), 'or')}, and a plan needs at least 4. I would rather say so than guess. Is there a wider goal, or something to stop avoiding?`
         : `I have no creators for that yet. I can plan for things like ${some}. Try one of these, or name another product.`
+    case 'prices': {
+      const ask = shortlist(c, file)
+      const have = ask.filter((x) => c.prices[x.code]).length
+      if (kept) return `Only ${have} ${have === 1 ? 'person' : 'people'} with a price would be left, and a plan needs at least 4.`
+      if (!have) return `${ask.length} people fit best. Type what each one asks for one video. I never guess a price.`
+      return have < 4 ? `${4 - have} more ${4 - have === 1 ? 'price' : 'prices'} and I can make a plan.` : have < ask.length ? `Press Make the plan when you are ready. ${ask.length - have} ${ask.length - have === 1 ? 'person has' : 'people have'} no price yet and would stay out.` : 'Every price is in. Press Make the plan.'
+    }
     case 'budget': {
       const at = (budget: number) => planIn(outcome({ ...c, budget }, file))
       const [a, b] = [at(400_000), at(1_000_000)]

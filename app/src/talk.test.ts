@@ -1,9 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, test } from 'vitest'
-import { outcome, type Plan } from './plan/session'
+import { outcome, outside, shortlist, type Plan } from './plan/session'
+import { pricesIn } from './words/read'
 import type { ForecastFile } from './data/types'
-import { EMPTY, planIn, step, understand, type State } from './talk'
+import asked from './test-prices.json'
+import { EMPTY as NONE, planIn, step, understand, type State } from './talk'
 
+// A manager who has typed a price for everyone. The last tests start with none.
+const EMPTY: State = { ...NONE, now: { ...NONE.now, prices: asked, ready: true } }
+const price1 = (code: string) => (asked as Record<string, number>)[code]!
 const file = JSON.parse(readFileSync('../forecasts/sample.json', 'utf8')) as ForecastFile
 const SUN = 'Launching a sunscreen for college students. Budget ₹10 lakh'
 function chat(...said: string[]) {
@@ -82,7 +87,7 @@ test('a change that leaves no plan is refused and the plan stays', () => {
 test('plenty of money never makes a silly price good', () => {
   const a = chat('masala snacks, 10 lakh', 'creator 51 is asking 1 lakh per video for 3 videos')
   expect(a.said).toMatch(/^Leave it/)
-  for (const b of ['10 lakh', '50 lakh', '1 crore']) for (const r of chat(`sunscreen for students ${b}`).plan!.rows) expect(r.limit.shown).toBeLessThanOrEqual(r.creator.startPrice * 2.5)
+  for (const b of ['10 lakh', '50 lakh', '1 crore']) for (const r of chat(`sunscreen for students ${b}`).plan!.rows) expect(r.limit.shown).toBeLessThanOrEqual(price1(r.creator.code) * 2.5)
 })
 
 test('the product can be corrected, and plain words approve', () => {
@@ -241,7 +246,7 @@ test('a new quote never takes back an earlier Pay it', () => {
     const codes = file.creators.slice(0, 60).filter((c) => s.plan!.fits && c.forecasts.some((f) => s.now.goal!.topics.includes(f.topic))).map((c) => c.code)
     for (let i = 0; i + 7 < codes.length; i += 5) {
       const one = codes[i]!, two = codes[i + 7]!
-      const price = (x: string, k: number) => Math.round((file.creators.find((c) => c.code === x)!.startPrice * k) / 500) * 500
+      const price = (x: string, k: number) => Math.round((price1(x) * k) / 500) * 500
       const first = { [one]: { total: price(one, 0.9), videos: 1 } }
       const p1 = planIn(outcome({ ...s.now, quotes: first }, file))
       if (!p1?.rows.some((r) => r.creator.code === one)) continue
@@ -304,5 +309,47 @@ describe('what the second director found', () => {
     expect(go('Creator 39 is on holiday in March, find someone else').now.removed).toEqual(['C039'])
     expect(go('Which creators are not worth the money?').turns.at(-1)!.us).toMatch(/least for the money/)
     expect(go('Thoda sasta plan banao').turns.at(-1)!.us).toMatch(/budget/i)
+  })
+})
+
+describe('prices come from the manager, never from us', () => {
+  const go = (...said: string[]) => said.reduce((s, t) => step(s, t, understand(t, s, file), file), NONE)
+  const plan = (s: State) => outcome(s.now, file)
+  const SAY = 'sunscreen for college students, 10 lakh'
+  it('shows no plan until four prices are typed and the plan is asked for', () => {
+    const a = go(SAY)
+    expect(plan(a)).toMatchObject({ kind: 'none', why: 'prices' })
+    expect(a.turns.at(-1)!.us).toMatch(/10 people fit best.*never guess/)
+    const who = shortlist(a.now, file).map((c) => c.code)
+    expect(new Set(who).size).toBe(10)
+    const line = (n: number) => who.slice(0, n).map((c) => `${Number(c.slice(1))} ${price1(c)}`).join('\n')
+    const three = go(SAY, line(3))
+    expect(three.turns.at(-1)!.us).toMatch(/1 more price/)
+    expect(plan(go(SAY, line(3), 'make the plan')).kind).toBe('none')
+    const b = go(SAY, line(8), 'make the plan')
+    const p = planIn(plan(b))!
+    for (const r of p.rows) expect(r.price).toBe(price1(r.creator.code))
+    // Everyone with a price is answered, and nobody without one is in.
+    expect(p.rows.length + outside(b.now, file, p).length).toBe(8)
+    for (const x of outside(b.now, file, p)) expect(who.slice(0, 8)).toContain(x.creator.code)
+  })
+  it('reads several quotes pasted together', () => {
+    expect(pricesIn('39 1.2L, 47 90k and Creator 3: 1,20,000; C014 wants ₹2 lakh', () => true).prices).toEqual({ C039: 120_000, C047: 90_000, C003: 120_000, C014: 200_000 })
+    expect(pricesIn('Creator 39\t145000\nCreator 47\t88000', () => true).prices).toEqual({ C039: 145_000, C047: 88_000 })
+    expect(pricesIn('39 1.2, 47 90k', () => true)).toEqual({ prices: { C047: 90_000 }, unsure: ['C039'] })
+    expect(pricesIn('10 lakh budget', () => true)).toEqual({ prices: {}, unsure: [] })
+  })
+  it('says so when someone has no price, and takes one when it comes', () => {
+    const who = shortlist(go(SAY).now, file).map((c) => c.code)
+    const some = who.slice(0, 7).map((c) => `${Number(c.slice(1))} ${price1(c)}`).join(', ')
+    const last = Number(who[9]!.slice(1))
+    const b = go(SAY, some, 'make the plan', `add creator ${last}`)
+    expect(b.turns.at(-1)!.us).toMatch(/no price.*never guess/)
+    expect(b.now.prices).not.toHaveProperty(who[9]!)
+    expect(go(SAY, some, 'make the plan', `Why not Creator ${last}?`).turns.at(-1)!.us).toMatch(/no price/)
+    expect(go(SAY, some, 'make the plan', `Creator ${last} wants 5k for 1 video`).now.prices[who[9]!]).toBe(5000)
+  })
+  it('keeps the prices when the goal or budget changes', () => {
+    expect(go(SAY, '39 1.2L, 47 90k', 'make it 8 lakh').now).toMatchObject({ budget: 800_000, prices: { C039: 120_000, C047: 90_000 } })
   })
 })

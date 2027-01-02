@@ -2,8 +2,11 @@ import { expect, test } from 'vitest'
 import sample from '../../../forecasts/sample.json'
 import type { ForecastFile } from '../data/types'
 import { read, type Context } from '../words/read'
-import { act, difference, outcome, START, whyLimit, whyNot, type Choices, type Plan } from './session'
+import asked from '../test-prices.json'
+import { act, difference, outcome, START as NONE, whyLimit, whyNot, type Choices, type Plan } from './session'
 
+// A manager who has typed a price for everyone.
+const START: Choices = { ...NONE, prices: asked, ready: true }
 const file = sample as unknown as ForecastFile
 const ctx = (c: Choices, p: Plan | null): Context => ({ known: (t) => file.topics.some((x) => x.id === t), hasPlan: !!p, plan: p?.rows.map((r) => r.creator.code) ?? [], last: c.last })
 const planOf = (c: Choices, f = file): Plan => {

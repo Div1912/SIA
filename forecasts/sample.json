@@ -185,8 +185,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 165000
+   }
   },
   {
    "code": "C002",
@@ -253,8 +252,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 29000
+   }
   },
   {
    "code": "C003",
@@ -321,8 +319,7 @@
     "is": true,
     "proven": true,
     "ratio": 1.6
-   },
-   "startPrice": 58000
+   }
   },
   {
    "code": "C004",
@@ -389,8 +386,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 87000
+   }
   },
   {
    "code": "C005",
@@ -457,8 +453,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 65000
+   }
   },
   {
    "code": "C006",
@@ -525,8 +520,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 15000
+   }
   },
   {
    "code": "C007",
@@ -593,8 +587,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 285000
+   }
   },
   {
    "code": "C008",
@@ -661,8 +654,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 32000
+   }
   },
   {
    "code": "C009",
@@ -729,8 +721,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 6500
+   }
   },
   {
    "code": "C010",
@@ -797,8 +788,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 27000
+   }
   },
   {
    "code": "C011",
@@ -865,8 +855,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 29000
+   }
   },
   {
    "code": "C012",
@@ -933,8 +922,7 @@
     "is": true,
     "proven": true,
     "ratio": 1.5
-   },
-   "startPrice": 155000
+   }
   },
   {
    "code": "C013",
@@ -1001,8 +989,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 27000
+   }
   },
   {
    "code": "C014",
@@ -1069,8 +1056,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 235000
+   }
   },
   {
    "code": "C015",
@@ -1137,8 +1123,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 18000
+   }
   },
   {
    "code": "C016",
@@ -1205,8 +1190,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 43000
+   }
   },
   {
    "code": "C017",
@@ -1273,8 +1257,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 70000
+   }
   },
   {
    "code": "C018",
@@ -1341,8 +1324,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 57000
+   }
   },
   {
    "code": "C019",
@@ -1409,8 +1391,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 29000
+   }
   },
   {
    "code": "C020",
@@ -1477,8 +1458,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 16500
+   }
   },
   {
    "code": "C021",
@@ -1545,8 +1525,7 @@
     "is": true,
     "proven": true,
     "ratio": 2
-   },
-   "startPrice": 30000
+   }
   },
   {
    "code": "C022",
@@ -1613,8 +1592,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 66000
+   }
   },
   {
    "code": "C023",
@@ -1681,8 +1659,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 31000
+   }
   },
   {
    "code": "C024",
@@ -1749,8 +1726,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 23000
+   }
   },
   {
    "code": "C025",
@@ -1817,8 +1793,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 47000
+   }
   },
   {
    "code": "C026",
@@ -1885,8 +1860,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 61000
+   }
   },
   {
    "code": "C027",
@@ -1953,8 +1927,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 48000
+   }
   },
   {
    "code": "C028",
@@ -2021,8 +1994,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 71000
+   }
   },
   {
    "code": "C029",
@@ -2089,8 +2061,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 100000
+   }
   },
   {
    "code": "C030",
@@ -2157,8 +2128,7 @@
     "is": true,
     "proven": true,
     "ratio": 1.5
-   },
-   "startPrice": 37000
+   }
   },
   {
    "code": "C031",
@@ -2225,8 +2195,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 5500
+   }
   },
   {
    "code": "C032",
@@ -2293,8 +2262,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 52000
+   }
   },
   {
    "code": "C033",
@@ -2361,8 +2329,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 48000
+   }
   },
   {
    "code": "C034",
@@ -2429,8 +2396,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 210000
+   }
   },
   {
    "code": "C035",
@@ -2497,8 +2463,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 120000
+   }
   },
   {
    "code": "C036",
@@ -2565,8 +2530,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 155000
+   }
   },
   {
    "code": "C037",
@@ -2633,8 +2597,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 78000
+   }
   },
   {
    "code": "C038",
@@ -2701,8 +2664,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 61000
+   }
   },
   {
    "code": "C039",
@@ -2769,8 +2731,7 @@
     "is": true,
     "proven": true,
     "ratio": 1.5
-   },
-   "startPrice": 165000
+   }
   },
   {
    "code": "C040",
@@ -2837,8 +2798,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 44000
+   }
   },
   {
    "code": "C041",
@@ -2905,8 +2865,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 35000
+   }
   },
   {
    "code": "C042",
@@ -2973,8 +2932,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 32000
+   }
   },
   {
    "code": "C043",
@@ -3041,8 +2999,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 16000
+   }
   },
   {
    "code": "C044",
@@ -3109,8 +3066,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 33000
+   }
   },
   {
    "code": "C045",
@@ -3177,8 +3133,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 120000
+   }
   },
   {
    "code": "C046",
@@ -3245,8 +3200,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 110000
+   }
   },
   {
    "code": "C047",
@@ -3313,8 +3267,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 89000
+   }
   },
   {
    "code": "C048",
@@ -3381,8 +3334,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 70000
+   }
   },
   {
    "code": "C049",
@@ -3449,8 +3401,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 125000
+   }
   },
   {
    "code": "C050",
@@ -3517,8 +3468,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 38000
+   }
   },
   {
    "code": "C051",
@@ -3585,8 +3535,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 8000
+   }
   },
   {
    "code": "C052",
@@ -3653,8 +3602,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 18500
+   }
   },
   {
    "code": "C053",
@@ -3721,8 +3669,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 43000
+   }
   },
   {
    "code": "C054",
@@ -3789,8 +3736,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 225000
+   }
   },
   {
    "code": "C055",
@@ -3857,8 +3803,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 125000
+   }
   },
   {
    "code": "C056",
@@ -3925,8 +3870,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 28000
+   }
   },
   {
    "code": "C057",
@@ -3993,8 +3937,7 @@
     "is": true,
     "proven": true,
     "ratio": 1.7
-   },
-   "startPrice": 52000
+   }
   },
   {
    "code": "C058",
@@ -4061,8 +4004,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 83000
+   }
   },
   {
    "code": "C059",
@@ -4129,8 +4071,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 80000
+   }
   },
   {
    "code": "C060",
@@ -4197,8 +4138,7 @@
     "is": false,
     "proven": false,
     "ratio": 1
-   },
-   "startPrice": 43000
+   }
   }
  ]
 }

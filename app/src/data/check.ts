@@ -25,7 +25,6 @@ export function problems(file: unknown): string[] {
     if (codes.has(c.code)) out.push(`${at}: repeated`)
     codes.add(c.code)
     if (!(c.followers >= 0) || !(c.usualViews >= 0)) out.push(`${at}: followers or usual views missing`)
-    if (!(c.startPrice > 0)) out.push(`${at}: no starting price`)
     if (!(c.trustFactor > 0 && c.trustFactor <= 1)) out.push(`${at}: trust factor out of range`)
     if (!['clear', 'check', 'thin'].includes(c.audit?.state)) out.push(`${at}: audit state missing`)
     if (typeof c.rising?.is !== 'boolean') out.push(`${at}: rising missing`)

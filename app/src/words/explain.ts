@@ -23,7 +23,8 @@ export function explain(what: Explain, code: string | null, ch: Choices, plan: P
       const most = [...plan.rows].sort((a, b) => b.creator.followers - a.creator.followers)[0]!.creator
       if (!big || big.followers <= most.followers) return { text: `${name(most.code)} is the most followed person who fits, with ${views(most.followers)} followers, and is already in.` }
       const w = whyNot(big.code, ch, file, plan)
-      if (!w?.hers) return { text: `The most famous person who fits is ${name(big.code)}, with ${views(big.followers)} followers. ${noRoom(big, w?.price ?? big.startPrice, plan.budget)}. Put them in anyway?`, yes: [{ do: 'allow_share', code: big.code }] }
+      if (w?.reason === 'unpriced') return { text: `The most famous person who fits is ${name(big.code)}, with ${views(big.followers)} followers. I have no price for them, and I never guess one. Type it like "${name(big.code)} wants 2L".` }
+      if (!w?.hers) return { text: `The most famous person who fits is ${name(big.code)}, with ${views(big.followers)} followers. ${noRoom(big, w?.price ?? 0, plan.budget)}. Put them in anyway?`, yes: [{ do: 'allow_share', code: big.code }] }
       const lost = plan.views - w.hers.planViews
       return {
         text: `The most famous person who fits is ${name(big.code)}, with ${views(big.followers)} followers. They cost ${rupees(w.hers.cost)}${w.hers.out.length ? `, ${list(w.hers.out.slice(0, 2).map(name))} would leave` : ''}, and the plan ${lost >= 500 ? `loses about ${views(lost)} views` : 'gets about the same views'}. Put them in?`,
@@ -70,7 +71,7 @@ export function explain(what: Explain, code: string | null, ch: Choices, plan: P
       const without = replan({ removed: [...ch.removed, r.creator.code], locked: Object.fromEntries(Object.entries(ch.locked).filter(([k]) => k !== r.creator.code)), quotes: Object.fromEntries(Object.entries(ch.quotes).filter(([k]) => k !== r.creator.code)) })
       const lost = without ? plan.views - without.views : 0
       const buys = `${n} costs ${perThousand(r.cost, r.views)} for every 1,000 likely views. The whole plan costs ${perThousand(plan.spent, plan.views)}.`
-      const go = r.quoted ? `They asked ${rupees(r.price)}. Offer less if you like, and never go above ${rupees(r.limit.shown)}.` : r.limit.shown <= r.price ? `${rupees(r.price)} a video is already the most I would pay.` : `Open at ${rupees(r.price)} a video and never go above ${rupees(r.limit.shown)}.`
+      const go = r.price < r.limit.shown || r.quoted ? `They asked ${rupees(r.price)}. Offer less if you like, and never go above ${rupees(r.limit.shown)}.` : r.limit.shown <= r.price ? `${rupees(r.price)} a video is already the most I would pay.` : `Open at ${rupees(r.price)} a video and never go above ${rupees(r.limit.shown)}.`
       return { text: `${buys}${lost >= 1000 ? ` Without them you lose about ${views(lost)} views.` : ''} ${go}` }
     }
     case 'simple': {

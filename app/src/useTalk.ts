@@ -7,7 +7,7 @@ import { choose, hear } from './words/model'
 import type { Action } from './words/read'
 import { topicName } from './words/say'
 
-const KEY = 'plans-v1'
+const KEY = 'plans-v2'
 const MOST = 20
 export interface Saved { id: string; at: number; s: State }
 interface Book { open: string; plans: Saved[] }
@@ -96,6 +96,11 @@ export function useTalk(file: ForecastFile) {
     canUndo: !!before,
     send,
     press: (label: string, actions: Action[]) => change((old) => step(old, label, actions, file)),
+    /** One price typed into its box. Null takes it back. */
+    setPrice: (code: string, rupees: number | null) => change((o) => {
+      const { [code]: _, ...rest } = o.now.prices
+      return { ...o, now: { ...o.now, prices: rupees ? { ...rest, [code]: rupees } : rest } }
+    }),
     closeWhy: () => change((o) => ({ ...o, why: null })),
     start: () => set((b) => {
       const p = blank()

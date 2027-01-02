@@ -68,7 +68,7 @@ export function Tested({ theme }: { theme: ReturnType<typeof useTheme> }) {
           <h2 className="display text-[27px]">What this cannot tell you</h2>
           <ul className="mt-4 grid gap-x-[70px] gap-y-3 text-[14.5px] leading-relaxed text-soft sm:grid-cols-2">
             <li>The posts are from 2019 and earlier, in English, from channels with over 10,000 followers.</li>
-            <li>Prices are simulated. A real quote, typed by you, replaces them.</li>
+            <li>These plan tests used simulated prices, because the data has none. In the app every price is one you type.</li>
             <li>Views are not sales. The data has no age, city or gender.</li>
             <li>The videos in the test were not ads. A paid video may do worse.</li>
           </ul>

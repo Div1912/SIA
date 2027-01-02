@@ -17,7 +17,6 @@ test('bad files are refused', () => {
     ['negative', (f) => { f.creators[0]!.forecasts[0]!.low = -1 }],
     ['repeated', (f) => { f.creators[1]!.code = f.creators[0]!.code }],
     ['unknown topic', (f) => { f.creators[0]!.topics = { nothing: 1 } }],
-    ['no starting price', (f) => { f.creators[0]!.startPrice = 0 }],
     ['audit state', (f) => { (f.creators[0]!.audit as { state: string }).state = 'fraud' }],
     ['mode', (f) => { (f as { mode: string }).mode = 'demo' }],
     ['no forecast', (f) => { f.creators[0]!.forecasts = [] }],

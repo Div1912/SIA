@@ -11,9 +11,12 @@ export type Action =
   | { do: 'set_goal'; goal: Goal }
   | { do: 'set_budget'; rupees: number; gst?: boolean }
   | { do: 'change_budget'; by: number; percent?: number }
+  | { do: 'set_prices'; prices: Record<string, number>; unsure: string[] }
+  | { do: 'make_plan' | 'open_prices' }
   | { do: 'set_quote'; code: string; total: number; videos: number | null; each?: boolean }
   | { do: 'lock'; code: string; videos?: number }
-  | { do: 'add' | 'remove' | 'unlock' | 'why_not' | 'why'; code: string }
+  | { do: 'add' | 'unlock' | 'why_not' | 'why'; code: string }
+  | { do: 'remove'; code: string; forget?: boolean }
   | { do: 'allow_share'; code: string; videos?: number }
   | { do: 'set_count'; most: number | null }
   | { do: 'only_big'; from: number | null }
@@ -40,6 +43,8 @@ export interface Context {
   asked?: Asked | null
   known: (topic: string) => boolean
   hasPlan: boolean
+  /** The goal and the budget are known and we are asking for prices. */
+  pricing?: boolean
   /** Codes in the plan, highest spend first. */
   plan: string[]
   /** The creator last spoken about. */
@@ -126,7 +131,7 @@ function parts(t: string): string[] {
 export function read(text: string, ctx: Context): Action[] {
   const said = text.trim().replace(/\b(this|that) creator\s*[?,:]?\s*(?=creator\s*\d|c\d)/i, '')
   if (!said) return []
-  if (!ctx.hasPlan) return first(said, ctx)
+  if (!ctx.hasPlan) return (ctx.pricing && pricing(said, ctx)) || first(said, ctx)
 
   // Said of everyone at once, or of the office: not our budget.
   if (amounts(said).length && !named(said) && /\b(?:pay|give|offer)\s+(?:everyone|everybody|all|them all|sab)\b|\bteam\b.*\bcost/i.test(said)) return [{ do: 'cannot', why: 'unknown' }]
@@ -222,6 +227,37 @@ function answered(t: string, q: Asked): Action[] | null {
   if (EACH.test(t)) return [{ do: 'set_quote', code: q.code, total: q.total, videos: q.plan, each: true }]
   const n = /\b(?:all|both|dono|sab|total)\b/i.test(t) ? q.plan : videosIn(t) ?? { one: 1, ek: 1, two: 2, do: 2, three: 3, teen: 3, single: 1 }[t.toLowerCase().match(/\b(one|ek|two|do|three|teen|single)\b/)?.[1] ?? ''] ?? Number(t.match(/^\W*([123])\W*$/)?.[1] ?? 0)
   return n ? [{ do: 'set_quote', code: q.code, total: q.total, videos: n }] : null
+}
+
+/** Prices for several people at once: "39 1.2L, 47 90k" or one on each line. A number that could be lakh or rupees is asked about, never guessed. */
+export function pricesIn(text: string, exists: (code: string) => boolean): { prices: Record<string, number>; unsure: string[] } {
+  const prices: Record<string, number> = {}
+  const unsure: string[] = []
+  const re = /(?:\bcreators?|\bc|#)?\s*#?0*(\d{1,3})(?![\d.])\s*(?:[:=,|\-\u2013\u2014]|\t|\b(?:is|at|for|asks?|asked|wants?|says?|said|ne|final|quoted)\b)?\s*((?:₹|\brs\.?)?\s*\d+(?:,\d{2,3})*(?:\.\d+)?(?:[ \t]*(?:lakhs?|lacs?|l|k|thousand|crores?|cr)\b)?)(?![\d.])(?![ \t]*(?:videos?|people|creators?|followers?|%))/gi
+  for (const m of text.matchAll(re)) {
+    const code = `C${m[1]!.padStart(3, '0')}`
+    // Inside another number, like the 20 of 1,20,000.
+    if (!exists(code) || (/^\d/.test(m[0]) && /[\d.,]$/.test(text.slice(0, m.index)))) continue
+    const p = priceOf(m[2]!)
+    if (p) prices[code] = p
+    else unsure.push(code)
+  }
+  return { prices, unsure: unsure.filter((c) => !(c in prices)) }
+}
+/** One typed price. Null when it is empty or could mean two things. */
+export function priceOf(text: string): number | null {
+  const t = text.trim()
+  const n = amounts(t)[0]?.rupees ?? (/^\d{3,}$/.test(t) ? Number(t) : 0)
+  return n >= 500 && n <= 50_000_000 ? n : null
+}
+
+function pricing(t: string, ctx: Context): Action[] | null {
+  const got = pricesIn(t, (c) => !!ctx.exists?.(c))
+  const go = /\b(?:make|show|build|give me|banao)\b.*\bplan\b|\bplan\s+(?:now|banao|karo)\b|^\s*(?:done|go|ready|that'?s all|bas|skip the rest|ho gaya)\b/i.test(t)
+  const out: Action[] = Object.keys(got.prices).length || got.unsure.length ? [{ do: 'set_prices', ...got }] : []
+  if (!out.length && REMOVE.test(t) && !NOT.test(t) && codes(nameThem(t, ctx)).length) return codes(nameThem(t, ctx)).map((code) => ({ do: 'remove', code }))
+  if (go) out.push({ do: 'make_plan' })
+  return out.length ? out : null
 }
 
 function first(t: string, ctx: Context): Action[] {

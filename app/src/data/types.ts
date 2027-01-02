@@ -39,8 +39,6 @@ export interface Creator {
     /** True when tests showed that creators flagged for this reason flop more often, so a plan buys only one video. Missing means no: the flag is a warning. */
     oneVideo?: boolean }
   rising: { is: boolean; proven: boolean; ratio: number }
-  /** Simulated price of one video. */
-  startPrice: number
 }
 
 export interface ForecastFile {

@@ -1,6 +1,8 @@
 import { ArrowUp, ChevronDown, ChevronUp } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { Plan } from '../plan/session'
+import type { ForecastFile } from '../data/types'
+import { shortlist, type Plan } from '../plan/session'
+import { RULES } from '../plan/solve'
 import type { Turn } from '../talk'
 import type { Talk } from '../useTalk'
 import type { Action } from '../words/read'
@@ -23,7 +25,7 @@ export function Dock({ talk, plan }: { talk: Talk; plan: Plan }) {
         {last && (
           <div className="relative mb-2.5">
             {all && turns.length > 1 && <div className="mb-2 max-h-[24dvh] space-y-3 overflow-y-auto pr-1">{turns.slice(0, -1).map((t, i) => <Said key={i} t={t} />)}</div>}
-            {turns.length > 1 && !talk.waiting && <button type="button" className="btn-ghost -ml-3 min-h-8! py-0! text-[13px] sm:absolute sm:left-0 sm:z-10" style={all ? { position: 'static' } : undefined} aria-expanded={all} onClick={() => setAll(!all)}>{all ? <ChevronDown size={14} /> : <ChevronUp size={14} />}{all ? 'Hide earlier messages' : 'Earlier messages'}</button>}
+            {turns.length > 1 && !talk.waiting && <button type="button" className="btn-ghost -ml-3 min-h-8! py-0! text-[13px] sm:absolute sm:left-0 sm:z-10" style={all || talk.question ? { position: 'static' } : undefined} aria-expanded={all} onClick={() => setAll(!all)}>{all ? <ChevronDown size={14} /> : <ChevronUp size={14} />}{all ? 'Hide earlier messages' : 'Earlier messages'}</button>}
             {talk.waiting ? <Waiting said={talk.waiting} /> : (
               <div role="status" key={turns.length} className="arrive max-h-[26dvh] overflow-y-auto">
                 <Said quiet={turns.length === 1} hidden={!!talk.question} t={talk.nothingToAsk ? { ...last, us: `${last.us} I have no question for you, because no answer I could ask for would change it.` } : last} />
@@ -38,6 +40,29 @@ export function Dock({ talk, plan }: { talk: Talk; plan: Plan }) {
           </div>
         )}
         <Box hint={hint} focus={false} onSend={(t) => { setAll(false); talk.send(t) }} />
+      </div>
+    </div>
+  )
+}
+
+/** While prices are being typed: how many are in, several at once in one box, and the button that makes the plan. */
+export function PriceDock({ talk, file }: { talk: Talk; file: ForecastFile }) {
+  const ask = shortlist(talk.choices, file)
+  const have = ask.filter((c) => talk.choices.prices[c.code]).length
+  const need = Math.max(0, RULES.min - have)
+  const last = talk.turns.at(-1)
+  return (
+    <div className="no-print glass shrink-0 border-t border-line px-3 pb-3 pt-3 sm:px-6">
+      <div className="mx-auto max-w-[852px]">
+        {talk.turns.length > 1 && last && <p role="status" key={talk.turns.length} className="arrive mb-2.5 max-w-[72ch] leading-relaxed">{last.us}</p>}
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-medium" aria-live="polite">{have} of {ask.length} prices in<span className="font-normal text-soft">{need ? `, ${need} more for a plan` : have < ask.length ? `, the other ${ask.length - have} stay out` : ''}</span></p>
+            <span className="mt-2 flex max-w-[420px] gap-1" aria-hidden>{ask.map((c, i) => <i key={c.code} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i < have ? 'bg-blue' : 'bg-ink/10'}`} />)}</span>
+          </div>
+          <button type="button" className="btn-primary shrink-0 disabled:opacity-40" disabled={need > 0} onClick={() => talk.press('Make the plan', [{ do: 'make_plan' }])}>Make the plan</button>
+        </div>
+        <Box hint="Or paste them all: 39 1.2L, 47 90k" focus={false} onSend={talk.send} />
       </div>
     </div>
   )

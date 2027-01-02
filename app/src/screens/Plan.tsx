@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { source } from '../data/load'
 import type { Creator, ForecastFile } from '../data/types'
-import { difference, whyNot, type Plan as PlanOf, type Row } from '../plan/session'
+import { difference, outside, whyNot, type Plan as PlanOf, type Row } from '../plan/session'
 import { Disagreement } from '../shell/Agents'
 import { OneQuestion } from '../shell/Dock'
 import { Track } from '../ui/Track'
@@ -16,8 +17,13 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile; plan: PlanOf; out: Creator[] }) {
   const { choices, turns, why, before } = talk
-  const famous = useMemo(() => (out[0] ? whyNot(out[0].code, choices, file, plan) : null), [out, choices, file, plan])
+  const famous = useMemo(() => {
+    const big = out.find((c) => choices.prices[c.code])
+    return big ? whyNot(big.code, choices, file, plan) : null
+  }, [out, choices, file, plan])
   const asked = useMemo(() => (why ? whyNot(why, choices, file, plan) : null), [why, choices, file, plan])
+  const others = useMemo(() => outside(choices, file, plan), [choices, file, plan])
+  const open = out.filter((c) => !choices.prices[c.code])
   const change = before ? difference(before, plan) : null
   const moved = !!change && change.left.length + change.joined.length + change.videos.length > 0 && !choices.approved
   const [all, setAll] = useState(false)
@@ -46,7 +52,7 @@ export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile
 
   return (
     <main className="mx-auto max-w-[900px] px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
-      <p className="mb-3 flex items-center gap-2 text-[13px] text-soft"><i className={`size-2 shrink-0 rounded-full ${file.mode === 'sample' ? 'bg-warn' : 'bg-blue'}`} aria-hidden />{file.mode === 'sample' ? 'Sample numbers. Not real results.' : 'Real posts from 2019. Each creator is a mix of five real ones.'}</p>
+      <p className="mb-3 flex items-center gap-2 text-[13px] text-soft"><i className={`size-2 shrink-0 rounded-full ${file.mode === 'sample' ? 'bg-warn' : 'bg-blue'}`} aria-hidden />{source(file)}</p>
       <h1 ref={title} tabIndex={-1} className={`display ${choices.approved ? 'text-[28px] sm:text-[34px]' : 'text-[34px] sm:text-[52px]'}`}>
         {headline(plan).split(/(?<=\.) /).map((s, i) => <span key={s} className={`roll !block text-balance ${i ? 'quiet' : ''}`} style={{ animationDelay: `${i * 90}ms` }}>{s}</span>)}
       </h1>
@@ -71,17 +77,20 @@ export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile
       <Disagreement plan={plan} />
 
       <section id="creators" aria-label="Who to back" className="mt-3 scroll-mt-4">
-        <p className="mb-2.5 text-[13.5px] text-soft">Starting prices are simulated until you type a real quote. GST and the right to run a video as an ad are extra.</p>
+        <p className="mb-2.5 text-[13.5px] text-soft">Every price here is one you typed. GST and the right to run a video as an ad are extra.</p>
         <ul className="space-y-3">{plan.rows.map((r, i) => <Line key={r.creator.code} i={i} r={r} file={file} talk={talk} />)}</ul>
       </section>
       <OneQuestion talk={talk} className="mt-3 sm:hidden" />
-      {plan.waiting.length > 0 && (
-        <section id="waiting" aria-label="Quotes that are too high" className="card mt-4 px-4 py-3.5 sm:px-5">
-          <h2 className="font-semibold">Out at the price they quoted</h2>
-          <ul className="mt-1 space-y-1">
-            {plan.waiting.map((w) => (
-              <li key={w.creator.code}>
-                <Verdict v={w.verdict} /> {name(w.creator.code)} asked {rupees(w.quote.total / w.quote.videos)} a video. {w.limit.shown ? `I would take them back at ${rupees(w.limit.shown)}.` : 'No price fits this plan.'}
+      {others.length > 0 && (
+        <section id="waiting" aria-label="Not at this price" className="card mt-4 scroll-mt-4 p-4 sm:p-5">
+          <h2 className="font-semibold">Not at the price they ask</h2>
+          <ul className="mt-2 divide-y divide-line">
+            {others.map((w) => (
+              <li key={w.creator.code} id={`c-${w.creator.code}`} className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 py-2.5 text-[14.5px] sm:grid-cols-[minmax(0,1fr)_120px_minmax(0,1.6fr)_auto]">
+                <b className="font-semibold">{name(w.creator.code)}</b>
+                <span className="text-soft max-sm:text-right">asked {rupees(w.price)}</span>
+                <p className="max-sm:col-span-2"><Verdict v={w.verdict === 'pay' ? 'bargain' : w.verdict} /> <span className="ml-1">{!w.limit.shown ? 'No price earns them a place here.' : w.limit.shown >= w.price ? 'No gain at this price. Ask for less.' : <>Worth up to <b className="font-semibold text-blue">{rupees(w.limit.shown)}</b> here.</>}</span></p>
+                {!choices.approved && <button type="button" className="btn-ghost min-h-9! px-2.5! py-1! text-[14px] max-sm:col-span-2 max-sm:justify-self-start" onClick={() => talk.press(`Why not ${name(w.creator.code)}?`, [{ do: 'why_not', code: w.creator.code }])}>Why not<span className="sr-only"> {name(w.creator.code)}</span></button>}
               </li>
             ))}
           </ul>
@@ -93,16 +102,17 @@ export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile
         <Part title="What we gave up"><p>{gaveUp(famous, plan.budget)}</p></Part>
         <Part title="What could prove this wrong"><p>{couldBeWrong(plan)}</p></Part>
       </div>
-      {out.length > 0 && (
+      {open.length > 0 && (
         <section id="left-out" aria-label="Left out" className="no-print card mt-3 scroll-mt-4 p-4 sm:p-5">
-          <h2 className="font-semibold">{out.length} more fit this launch.{choices.approved ? '' : ' Ask why not.'}</h2>
+          <h2 className="font-semibold">{open.length} more fit, with no price typed.</h2>
           <div className="mt-3 flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2">
-            {(all ? out : out.slice(0, 6)).map((c) => choices.approved ? <span key={c.code} className="rounded-full border border-line px-3 py-2 text-[14px]">{name(c.code)} <span className="text-soft">{views(c.followers)}</span></span> : (
+            {(all ? open : open.slice(0, 6)).map((c) => choices.approved ? <span key={c.code} className="rounded-full border border-line px-3 py-2 text-[14px]">{name(c.code)} <span className="text-soft">{views(c.followers)}</span></span> : (
               <button key={c.code} type="button" className="btn-glass px-3! text-[14px] max-sm:gap-1.5!" aria-label={`Why not ${name(c.code)}?`} onClick={() => talk.press(`Why not ${name(c.code)}?`, [{ do: 'why_not', code: c.code }])}>{name(c.code)} <span className="font-normal text-soft">{views(c.followers)}</span></button>
             ))}
-            {out.length > 6 && <button type="button" className="btn-ghost" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${out.length}`}</button>}
+            {open.length > 6 && <button type="button" className="btn-ghost" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${open.length}`}</button>}
+            {!choices.approved && <button type="button" className="btn-ghost" onClick={() => talk.press('Change the prices', [{ do: 'open_prices' }])}>Change the prices</button>}
           </div>
-          <p className="mt-2.5 text-[13px] text-soft">The number beside each is followers, most followed first.</p>
+          <p className="mt-2.5 text-[13px] text-soft">They are out because I never guess a price. Press one to add theirs. The number is followers.</p>
         </section>
       )}
     </main>
@@ -137,9 +147,9 @@ function Line({ r, i, file, talk }: { r: Row; i: number; file: ForecastFile; tal
         <div>
           <div className="flex items-end justify-between gap-3">
             <p className="text-[13px] leading-5 text-soft">Pay up to<b key={r.limit.shown} className="roll !block text-[22px] font-semibold leading-6 tracking-tight text-blue">{r.limit.shown ? rupees(r.limit.shown) : 'no price'}{r.videos > 1 && r.limit.shown ? <span className="ml-1.5 whitespace-nowrap text-[13px] font-normal leading-none tracking-normal text-soft">a video</span> : null}</b></p>
-            <p className="text-right text-[13px] leading-5 text-soft">{r.quoted ? 'They asked' : 'Starts at'}<b className="block text-[15px] font-medium leading-6 text-ink">{rupees(r.price)}</b></p>
+            <p className="text-right text-[13px] leading-5 text-soft">They asked<b className="block text-[15px] font-medium leading-6 text-ink">{rupees(r.price)}</b></p>
           </div>
-          <Track price={r.price} limit={r.limit.shown} verdict={r.verdict} asked={r.quoted} />
+          <Track price={r.price} limit={r.limit.shown} verdict={r.verdict} />
         </div>
         <div className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2">
           <p className="text-[13px] leading-5 text-soft">Likely views{r.videos > 1 ? ', each' : ''}</p>
