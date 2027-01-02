@@ -2,6 +2,8 @@
 
 Say what you are launching and your budget. Get one plan: who to back, and the most to pay each. Push back in plain words and the plan changes.
 
+**Live:** [sia-murex.vercel.app](https://sia-murex.vercel.app), no sign in needed. The creators there are still samples and marked so.
+
 Our entry for EnCode 2027 (IIT Guwahati), problem "Spend It Right" by Live2.ai.
 
 ## What we found
