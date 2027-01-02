@@ -155,7 +155,7 @@ export function reply(notes: Note[], ch: Choices, before: Plan | null, now: Plan
         else if (r) add(`Pay it. ${name(n.code)} is good up to ${rupees(r.limit.shown)}${each} in this plan.`)
         else if (w) {
           const top = rupees(w.limit.shown)
-          const why = w.limit.capped ? 'That is far above the going price for their views.' : 'At their price the money does more elsewhere.'
+          const why = w.limit.capped ? 'That is far above the going price for their views.' : 'At their price my forecasts find more elsewhere.'
           add(!w.limit.shown ? `No price fits ${name(n.code)} in this plan.` : w.verdict === 'bargain' ? `Bargain. ${name(n.code)} is good only up to ${top}${each}, so counter with that. ${why} They are out until they agree. To take them anyway, say keep ${name(n.code)}.` : `Leave it. ${name(n.code)} is good only up to ${top}${each}. ${why}`)
         }
         break
