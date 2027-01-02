@@ -36,7 +36,7 @@ export interface Creator {
   forecasts: Forecast[]
   trustFactor: number
   audit: { state: 'clear' | 'check' | 'thin'; note: string; proven: boolean
-    /** True when tests showed that creators flagged for this reason flop more often, so a plan buys only one video. Missing means yes, to be careful. */
+    /** True when tests showed that creators flagged for this reason flop more often, so a plan buys only one video. Missing means no: the flag is a warning. */
     oneVideo?: boolean }
   rising: { is: boolean; proven: boolean; ratio: number }
   /** Simulated price of one video. */

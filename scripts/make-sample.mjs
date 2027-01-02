@@ -69,6 +69,7 @@ const creators = order.map((home, i) => {
       state,
       note: state === 'check' ? 'their last two videos jumped with no more likes than usual' : state === 'thin' ? 'they have posted only a few videos lately' : '',
       proven: false,
+      oneVideo: false,
     },
     rising: { is: rising, proven: rising, ratio: rising ? +(1.5 + rnd() * 0.8).toFixed(1) : 1 },
     startPrice: price(72000 * (usual / 100000) ** 0.9 * Math.exp(normal() * 0.35)),

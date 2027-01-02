@@ -61,6 +61,8 @@ export interface Clash {
   moved: number
   /** Who truly gained from it, and how much. */
   to: { code: string; rupees: number }[]
+  /** Views the plan loses if the manager drops her. Null when there is no plan without her. */
+  without: number | null
 }
 export interface Plan {
   rows: Row[]
@@ -78,10 +80,10 @@ export interface Plan {
 export type Outcome = { kind: 'plan'; plan: Plan } | { kind: 'none'; why: 'goal' | 'budget' | 'data' | 'small' | 'rules'; need?: number | null; say?: string; found?: number }
 
 const GROWING = 0.1
-/** What counts as a small creator when the manager asks for one. */
-/** One video only, when the auditor found something and that kind of flag has earned it. */
-export const oneOnly = (c: Creator) => c.audit.state !== 'clear' && c.audit.oneVideo !== false
+/** One video only, when the auditor found something and that kind of flag has earned it. In our test none has, so a flag only warns. */
+export const oneOnly = (c: Creator) => c.audit.state !== 'clear' && c.audit.oneVideo === true
 
+/** What counts as a small creator when the manager asks for one. */
 export const SMALL = 100_000
 const topicOf = (f: ForecastFile, id: string) => f.topics.find((t) => t.id === id)!
 
@@ -250,7 +252,9 @@ function clashes(ch: Choices, file: ForecastFile, b: Board, rows: Row[]): Clash 
       .map((r) => ({ code: r.creator.code, rupees: r.cost - (was.get(r.creator.code)?.cost ?? 0) }))
       .filter((x) => x.code !== c.code && x.rupees > 0)
       .sort((x, y) => y.rupees - x.rupees)
-    if (moved || now.has(c.code)) found.push({ creator: c, topic, kept: now.has(c.code), videos: [was.get(c.code)?.videos ?? 0, rows.find((r) => r.creator.code === c.code)?.videos ?? 0], moved, to })
+    const gone = solve(board({ ...ch, removed: [...ch.removed, c.code] }, file).cands, b.rules)
+    const views = rows.reduce((s, r) => s + r.views, 0)
+    if (moved || now.has(c.code)) found.push({ creator: c, topic, kept: now.has(c.code), videos: [was.get(c.code)?.videos ?? 0, rows.find((r) => r.creator.code === c.code)?.videos ?? 0], moved, to, without: gone.ok && now.has(c.code) ? Math.max(0, views - gone.value * file.haircut) : null })
   }
   return found.sort((x, y) => y.moved - x.moved)[0] ?? null
 }

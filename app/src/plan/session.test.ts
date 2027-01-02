@@ -24,7 +24,7 @@ test('the goal gives a plan that keeps every rule', () => {
   for (const r of p.rows) {
     expect(r.limit.shown).toBeGreaterThanOrEqual(r.price)
     expect(r.creator.topics.fairness ?? 0).toBeLessThan(0.1)
-    if (r.creator.audit.state !== 'clear') expect(r.videos).toBe(1)
+    if (r.creator.audit.state !== 'clear' && r.creator.audit.oneVideo) expect(r.videos).toBe(1)
   }
   expect(planOf(sun)).toEqual(p)
 })
@@ -101,6 +101,17 @@ test('a growing topic against odd numbers is found, and the money it moved is re
   expect(p.clash).not.toBeNull()
   expect(p.clash!.creator.audit.state).toBe('check')
   expect(p.clash!.topic.growth).toBeGreaterThanOrEqual(0.1)
+  // A flag only warns: it takes no money, and the cost of dropping them is the real difference between two plans.
+  expect(p.clash!.moved).toBe(0)
+  const gone = planOf({ ...sun, removed: [p.clash!.creator.code] })
+  expect(p.clash!.without).toBeCloseTo(Math.max(0, p.views - gone.views), 3)
+})
+
+test('a flag that earned it holds a creator to one video', () => {
+  const strict = { ...file, creators: file.creators.map((c) => ({ ...c, audit: { ...c.audit, oneVideo: c.audit.state !== 'clear' } })) }
+  const r = outcome(sun, strict)
+  if (r.kind !== 'plan') throw new Error('no plan')
+  for (const x of r.plan.rows) if (x.creator.audit.state !== 'clear') expect(x.videos).toBe(1)
 })
 
 test('a plan is worked out quickly', () => {

@@ -178,7 +178,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -245,7 +246,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -312,7 +314,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": true,
@@ -379,7 +382,8 @@
    "audit": {
     "state": "check",
     "note": "their last two videos jumped with no more likes than usual",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -446,7 +450,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -513,7 +518,8 @@
    "audit": {
     "state": "thin",
     "note": "they have posted only a few videos lately",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -580,7 +586,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -647,7 +654,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -714,7 +722,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -781,7 +790,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -848,7 +858,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -915,7 +926,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": true,
@@ -982,7 +994,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1049,7 +1062,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1116,7 +1130,8 @@
    "audit": {
     "state": "check",
     "note": "their last two videos jumped with no more likes than usual",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1183,7 +1198,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1250,7 +1266,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1317,7 +1334,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1384,7 +1402,8 @@
    "audit": {
     "state": "thin",
     "note": "they have posted only a few videos lately",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1451,7 +1470,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1518,7 +1538,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": true,
@@ -1585,7 +1606,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1652,7 +1674,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1719,7 +1742,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1786,7 +1810,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1853,7 +1878,8 @@
    "audit": {
     "state": "check",
     "note": "their last two videos jumped with no more likes than usual",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1920,7 +1946,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -1987,7 +2014,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2054,7 +2082,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2121,7 +2150,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": true,
@@ -2188,7 +2218,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2255,7 +2286,8 @@
    "audit": {
     "state": "thin",
     "note": "they have posted only a few videos lately",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2322,7 +2354,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2389,7 +2422,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2456,7 +2490,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2523,7 +2558,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2590,7 +2626,8 @@
    "audit": {
     "state": "check",
     "note": "their last two videos jumped with no more likes than usual",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2657,7 +2694,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2724,7 +2762,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": true,
@@ -2791,7 +2830,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2858,7 +2898,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2925,7 +2966,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -2992,7 +3034,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3059,7 +3102,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3126,7 +3170,8 @@
    "audit": {
     "state": "thin",
     "note": "they have posted only a few videos lately",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3193,7 +3238,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3260,7 +3306,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3327,7 +3374,8 @@
    "audit": {
     "state": "check",
     "note": "their last two videos jumped with no more likes than usual",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3394,7 +3442,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3461,7 +3510,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3528,7 +3578,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3595,7 +3646,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3662,7 +3714,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3729,7 +3782,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3796,7 +3850,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3863,7 +3918,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -3930,7 +3986,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": true,
@@ -3997,7 +4054,8 @@
    "audit": {
     "state": "thin",
     "note": "they have posted only a few videos lately",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -4064,7 +4122,8 @@
    "audit": {
     "state": "check",
     "note": "their last two videos jumped with no more likes than usual",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,
@@ -4131,7 +4190,8 @@
    "audit": {
     "state": "clear",
     "note": "",
-    "proven": false
+    "proven": false,
+    "oneVideo": false
    },
    "rising": {
     "is": false,

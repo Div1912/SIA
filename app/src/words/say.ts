@@ -78,12 +78,12 @@ export function clash(c: Clash): { who: string; said: string }[] {
   const [was, now] = c.videos
   const count = (v: number) => (v === 1 ? 'one video' : `${v} videos`)
   const settled = !c.moved
-    ? `${n} ${c.kept ? `stays at ${count(now)}` : 'stays out'}. Nothing else in the plan changed.`
-    : `${c.kept ? `${n} goes from ${count(was)} to ${count(now)}` : `${n} is out`}. That took ${rupees(c.moved)} off them${c.to.length ? `, and ${list(c.to.slice(0, 2).map((x) => `${name(x.code)} gained ${rupees(x.rupees)}`))}` : ''}.`
+    ? `${n} ${c.kept ? `stays at ${count(now)}` : 'stays out'}, because a warning alone moves no money. Ask to see those numbers before you pay.${c.without === null ? '' : ` If the answer worries you, drop them. That costs the plan ${c.without < 500 ? 'almost no' : `about ${views(c.without)}`} views.`}`
+    : `${c.kept ? `${n} goes from ${count(was)} to ${count(now)}` : `${n} is out`}. That took ${rupees(c.moved)} off them${c.to.length ? `, and ${list(c.to.slice(0, 2).map((x) => `${name(x.code)} gained ${rupees(x.rupees)}`))}` : ''}. Check those videos before you pay.`
   return [
     { who: 'Trend Scout', said: `${cap(c.topic.name)} ${c.topic.proven ? 'is growing' : 'looks to be growing'}, so back ${n} more.` },
     { who: 'Campaign Auditor', said: `Careful. ${cap(c.creator.audit.note)}.` },
-    { who: 'Planner', said: `${settled} Check those videos before you pay.` },
+    { who: 'Planner', said: settled },
   ]
 }
 

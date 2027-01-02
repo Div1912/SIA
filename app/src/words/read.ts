@@ -95,7 +95,7 @@ function nameThem(t: string, ctx: Context): string {
     if (/\b(?:creators?|c)\s*(?:no\.?|number|_|-|#)?\s*0*$/i.test(left) || /#\s*$/.test(left)) return (listed = true), all
     const follows = listed && /\d\s*(?:,|and|aur|&|or)\s*$/i.test(left)
     const verb = /\b(?:drop|remove|keep|lock|add|use|swap|replace|hatao|hata|rakho|not|touch|pick(?:ed)?|choose|chose|include|put|take|bring|is|for|with|aur|and|actually|can|if|ok|but|bola|of)\s*$/i.test(left)
-    const speaks = /^\s*(?:ne|ko|ka|ki|ke|wants?|says?|said|now|asks?|asking|asked|agreed?|quot\w+|will|and \d+ (?:both|want)|wapas|back|hata\w*|for|flops?|fails?)\b/i.test(right)
+    const speaks = /^\s*(?:ne|ko|ka|ki|ke|wants?|says?|said|now|asks?|asking|asked|agreed?|quot\w+|will|and \d+ (?:both|want)|wapas|back|hata\w*|for|flops?|fails?)\b/i.test(right) || (/\bcan\s*$/i.test(left) && /^\s*(?:do|come|go)\b/i.test(right))
     const swapTo = SWAP.test(left) && /\b(?:for|with|to|se|of)\s*$/i.test(left)
     const ok = follows || speaks || swapTo || (near.has(code(n)) && (verb || left.trim() === '')) || (verb && !/\b(?:for|with|is|and|aur|ok|can|but|of)\s*$/i.test(left)) || (/\b(?:settled|agreed)\b/i.test(left) && /\bwith\s*$/i.test(left))
     listed = ok
