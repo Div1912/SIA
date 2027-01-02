@@ -46,7 +46,7 @@ export function Plan({ talk, file, plan, out }: { talk: Talk; file: ForecastFile
 
   return (
     <main className="mx-auto max-w-[900px] px-4 pb-12 pt-5 sm:px-6 sm:pt-7">
-      {file.mode === 'sample' && <p className="mb-3 flex items-center gap-2 text-[13px] text-soft"><i className="size-2 shrink-0 rounded-full bg-warn" aria-hidden />Sample numbers. Not real results.</p>}
+      <p className="mb-3 flex items-center gap-2 text-[13px] text-soft"><i className={`size-2 shrink-0 rounded-full ${file.mode === 'sample' ? 'bg-warn' : 'bg-blue'}`} aria-hidden />{file.mode === 'sample' ? 'Sample numbers. Not real results.' : 'Real posts from 2019. Each creator is a mix of five real ones.'}</p>
       <h1 ref={title} tabIndex={-1} className={`display ${choices.approved ? 'text-[28px] sm:text-[34px]' : 'text-[34px] sm:text-[52px]'}`}>
         {headline(plan).split(/(?<=\.) /).map((s, i) => <span key={s} className={`roll !block text-balance ${i ? 'quiet' : ''}`} style={{ animationDelay: `${i * 90}ms` }}>{s}</span>)}
       </h1>

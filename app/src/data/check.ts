@@ -6,7 +6,7 @@ export function problems(file: unknown): string[] {
   const f = file as ForecastFile
   if (!f || typeof f !== 'object') return ['not an object']
   if (f.version !== 1) out.push('unknown version')
-  if (f.mode !== 'sample' && f.mode !== 'real') out.push('mode must be sample or real')
+  if (f.mode !== 'sample' && f.mode !== 'standin') out.push('mode must be sample or standin')
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(f.today))) out.push('today is not a date')
   if (!(f.haircut > 0 && f.haircut <= 1.5)) out.push('haircut out of range')
   if (!(f.correlation >= 0 && f.correlation < 1)) out.push('correlation out of range')

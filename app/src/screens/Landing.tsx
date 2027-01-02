@@ -1,5 +1,6 @@
 import { ArrowRight, Ban, Banknote, CircleSlash, Megaphone, MessageCircle, Moon, Radar, Scale, ShieldCheck, Sun, TrendingUp, TriangleAlert, UsersRound, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { source } from '../data/load'
 import type { ForecastFile } from '../data/types'
 import { difference, outcome } from '../plan/session'
 import { EMPTY, planIn, step, understand, type State } from '../talk'
@@ -136,7 +137,7 @@ export function Landing({ file, theme }: { file: ForecastFile; theme: ReturnType
       </main>
       <footer className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-7 pb-8 pt-4 text-[14px] text-soft sm:px-10">
         <Logo />
-        <p>{file.mode === 'sample' ? 'Sample creators. Not real results.' : 'Real YouTube posts, names hidden. Prices simulated.'}</p>
+        <p>{source(file)}</p>
         <p><a href="#tested" className="underline decoration-ink/30 underline-offset-4 hover:text-ink">How we tested</a><span className="mx-3" aria-hidden>·</span>Built by Div and Ujjwal for EnCode 2027</p>
       </footer>
     </div>

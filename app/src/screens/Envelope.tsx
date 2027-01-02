@@ -26,9 +26,9 @@ export function Envelope({ talk, file, plan }: { talk: Talk; file: ForecastFile;
         <Sealed />
         <div className="min-w-0 flex-1 basis-40 sm:basis-64">
           <h2 className="display text-[23px] sm:text-[36px]">Plan approved.<br /><span className="quiet">Now see if I was right.</span></h2>
-          <p className="mt-3 max-w-[46ch] text-[15px] max-sm:hidden text-soft">{file.mode === 'sample' ? 'Inside are invented results, for this sample.' : 'Inside is what these creators’ next videos really got.'} It stayed shut until you decided.</p>
+          <p className="mt-3 max-w-[46ch] text-[15px] max-sm:hidden text-soft">{file.mode === 'sample' ? 'Inside are invented results, for this sample.' : 'Inside are real results, one real video for each dot, scaled to these creators.'} It stayed shut until you decided.</p>
         </div>
-        <p className="w-full text-[13.5px] text-soft sm:hidden">{file.mode === 'sample' ? 'Invented results, for this sample.' : 'What their next videos really got.'}</p>
+        <p className="w-full text-[13.5px] text-soft sm:hidden">{file.mode === 'sample' ? 'Invented results, for this sample.' : 'Real results, one real video for each dot.'}</p>
         <button type="button" className="btn-primary min-h-12 px-6 text-[15.5px] max-sm:w-full" onClick={talk.openEnvelope}><MailOpen size={17} /> Open the envelope</button>
       </section>
     )

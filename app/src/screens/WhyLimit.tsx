@@ -37,7 +37,7 @@ export function WhyLimit({ r, file, choices }: { r: Row; file: ForecastFile; cho
       </ol>
       <p className="mt-4 flex items-baseline justify-between border-t border-line pt-3 font-semibold"><span>Pay up to</span><span className="text-[18px] text-blue">{s.trust ? rupees(s.trust) : 'no price'}</span></p>
       <p className="mt-1.5 text-[13px] leading-relaxed text-soft">
-        {r.limit.atShare ? 'I stop here because one creator never gets more than 35% of your budget. ' : r.limit.capped ? 'I stop here even with money left, because nobody else this size costs more. ' : 'Above this, the same money brings more views from someone else. '}
+        {r.limit.atShare ? 'I stop here because one creator never gets more than 35% of your budget. ' : r.limit.capped ? 'I stop here even with money left, because nobody else this size costs more. ' : 'Above this, my forecasts find more views for the same money with someone else. '}
         If their videos do badly this would be {s.low ? rupees(s.low) : 'nothing'}{s.high > s.trust ? `, and if they do well ${rupees(s.high)}` : ', and even if they do well I would not go higher'}.
       </p>
     </section>

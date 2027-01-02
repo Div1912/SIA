@@ -1,10 +1,13 @@
 import type { ForecastFile } from './types'
 
 /** What the creators' next videos really got. Loaded only when the envelope is opened. */
-export interface Outcomes { version: 1; mode: 'sample' | 'real'; until: string; creators: Record<string, Record<string, number[]>> }
+export interface Outcomes { version: 1; mode: 'sample' | 'standin'; until: string; creators: Record<string, Record<string, number[]>> }
 
 export async function loadOutcomes(file: ForecastFile): Promise<Outcomes> {
-  const o = (await import('../../../forecasts/sample-outcomes.json')).default as unknown as Outcomes
+  const found = import.meta.glob<{ default: Outcomes }>('../../../forecasts/*-outcomes.json')
+  const open = found[`../../../forecasts/${file.mode}-outcomes.json`]
+  if (!open) throw new Error('There is no envelope for this forecast file.')
+  const o = (await open()).default
   if (o.mode !== file.mode) throw new Error('The envelope belongs to another forecast file.')
   return o
 }

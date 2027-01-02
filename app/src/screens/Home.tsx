@@ -1,5 +1,5 @@
 import { Coffee, Dumbbell, Headphones, Sun } from 'lucide-react'
-import { longDate } from '../data/load'
+import { longDate, source } from '../data/load'
 import type { ForecastFile } from '../data/types'
 import { Box, Waiting } from '../shell/Dock'
 import type { Talk } from '../useTalk'
@@ -37,7 +37,7 @@ export function Home({ talk, file }: { talk: Talk; file: ForecastFile }) {
         </div>
       )}
       <p className="mt-10 text-center text-[13.5px] text-soft">
-        {file.mode === 'sample' ? 'Sample creators. Not real results.' : `Planning as if today is ${longDate(file.today)}. Real YouTube posts, names hidden. Prices simulated.`}
+        {file.mode === 'sample' ? '' : `Planning as if today is ${longDate(file.today)}. `}{source(file)}
       </p>
     </main>
   )

@@ -98,7 +98,7 @@ export function whyNotText(w: WhyNot, file: ForecastFile, ch: Choices): string {
   if (w.reason === 'removed') return `You took ${n} out. Bringing them back ${Math.abs(lost) < 500 ? 'changes the views very little' : lost > 0 ? `loses about ${views(lost)} views` : `adds about ${views(-lost)} views`}.`
   if (w.reason === 'big') return `You asked for ${ch.small ? 'small' : 'bigger'} creators only, and ${n} has ${views(w.creator.followers)} followers. ${lost < 0 ? `They would add about ${views(-lost)} views.` : `They would not help: the plan loses about ${views(lost)} views.`}`
   if (w.reason === 'fit') return `Only ${share} of ${n}'s recent videos suit this launch. ${lost > 0 ? `Adding them also loses about ${views(lost)} views.` : 'On views alone they would do well, so it is your call.'}`
-  return `${n} would bring about ${views(w.hers.views)} views for ${rupees(w.hers.cost)}. The same money does more elsewhere: with ${n} in, the whole plan ${lost >= 500 ? `loses about ${views(lost)} views` : 'gets about the same views'}.`
+  return `${n} would bring about ${views(w.hers.views)} views for ${rupees(w.hers.cost)}. My forecasts find more for that money elsewhere: with ${n} in, the whole plan ${lost >= 500 ? `loses about ${views(lost)} views` : 'gets about the same views'}.`
 }
 
 export function check(c: Creator): string {

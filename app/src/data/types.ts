@@ -45,7 +45,8 @@ export interface Creator {
 
 export interface ForecastFile {
   version: 1
-  mode: 'sample' | 'real'
+  /** sample: invented. standin: every creator is a mix of five real ones, so nobody can be picked out. */
+  mode: 'sample' | 'standin'
   today: string
   haircut: number
   correlation: number
